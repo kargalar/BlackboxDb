@@ -37,7 +37,15 @@ import { SortingBar, SortOption, HideOptions } from '@/app/explore/[type]/compon
 import { FilterMode } from '@/app/explore/[type]/components/FilterSidebar';
 import { SearchBar } from '@/app/explore/[type]/components/SearchBar';
 
-type ContentType = 'movie' | 'tv' | 'game' | 'book' | 'music';
+type ContentType =
+  | 'movie'
+  | 'tv'
+  | 'game'
+  | 'book'
+  | 'music'
+  | 'board-game'
+  | 'concert'
+  | 'theater';
 
 type ItemState = {
   isConsumed: boolean;
@@ -103,6 +111,20 @@ export function formatRoles(roles: string[]): string {
     producer: 'Yapımcı',
     editor: 'Kurgucu',
     crew: 'Ekip',
+    performer: 'Sanatçı',
+    headliner: 'Ana Sanatçı',
+    opening_act: 'Ön Grup',
+    guest_artist: 'Konuk Sanatçı',
+    musician: 'Müzisyen',
+    dj: 'DJ',
+    conductor: 'Orkestra Şefi',
+    sound_engineer: 'Ses Mühendisi',
+    lighting_designer: 'Işık Tasarımcısı',
+    playwright: 'Oyun Yazarı',
+    dramaturg: 'Dramaturg',
+    set_designer: 'Sahne Tasarımcısı',
+    costume_designer: 'Kostüm Tasarımcısı',
+    choreographer: 'Koreograf',
   };
 
   const translatedRoles = roles.map((role) => {
@@ -118,6 +140,15 @@ export function getTabCategory(role: string): string {
 
   if (r === 'actor' || r.includes('voice') || r === 'voice actor' || r === 'voice_actor')
     return 'Oyuncu';
+  if (
+    r === 'performer' ||
+    r === 'headliner' ||
+    r === 'opening_act' ||
+    r === 'guest_artist' ||
+    r === 'musician' ||
+    r === 'dj'
+  )
+    return 'Sanatçı';
   if (r === 'director') return 'Yönetmen';
   if (r.includes('producer')) return 'Yapımcı';
   if (r.includes('editor')) return 'Kurgucu';
@@ -126,18 +157,23 @@ export function getTabCategory(role: string): string {
     r.includes('screenplay') ||
     r.includes('author') ||
     r.includes('story') ||
-    r === 'novel'
+    r === 'novel' ||
+    r === 'playwright' ||
+    r === 'dramaturg'
   )
     return 'Senarist';
   if (r.includes('camera') || r.includes('cinematographer') || r.includes('photography'))
     return 'Kamera Ekibi';
-  if (r.includes('composer') || r.includes('music')) return 'Müzik';
+  if (r.includes('composer') || r.includes('music') || r === 'conductor') return 'Müzik';
 
   return 'Ekip';
 }
 
 function normalizeContentType(input: string): ContentType {
   const v = input.trim().toLowerCase();
+  if (v === 'board-game') return 'board-game';
+  if (v === 'concert' || v === 'konser') return 'concert';
+  if (v === 'theater' || v === 'theatre' || v === 'tiyatro') return 'theater';
   if (v === 'movie' || v === 'film') return 'movie';
   if (v === 'tv' || v === 'series' || v === 'tv_show' || v === 'tvshow' || v === 'dizi')
     return 'tv';

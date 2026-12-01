@@ -1137,9 +1137,14 @@ export function FilterSidebar({
                   />
                 )}
 
-                {(contentType === 'movie' || contentType === 'tv') && (
+                {(contentType === 'movie' ||
+                  contentType === 'tv' ||
+                  contentType === 'theater' ||
+                  contentType === 'concert') && (
                   <PersonFilter
-                    title={t('labels.actor')}
+                    title={
+                      contentType === 'concert' ? t('labels.performer') : t('labels.actor')
+                    }
                     type="actor"
                     persons={actors}
                     selectedPersons={filters.actors || []}
@@ -1152,7 +1157,9 @@ export function FilterSidebar({
                   />
                 )}
 
-                {(contentType === 'movie' || contentType === 'tv') && (
+                {(contentType === 'movie' ||
+                  contentType === 'tv' ||
+                  contentType === 'theater') && (
                   <PersonFilter
                     title={t('labels.director')}
                     type="director"

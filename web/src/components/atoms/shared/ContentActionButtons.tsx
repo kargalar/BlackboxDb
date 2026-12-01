@@ -21,10 +21,10 @@ import { BookmarkIcon } from '@/components/atoms/icons/BookmarkIcon';
 type SizeVariant = 'small' | 'medium' | 'large';
 
 // Action type - içerik tipine göre farklı etiketler
-type ActionType = 'watch' | 'read' | 'play';
+type ActionType = 'watch' | 'read' | 'play' | 'attend';
 
 // Content type - filmler için devam ediyor butonu gizlenecek
-type ContentType = 'movie' | 'tv' | 'game' | 'book' | 'board-game';
+type ContentType = 'movie' | 'tv' | 'game' | 'book' | 'board-game' | 'concert' | 'theater';
 
 interface ContentActionButtonsProps {
   size?: SizeVariant;
@@ -61,6 +61,7 @@ const actionLabels: Record<ActionType, { watched: string; notWatched: string }> 
   watch: { watched: 'İzlendi', notWatched: 'İzle' },
   read: { watched: 'Okundu', notWatched: 'Oku' },
   play: { watched: 'Oynandı', notWatched: 'Oyna' },
+  attend: { watched: 'Katıldım', notWatched: 'Katıl' },
 };
 
 /**

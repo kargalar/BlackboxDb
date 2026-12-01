@@ -15,6 +15,8 @@ const ICONS: Record<string, string> = {
   tv: '📺',
   game: '🎮',
   book: '📚',
+  concert: '🎤',
+  theater: '🎭',
 };
 
 const LABEL_KEYS: Record<string, string> = {
@@ -23,6 +25,8 @@ const LABEL_KEYS: Record<string, string> = {
   tv: 'types.tv',
   game: 'types.game',
   book: 'types.book',
+  concert: 'types.concert',
+  theater: 'types.theater',
 };
 
 export default function ContentTypeFilter({

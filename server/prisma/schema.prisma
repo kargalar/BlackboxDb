@@ -345,6 +345,18 @@ model Content {
   howToPlay                   String?                 @map("how_to_play")
   minPlayers                  Int?                    @map("min_players")
   maxPlayers                  Int?                    @map("max_players")
+  venueName                   String?                 @map("venue_name") @db.VarChar(255)
+  venueCity                   String?                 @map("venue_city") @db.VarChar(120)
+  venueCountry                String?                 @map("venue_country") @db.VarChar(120)
+  venueCapacity               Int?                    @map("venue_capacity")
+  tourName                    String?                 @map("tour_name") @db.VarChar(255)
+  concertType                 String?                 @map("concert_type") @db.VarChar(50)
+  setlist                     Json?
+  actCount                    Int?                    @map("act_count")
+  intermissionCount           Int?                    @map("intermission_count")
+  stageFormat                 String?                 @map("stage_format") @db.VarChar(50)
+  seasonLabel                 String?                 @map("season_label") @db.VarChar(64)
+  originalWork                String?                 @map("original_work") @db.VarChar(255)
   // Retained only for historical data; omitted from Prisma Client and all application APIs.
   legacyTagline               String?                 @map("tagline") @ignore
   status                      String?                 @db.VarChar(50)
@@ -401,6 +413,7 @@ model Content {
   autoSelectHighestVotedMedia Boolean                 @default(true) @map("auto_select_highest_voted_media")
   fileSize                    String?                 @map("file_size") @db.VarChar(50)
   bookPublications            BookPublication[]
+  boardGameGeek               BoardGameGeekEntry?
   ageRating                   AgeRating?              @relation(fields: [ageRatingId], references: [id])
   contentType                 ContentTypeLookup       @relation(fields: [contentTypeId], references: [id])
   franchise                   Franchise?              @relation(fields: [franchiseId], references: [id])
@@ -449,6 +462,15 @@ model Content {
   @@index([ageRatingId])
   @@index([isDeleted])
   @@map("content")
+}
+
+model BoardGameGeekEntry {
+  bggId     Int      @id @map("bgg_id")
+  contentId String   @unique @map("content_id") @db.VarChar(255)
+  details   Json
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@map("board_game_geek_entry")
 }
 
 model TvSeason {

@@ -139,9 +139,12 @@ function AddContentPageInner() {
         {isBulkMode ? (
           <div className="glass-card border border-gray-700 rounded-2xl p-6 space-y-6">
             <ContentTypeSelector formData={formData} setFormData={setFormData} errors={errors} bulkMode />
-            {formData.contentTypeId && formData.contentTypeSlug !== 'board-game' && (
-              <BulkAddInterface contentTypeId={formData.contentTypeId} />
-            )}
+            {formData.contentTypeId &&
+              formData.contentTypeSlug !== 'board-game' &&
+              formData.contentTypeSlug !== 'concert' &&
+              formData.contentTypeSlug !== 'theater' && (
+                <BulkAddInterface contentTypeId={formData.contentTypeId} />
+              )}
           </div>
         ) : (
           <form

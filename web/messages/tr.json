@@ -124,7 +124,9 @@
       "navigation": "Ana gezinme"
     },
     "language": "Dil",
-    "citationNetwork": "Film Atıf Ağı"
+    "citationNetwork": "Film Atıf Ağı",
+    "concerts": "Konserler",
+    "theaters": "Tiyatro"
   },
   "Landing": {
     "hero": {
@@ -144,7 +146,9 @@
       "tvShows": "Diziler",
       "games": "Oyunlar",
       "books": "Kitaplar",
-      "boardGames": "Masa Oyunları"
+      "boardGames": "Masa Oyunları",
+      "concerts": "Konserler",
+      "theaters": "Tiyatro"
     },
     "features": {
       "title": "Neler Yapabilirsin?",
@@ -364,7 +368,10 @@
       "media": "🖼️ Kapak ve poster",
       "videos": "🎥 Videolar",
       "similarContents": "🔗 Benzer içerikler",
-      "citations": "Atıf yapan içerikler"
+      "citations": "Atıf yapan içerikler",
+      "concertInfo": "Konser Bilgileri",
+      "concertSetlist": "Setlist",
+      "theaterInfo": "Tiyatro Bilgileri"
     },
     "typeSelector": {
       "title": "📌 İçerik Türü",
@@ -530,6 +537,18 @@
     "atLeastPlayers": "En az {count, number} oyuncu",
     "upToPlayers": "En çok {count, number} oyuncu",
     "minutes": "Yaklaşık {count, number} dk",
+    "bggTimeRange": "{min, number}–{max, number} dk",
+    "bggAge": "{age, number}+ yaş",
+    "bggWeight": "Karmaşıklık {weight}/5",
+    "bggAverage": "{rating}/10",
+    "bggVotes": "{count, number} oy",
+    "bggYear": "Yayın yılı {year}",
+    "bggRanks": "Sıralamalar",
+    "bggMechanics": "Oyun mekanikleri",
+    "bggFamilies": "Oyun aileleri",
+    "bggImplementations": "İlişkili uyarlamalar",
+    "bggReimplements": "{name} uyarlaması",
+    "bggReimplementedBy": "{name} adıyla uyarlandı",
     "noInstructions": "Oyun kuralları henüz eklenmedi."
   },
   "ContentDetail": {
@@ -644,7 +663,9 @@
       "recommend": "Tavsiye",
       "addToList": "Listeye Ekle",
       "addNewLog": "Yeni Günlük Ekle",
-      "viewLogHistory": "Günlük Geçmişini Görüntüle"
+      "viewLogHistory": "Günlük Geçmişini Görüntüle",
+      "attended": "Katıldım",
+      "wantToAttend": "Katılmak İstiyorum"
     },
     "labels": {
       "totalPlaytime": "Toplam Oynatma Süresi",
@@ -839,7 +860,9 @@
       "abandoned": "Terk edilmiş",
       "favorite": "Favori",
       "watchLater": "Daha Sonra İzle",
-      "noStatus": "Durum Seçilmedi"
+      "noStatus": "Durum Seçilmedi",
+      "attended": "Katıldım",
+      "wantToAttend": "Katılmak İstiyorum"
     },
     "rating": {
       "title": "Derecelendirmeniz",
@@ -1688,7 +1711,9 @@
       "book": "Kitap",
       "boardGame": "Masa Oyunu",
       "music": "Müzik",
-      "unknown": "Bilinmiyor"
+      "unknown": "Bilinmiyor",
+      "concert": "Konser",
+      "theater": "Tiyatro"
     },
     "labels": {
       "releaseDate": "Çıkış Tarihi",
@@ -1723,7 +1748,15 @@
       "gameplay": "oynanış",
       "languages": "Diller",
       "isbn": "ISBN",
-      "cast": "Oyuncular"
+      "cast": "Oyuncular",
+      "venue": "Mekan",
+      "tour": "Turne",
+      "concertType": "Konser Türü",
+      "stageFormat": "Sahne Türü",
+      "season": "Sezon",
+      "acts": "Perde",
+      "originalWork": "Uyarlandığı Eser",
+      "setlist": "Setlist"
     },
     "yes": "Evet",
     "no": "Hayır",
@@ -2125,7 +2158,10 @@
       "developer": "Geliştirici",
       "publisher": "Yayıncı",
       "studio": "stüdyo",
-      "other": "Diğer"
+      "other": "Diğer",
+      "concertorganizer": "Organizatör",
+      "theatercompany": "Tiyatro Topluluğu",
+      "venue": "Mekan / Sahne"
     },
     "editTooltip": "Şirket bilgilerini düzenle",
     "edit": "Düzenle",
@@ -2462,7 +2498,22 @@
     "fields": {
       "translations": "Çeviriler"
     },
-    "translations": "Çeviriler"
+    "translations": "Çeviriler",
+    "venueName": "Mekan",
+    "venueCity": "Şehir",
+    "venueCountry": "Ülke",
+    "venueCapacity": "Kapasite",
+    "tourName": "Turne / Festival",
+    "concertType": "Konser Türü",
+    "setlist": "Setlist",
+    "actCount": "Perde Sayısı",
+    "intermissionCount": "Ara Sayısı",
+    "stageFormat": "Sahne Türü",
+    "seasonLabel": "Sezon",
+    "originalWork": "Uyarlandığı Eser",
+    "organizerCompanies": "Organizatörler",
+    "theaterCompanies": "Tiyatro Topluluğu",
+    "venueCompanies": "Mekan / Sahne Kurumu"
   },
   "EmotionReactions": {
     "title": "Sana ne hissettirdi?",
@@ -2538,7 +2589,8 @@
       "board-game": "Masa Oyunlarını Keşfet",
       "music": "Müzikleri Keşfet",
       "podcast": "Podcast Programları",
-      "theater": "Tiyatro Yapımları"
+      "theater": "Tiyatro Yapımları",
+      "concert": "Konserleri Keşfet"
     },
     "description": "Film, dizi, oyun, kitap ve müzikleri keşfedin.",
     "categories": {
@@ -2599,7 +2651,8 @@
         "language": "Dil",
         "publicationLanguage": "Yayın dili",
         "rating": "Puan",
-        "year": "Yıl"
+        "year": "Yıl",
+        "performer": "Sanatçı"
       },
       "duration": {
         "avgGame": "Ortalama oyun süresi (dk)",
@@ -2799,7 +2852,13 @@
       "replayability": "Tekrar oynanabilirlik",
       "voiceActing": "Seslendirme",
       "difficulty": "Zorluk dengesi",
-      "levelDesign": "Bölüm tasarımı"
+      "levelDesign": "Bölüm tasarımı",
+      "performance": "Sahne Performansı",
+      "soundQuality": "Ses Kalitesi",
+      "atmosphere": "Atmosfer",
+      "setlistQuality": "Setlist",
+      "stagecraft": "Sahne Tasarımı",
+      "direction": "Reji"
     },
     "configurationTitle": "Ek puanlama başlıkları",
     "configurationDescription": "Bu içerikte puanlanmasını istediğiniz ek başlıkları seçin. Ortak ve türe özgü başlıklar otomatik gösterilir."
@@ -4038,5 +4097,120 @@
   },
   "Site": {
     "description": "Filmleri, dizileri, oyunları ve kitapları keşfet, takip et ve tartış."
+  },
+  "Concerts": {
+    "concertDate": "Konser Tarihi",
+    "venueSection": "Mekan Bilgileri",
+    "venueName": "Mekan Adı",
+    "venueNamePlaceholder": "örn. Harbiye Cemil Topuzlu Açıkhava, Volkswagen Arena",
+    "venueCity": "Şehir",
+    "venueCityPlaceholder": "örn. İstanbul, Ankara",
+    "venueCountry": "Ülke",
+    "venueCountryPlaceholder": "örn. Türkiye, Birleşik Krallık",
+    "venueCapacity": "Mekan Kapasitesi",
+    "venueCapacityPlaceholder": "örn. 5000",
+    "capacityValue": "{count} kapasite",
+    "concertType": "Konser Türü",
+    "selectConcertType": "Konser türü seçin",
+    "tourName": "Turne / Festival Adı",
+    "tourNamePlaceholder": "örn. Dünya Turnesi 2026, Rock’n Coke",
+    "runtime": "Süre (dakika)",
+    "runtimePlaceholder": "örn. 120",
+    "organizers": "Organizatör / Düzenleyici",
+    "organizersPlaceholder": "Organizatör şirketi ara veya ekle...",
+    "venueCompanies": "Mekan / Salon",
+    "venueCompaniesPlaceholder": "Mekan şirketi ara veya ekle...",
+    "officialLink": "Resmi Sayfa / Bilet",
+    "programLink": "Etkinlik Programı / Bilgi",
+    "performersTab": "Sanatçılar",
+    "performersLabel": "Sahne Alan Sanatçılar",
+    "performerPlaceholder": "Sanatçı ara...",
+    "performerRoleLabel": "Sanatçı Rolü",
+    "productionCrewLabel": "Sahne ve Prodüksiyon Ekibi",
+    "setlistHint": "Çalınan parçaları sırayla ekleyin. Bis parçalarını işaretleyebilirsiniz.",
+    "bulkPaste": "Toplu Yapıştır",
+    "bulkPasteHint": "Her satıra bir parça yazın. Bis parçaları için başına [Encore] ekleyin.",
+    "bulkPastePlaceholder": "Açılış Parçası\nHit Şarkı\n[Encore] Kapanış Parçası",
+    "applyBulkPaste": "Parçaları Ekle",
+    "cancel": "İptal",
+    "trackTitle": "Parça Adı",
+    "trackTitlePlaceholder": "örn. Bohemian Rhapsody",
+    "trackNote": "Not (isteğe bağlı)",
+    "trackNotePlaceholder": "örn. Akustik versiyon, konuk sanatçı ile",
+    "encore": "Bis (Encore)",
+    "addTrack": "Parça Ekle",
+    "emptySetlist": "Setliste henüz parça eklenmedi.",
+    "concertTypes": {
+      "solo": "Solo Konser",
+      "festival": "Festival",
+      "acoustic": "Akustik",
+      "symphonic": "Senfonik",
+      "tribute": "Anma / Tribute",
+      "album_launch": "Albüm Lansmanı",
+      "live_recording": "Canlı Kayıt",
+      "dj_set": "DJ Performansı",
+      "other": "Diğer"
+    },
+    "performerRoles": {
+      "headliner": "Ana Sanatçı",
+      "performer": "Sanatçı",
+      "opening_act": "Ön Grup",
+      "guest_artist": "Konuk Sanatçı",
+      "musician": "Müzisyen",
+      "dj": "DJ"
+    },
+    "setlist": {
+      "title": "Setlist",
+      "encore": "Bis",
+      "empty": "Bu konser için setlist kaydı bulunmuyor.",
+      "trackCount": "{count} parça"
+    }
+  },
+  "Theaters": {
+    "premiereDate": "Prömiyer Tarihi",
+    "venueSection": "Sahne ve Mekan Bilgileri",
+    "venueName": "Sahne / Mekan Adı",
+    "venueNamePlaceholder": "örn. Zorlu PSM, Devlet Tiyatroları Büyük Sahne",
+    "venueCity": "Şehir",
+    "venueCityPlaceholder": "örn. İstanbul, İzmir",
+    "venueCountry": "Ülke",
+    "venueCountryPlaceholder": "örn. Türkiye, Birleşik Krallık",
+    "venueCapacity": "Koltuk Kapasitesi",
+    "venueCapacityPlaceholder": "örn. 800",
+    "stageFormat": "Sahne Türü",
+    "selectStageFormat": "Sahne türü seçin",
+    "seasonLabel": "Sezon",
+    "seasonLabelPlaceholder": "örn. 2025–2026 Sezonu",
+    "actCount": "Perde Sayısı",
+    "actsCount": "{count} perde",
+    "intermissionCount": "Ara Sayısı",
+    "intermissionsCount": "{count} ara",
+    "originalWork": "Uyarlandığı Eser",
+    "originalWorkPlaceholder": "örn. Suç ve Ceza — Fyodor Dostoyevski",
+    "runtime": "Süre (dakika)",
+    "runtimePlaceholder": "örn. 135",
+    "isOngoingRun": "Halen Sahneleniyor",
+    "isOngoingRunHint": "Oyun mevcut sezonda sahnelenmeye devam ediyorsa işaretleyin.",
+    "theaterCompanies": "Tiyatro Topluluğu",
+    "theaterCompaniesPlaceholder": "Tiyatro topluluğu ara veya ekle...",
+    "venueCompanies": "Sahne / Mekan Kurumu",
+    "venueCompaniesPlaceholder": "Sahne veya mekan kurumu ara veya ekle...",
+    "officialLink": "Resmi Sayfa / Bilet",
+    "programLink": "Oyun Programı / Broşür",
+    "playwright": "Oyun Yazarı",
+    "productionCrewLabel": "Yaratıcı ve Sahne Ekibi",
+    "stageFormats": {
+      "drama": "Dram / Oyun",
+      "musical": "Müzikal",
+      "opera": "Opera",
+      "ballet": "Bale / Dans",
+      "one_person": "Tek Kişilik Oyun",
+      "standup": "Stand-up / Kabare",
+      "improvisation": "Doğaçlama",
+      "puppet": "Kukla Tiyatrosu",
+      "experimental": "Deneysel",
+      "children": "Çocuk Tiyatrosu",
+      "other": "Diğer"
+    }
   }
 }

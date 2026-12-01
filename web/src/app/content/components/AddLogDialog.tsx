@@ -176,6 +176,16 @@ const AddLogDialog: React.FC<AddLogDialogProps> = ({
           { id: 2, label: t('statuses.playing') },
           { id: 3, label: t('statuses.toPlay') },
         ];
+      case 'concert':
+        return [
+          { id: 1, label: t('statuses.attended') },
+          { id: 3, label: t('statuses.wantToAttend') },
+        ];
+      case 'theater':
+        return [
+          { id: 1, label: t('statuses.watched') },
+          { id: 3, label: t('statuses.toWatch') },
+        ];
       default:
         return [
           { id: 1, label: t('statuses.completed') },
@@ -712,7 +722,7 @@ const AddLogDialog: React.FC<AddLogDialogProps> = ({
                   </button>
 
                   {/* Devam Ediyor Butonu */}
-                  {contentType !== 'movie' && (
+                  {contentType !== 'movie' && contentType !== 'concert' && contentType !== 'theater' && (
                     <button
                       onClick={handleToggleContinuing}
                       className={`relative flex items-center justify-center w-16 h-16 rounded-xl transition-all duration-300 group hover:scale-105 ${
@@ -767,7 +777,7 @@ const AddLogDialog: React.FC<AddLogDialogProps> = ({
                   )}
 
                   {/* Yarıda Bıraktım Butonu */}
-                  {contentType !== 'movie' && (
+                  {contentType !== 'movie' && contentType !== 'concert' && contentType !== 'theater' && (
                     <button
                       onClick={handleToggleAbandoned}
                       className={`relative flex items-center justify-center w-16 h-16 rounded-xl transition-all duration-300 group hover:scale-105 ${

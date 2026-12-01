@@ -8,6 +8,7 @@ import MovieCard from '@/components/organisms/MovieCard';
 import TvCard from '@/components/organisms/TvCard';
 import GameCard from '@/components/organisms/GameCard';
 import BookCard from '@/components/organisms/BookCard';
+import EventCard from '@/components/organisms/EventCard';
 import type { UnifiedContent } from '@/types/unified-content';
 
 // Content type display config
@@ -86,6 +87,8 @@ export default function ContentSimilar({
     if (contentTypeName === 'tv show' || contentTypeName === 'tv') return 'tv';
     if (contentTypeName === 'game') return 'game';
     if (contentTypeName === 'book') return 'book';
+    if (contentTypeName === 'concert') return 'concert';
+    if (contentTypeName === 'theater') return 'theater';
 
     if (item?.contentTypeId === 1) return 'movie';
     if (item?.contentTypeId === 2) return 'tv';
@@ -289,6 +292,20 @@ export default function ContentSimilar({
             subtitleOverride={subtitleOverride}
           />
         );
+      case 'concert':
+      case 'theater':
+        return (
+          <EventCard
+            key={item.id || index}
+            event={cardItem}
+            contentType={resolvedType}
+            size="medium"
+            showRating={false}
+            showActions={false}
+            className="flex-shrink-0 w-48"
+            subtitleOverride={subtitleOverride}
+          />
+        );
       default:
         return null;
     }
@@ -305,13 +322,22 @@ export default function ContentSimilar({
   }, {});
 
   const sortedGroups = Object.entries(groupedContent)
-    .map(([typeId, items]) => ({
-      typeId: Number(typeId),
-      config: items[0]?.contentType?.slug === 'board-game'
-        ? { label: tSidebar('boardGames'), emoji: '🎲', order: 5 }
-        : getContentTypeConfig(Number(typeId)),
-      items,
-    }))
+    .map(([typeId, items]) => {
+      const slug = items[0]?.contentType?.slug;
+      const config =
+        slug === 'board-game'
+          ? { label: tSidebar('boardGames'), emoji: '🎲', order: 5 }
+          : slug === 'concert'
+            ? { label: tSidebar('concerts'), emoji: '🎤', order: 6 }
+            : slug === 'theater'
+              ? { label: tSidebar('theaters'), emoji: '🎭', order: 7 }
+              : getContentTypeConfig(Number(typeId));
+      return {
+        typeId: Number(typeId),
+        config,
+        items,
+      };
+    })
     .sort((a, b) => a.config.order - b.config.order);
 
   const selectedTabId = sortedGroups.some((group) => group.typeId === activeTabId)

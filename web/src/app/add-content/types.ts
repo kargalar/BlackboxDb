@@ -1,5 +1,6 @@
 import type { ContentTranslation } from '@/types/content-translation';
 import type { ContentRelease } from '@/lib/contentReleases';
+import type { ConcertSetlistItem } from '@/lib/concertSetlist';
 import { Screenshot } from '@/components/molecules/ScreenshotUpload';
 
 // --- Shared item interfaces ---
@@ -172,6 +173,27 @@ export interface AddContentFormData {
   minPlayers: string;
   maxPlayers: string;
 
+  // Concert & Theater shared venue fields
+  venueName: string;
+  venueCity: string;
+  venueCountry: string;
+  venueCapacity: string;
+  venueCompanies?: CompanyItem[];
+
+  // Concert-specific
+  tourName: string;
+  concertType: string;
+  setlist: ConcertSetlistItem[];
+  organizerCompanies?: CompanyItem[];
+
+  // Theater-specific
+  actCount: string;
+  intermissionCount: string;
+  stageFormat: string;
+  seasonLabel: string;
+  originalWork: string;
+  theaterCompanies?: CompanyItem[];
+
   // Screenshots
   screenshots: Screenshot[];
 
@@ -254,6 +276,21 @@ export const INITIAL_FORM_DATA: AddContentFormData = {
   howToPlay: '',
   minPlayers: '',
   maxPlayers: '',
+  venueName: '',
+  venueCity: '',
+  venueCountry: '',
+  venueCapacity: '',
+  venueCompanies: [],
+  tourName: '',
+  concertType: '',
+  setlist: [],
+  organizerCompanies: [],
+  actCount: '',
+  intermissionCount: '',
+  stageFormat: '',
+  seasonLabel: '',
+  originalWork: '',
+  theaterCompanies: [],
   screenshots: [],
   trailerUrl: '',
   reviewVideoUrl: '',

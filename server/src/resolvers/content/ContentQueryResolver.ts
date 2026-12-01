@@ -593,6 +593,18 @@ export class ContentQueryResolver {
           "Voice",
           "voice_actor",
           "Voice_actor",
+          "performer",
+          "Performer",
+          "headliner",
+          "Headliner",
+          "opening_act",
+          "Opening Act",
+          "guest_artist",
+          "Guest Artist",
+          "musician",
+          "Musician",
+          "dj",
+          "DJ",
         ]);
         // Director filter
         const directorCondition = applyPeopleFilter("director", directorIds, [

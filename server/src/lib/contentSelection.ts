@@ -17,6 +17,7 @@ const contentScalars = new Set(
 
 const relationOptions = {
   contentType: true,
+  boardGameGeek: { select: { bggId: true, details: true } },
   franchise: { select: { id: true, name: true } },
   people: { include: { person: true } },
   genres: { include: { genre: true } },
@@ -46,6 +47,7 @@ const relationOptions = {
 
 const relationFields: Record<string, keyof typeof relationOptions> = {
   contentType: "contentType",
+  boardGameGeek: "boardGameGeek",
   franchiseName: "franchise",
   people: "people",
   genres: "genres",

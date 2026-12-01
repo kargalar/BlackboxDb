@@ -207,7 +207,40 @@ export interface BookDetails {
 // Main Content Type (Unified)
 // ======================================
 
-export type CatalogContentType = 'movie' | 'tv' | 'game' | 'book' | 'board-game';
+import type { ConcertSetlistItem } from '@/lib/concertSetlist';
+export type { ConcertSetlistItem } from '@/lib/concertSetlist';
+
+export type CatalogContentType =
+  | 'movie'
+  | 'tv'
+  | 'game'
+  | 'book'
+  | 'board-game'
+  | 'concert'
+  | 'theater';
+
+type BggRelatedGame = { id: number; name: string; inbound: boolean };
+
+export interface BoardGameGeekDetails {
+  id: number;
+  year?: number;
+  average?: number;
+  votes?: number;
+  weight?: number;
+  minAge?: number;
+  minTime?: number;
+  maxTime?: number;
+  ranks: { name: string; rank: number }[];
+  mechanics: string[];
+  families: string[];
+  expansions: BggRelatedGame[];
+  implementations: BggRelatedGame[];
+  versions: { id: number; title: string; year?: number; languages: string[] }[];
+  polls: {
+    title: string;
+    groups: { name?: string; results: { name: string; votes: number }[] }[];
+  }[];
+}
 
 export interface UnifiedContent {
   id: string;
@@ -226,9 +259,22 @@ export interface UnifiedContent {
   lastAirDate?: string; // ISO date string
   description?: string;
   howToPlay?: string | null;
+  boardGameGeek?: BoardGameGeekDetails | null;
   expansionParentId?: string | null;
   minPlayers?: number | null;
   maxPlayers?: number | null;
+  venueName?: string | null;
+  venueCity?: string | null;
+  venueCountry?: string | null;
+  venueCapacity?: number | null;
+  tourName?: string | null;
+  concertType?: string | null;
+  setlist?: ConcertSetlistItem[] | null;
+  actCount?: number | null;
+  intermissionCount?: number | null;
+  stageFormat?: string | null;
+  seasonLabel?: string | null;
+  originalWork?: string | null;
   status?: 'finished' | 'ongoing' | 'upcoming';
   runtime?: number; // Duration in minutes
   averageDuration?: number; // Average episode duration or average game playtime in minutes

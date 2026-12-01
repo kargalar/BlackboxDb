@@ -1007,17 +1007,51 @@ export default function ContentDetailPage() {
           genres={content.genres || []}
           cast={
             content.people?.filter((p) =>
-              ['actor', 'Actor', 'voice_actor', 'Voice_actor', 'Voice', 'voice'].includes(
-                p.role || ''
-              )
+              [
+                'actor',
+                'Actor',
+                'voice_actor',
+                'Voice_actor',
+                'Voice',
+                'voice',
+                'performer',
+                'Performer',
+                'headliner',
+                'Headliner',
+                'opening_act',
+                'Opening Act',
+                'guest_artist',
+                'Guest Artist',
+                'musician',
+                'Musician',
+                'dj',
+                'DJ',
+              ].includes(p.role || '')
             ) || []
           }
           crew={
             content.people?.filter(
               (p) =>
-                !['actor', 'Actor', 'voice_actor', 'Voice_actor', 'Voice', 'voice'].includes(
-                  p.role || ''
-                )
+                ![
+                  'actor',
+                  'Actor',
+                  'voice_actor',
+                  'Voice_actor',
+                  'Voice',
+                  'voice',
+                  'performer',
+                  'Performer',
+                  'headliner',
+                  'Headliner',
+                  'opening_act',
+                  'Opening Act',
+                  'guest_artist',
+                  'Guest Artist',
+                  'musician',
+                  'Musician',
+                  'dj',
+                  'DJ',
+                ].includes(p.role || '')
             ) || []
           }
           stats={stats}

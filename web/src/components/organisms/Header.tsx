@@ -91,6 +91,9 @@ export default function Header() {
       if (type === 'game') path = '/explore/game';
       else if (type === 'tv') path = '/explore/tv';
       else if (type === 'book') path = '/explore/book';
+      else if (type === 'board-game') path = '/explore/board-game';
+      else if (type === 'concert') path = '/explore/concert';
+      else if (type === 'theater') path = '/explore/theater';
       router.push(`${path}?search=${encodeURIComponent(searchQuery.trim())}` as any);
       setShowSearchInput(false);
       setSearchQuery('');

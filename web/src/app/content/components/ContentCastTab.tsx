@@ -19,6 +19,7 @@ interface ContentCastTabProps {
 export const ContentCastTab: React.FC<ContentCastTabProps> = ({ cast, hasRole }) => {
   const translateUi = useUiTranslations('Ui');
   const t = useTranslations('ContentCastTab');
+  const tConcerts = useTranslations('Concerts');
   const [showAll, setShowAll] = useState(false);
   const hasMore = cast.length > INITIAL_SHOW_COUNT;
   const collapsedActorCount = INITIAL_SHOW_COUNT - 1;
@@ -65,6 +66,23 @@ export const ContentCastTab: React.FC<ContentCastTabProps> = ({ cast, hasRole })
                 hasRole(member, 'voice')) && (
                 <p className="text-xs text-violet-400">{t('voiceActor')}</p>
               )}
+              {(() => {
+                const roleKey = member.role?.toLowerCase().trim();
+                if (
+                  roleKey &&
+                  ['headliner', 'performer', 'opening_act', 'guest_artist', 'musician', 'dj'].includes(
+                    roleKey
+                  ) &&
+                  tConcerts.has(`performerRoles.${roleKey}`)
+                ) {
+                  return (
+                    <p className="text-xs text-violet-400">
+                      {tConcerts(`performerRoles.${roleKey}`)}
+                    </p>
+                  );
+                }
+                return null;
+              })()}
             </Link>
           ))}
           {hasMore && (

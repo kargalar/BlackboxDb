@@ -34,6 +34,8 @@ import {
   Dice5,
   BookOpen,
   Music,
+  Mic2,
+  Drama,
   FolderOpen,
   Lock,
   Users,
@@ -92,6 +94,26 @@ const getContentTypeInfo = (contentTypeId: number, typeName?: string) => {
       accentColor: 'border-violet-500/30',
       solidBg: 'bg-violet-600',
       path: 'board-game',
+    };
+  }
+  if (typeName === 'CONCERT') {
+    return {
+      name: 'Konser',
+      bg: 'bg-pink-500/15 text-pink-400',
+      icon: <Mic2 size={18} />,
+      accentColor: 'border-pink-500/30',
+      solidBg: 'bg-pink-600',
+      path: 'concert',
+    };
+  }
+  if (typeName === 'THEATER') {
+    return {
+      name: 'Tiyatro',
+      bg: 'bg-rose-500/15 text-rose-400',
+      icon: <Drama size={18} />,
+      accentColor: 'border-rose-500/30',
+      solidBg: 'bg-rose-600',
+      path: 'theater',
     };
   }
   switch (contentTypeId) {

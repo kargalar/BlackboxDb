@@ -1,5 +1,6 @@
 import type { ContentTranslation } from '@/types/content-translation';
 import type { ContentRelease } from '@/lib/contentReleases';
+import type { ConcertSetlistItem } from '@/lib/concertSetlist';
 // ==========================================
 // CONTENT TYPESCRIPT TYPES
 // ==========================================
@@ -20,6 +21,21 @@ export interface AdminContent {
   description?: string;
   status?: string;
   runtime?: number;
+  howToPlay?: string;
+  minPlayers?: number;
+  maxPlayers?: number;
+  venueName?: string | null;
+  venueCity?: string | null;
+  venueCountry?: string | null;
+  venueCapacity?: number | null;
+  tourName?: string | null;
+  concertType?: string | null;
+  setlist?: ConcertSetlistItem[] | null;
+  actCount?: number | null;
+  intermissionCount?: number | null;
+  stageFormat?: string | null;
+  seasonLabel?: string | null;
+  originalWork?: string | null;
   isbn?: string;
   pageCount?: number;
   isContinuing?: boolean;
@@ -206,6 +222,21 @@ export interface UpdateContentInput {
   description?: string;
   releaseDate?: string;
   runtime?: number;
+  howToPlay?: string;
+  minPlayers?: number;
+  maxPlayers?: number;
+  venueName?: string | null;
+  venueCity?: string | null;
+  venueCountry?: string | null;
+  venueCapacity?: number | null;
+  tourName?: string | null;
+  concertType?: string | null;
+  setlist?: ConcertSetlistItem[] | null;
+  actCount?: number | null;
+  intermissionCount?: number | null;
+  stageFormat?: string | null;
+  seasonLabel?: string | null;
+  originalWork?: string | null;
   autoSelectHighestVotedMedia?: boolean;
 
   images?: ImageInput[];
@@ -268,6 +299,21 @@ export interface CreateContentInput {
   description?: string;
   status?: string;
   runtime?: number;
+  howToPlay?: string;
+  minPlayers?: number;
+  maxPlayers?: number;
+  venueName?: string | null;
+  venueCity?: string | null;
+  venueCountry?: string | null;
+  venueCapacity?: number | null;
+  tourName?: string | null;
+  concertType?: string | null;
+  setlist?: ConcertSetlistItem[] | null;
+  actCount?: number | null;
+  intermissionCount?: number | null;
+  stageFormat?: string | null;
+  seasonLabel?: string | null;
+  originalWork?: string | null;
   isbn?: string;
   pageCount?: number;
   isContinuing?: boolean;

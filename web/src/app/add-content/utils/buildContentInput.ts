@@ -117,6 +117,8 @@ export function buildContentInput({
 }: BuildInputParams) {
   const contentType = parseInt(formData.contentTypeId);
   const isBoardGame = formData.contentTypeSlug === 'board-game';
+  const isConcert = formData.contentTypeSlug === 'concert';
+  const isTheater = formData.contentTypeSlug === 'theater';
   const bookPublications = contentType === 4 ? getBookPublications(formData) : [];
   const originalBookPublication =
     contentType === 4 ? getOriginalBookPublication(bookPublications) : undefined;
@@ -143,10 +145,25 @@ export function buildContentInput({
   let inferredStatus = 'finished';
   let inferredIsContinuing = false;
 
-  if (contentType === 1 || contentType === 3 || contentType === 4 || contentType === 5 || isBoardGame) {
-    // Movies (1), Games (3), Books (4), Music (5)
+  if (
+    contentType === 1 ||
+    contentType === 3 ||
+    contentType === 4 ||
+    contentType === 5 ||
+    isBoardGame ||
+    isConcert
+  ) {
+    // Movies (1), Games (3), Books (4), Music (5), Board Games, Concerts
     if (isFutureDate(effectiveReleaseDate)) {
       inferredStatus = 'upcoming';
+    }
+  } else if (isTheater) {
+    if (isFutureDate(effectiveReleaseDate)) {
+      inferredStatus = 'upcoming';
+      inferredIsContinuing = Boolean(formData.isContinuing);
+    } else if (formData.isContinuing) {
+      inferredStatus = 'ongoing';
+      inferredIsContinuing = true;
     }
   } else if (contentType === 2) {
     // Series (2)
@@ -184,6 +201,46 @@ export function buildContentInput({
       maxPlayers: formData.maxPlayers ? Number(formData.maxPlayers) : undefined,
       infoLink: formData.infoLink?.trim() || undefined,
       previewLink: formData.previewLink?.trim() || undefined,
+    }),
+    ...((isConcert || isTheater) && {
+      venueName: formData.venueName?.trim() || (isEditMode ? null : undefined),
+      venueCity: formData.venueCity?.trim() || (isEditMode ? null : undefined),
+      venueCountry: formData.venueCountry?.trim() || (isEditMode ? null : undefined),
+      venueCapacity: formData.venueCapacity
+        ? Number(formData.venueCapacity)
+        : isEditMode
+          ? null
+          : undefined,
+      infoLink: formData.infoLink?.trim() || (isEditMode ? null : undefined),
+      previewLink: formData.previewLink?.trim() || (isEditMode ? null : undefined),
+    }),
+    ...(isConcert && {
+      tourName: formData.tourName?.trim() || (isEditMode ? null : undefined),
+      concertType: formData.concertType?.trim() || (isEditMode ? null : undefined),
+      setlist:
+        formData.setlist?.filter((row) => row.title?.trim()).length
+          ? formData.setlist
+              .filter((row) => row.title?.trim())
+              .map((row, idx) => ({
+                order: idx + 1,
+                title: row.title.trim(),
+                note: row.note?.trim() || null,
+                isEncore: Boolean(row.isEncore),
+              }))
+          : isEditMode
+            ? []
+            : undefined,
+    }),
+    ...(isTheater && {
+      actCount: formData.actCount ? Number(formData.actCount) : isEditMode ? null : undefined,
+      intermissionCount: formData.intermissionCount !== ''
+        ? Number(formData.intermissionCount)
+        : isEditMode
+          ? null
+          : undefined,
+      stageFormat: formData.stageFormat?.trim() || (isEditMode ? null : undefined),
+      seasonLabel: formData.seasonLabel?.trim() || (isEditMode ? null : undefined),
+      originalWork: formData.originalWork?.trim() || (isEditMode ? null : undefined),
     }),
     releaseDate: formData.releaseDate || undefined,
     releases: formData.releases?.length
@@ -273,6 +330,20 @@ export function buildContentInput({
       cast: input.cast,
       crew: input.crew,
     });
+  }
+
+  if (isConcert || isTheater) {
+    const rawCast = isConcert
+      ? formData.cast.map((member) => ({
+          ...member,
+          role: member.role?.trim() || 'performer',
+        }))
+      : formData.cast;
+    const castWithOrder = assignCreditOrder(rawCast as any);
+    input.cast =
+      castWithOrder.length > 0 ? JSON.stringify(castWithOrder) : isEditMode ? '[]' : undefined;
+    input.crew =
+      formData.crew.length > 0 ? JSON.stringify(formData.crew) : isEditMode ? '[]' : undefined;
   }
 
   if (contentType === 4) {
@@ -439,6 +510,16 @@ export function buildContentInput({
   } else if (isBoardGame) {
     combinedCompanies.push(
       ...(formData.publisherCompanies ?? []).map((company) => ({ ...company, companyRoleId: 2 }))
+    );
+  } else if (isConcert) {
+    combinedCompanies.push(
+      ...(formData.organizerCompanies ?? []).map((company) => ({ ...company, companyRoleId: 7 })),
+      ...(formData.venueCompanies ?? []).map((company) => ({ ...company, companyRoleId: 9 }))
+    );
+  } else if (isTheater) {
+    combinedCompanies.push(
+      ...(formData.theaterCompanies ?? []).map((company) => ({ ...company, companyRoleId: 8 })),
+      ...(formData.venueCompanies ?? []).map((company) => ({ ...company, companyRoleId: 9 }))
     );
   } else if (contentType === 4) {
     // Books: publisher=3

@@ -124,7 +124,9 @@
       "navigation": "メインナビゲーション"
     },
     "language": "言語",
-    "citationNetwork": "映画引用ネットワーク"
+    "citationNetwork": "映画引用ネットワーク",
+    "concerts": "コンサート",
+    "theaters": "演劇"
   },
   "Landing": {
     "hero": {
@@ -144,7 +146,9 @@
       "tvShows": "テレビ番組",
       "games": "ゲーム",
       "books": "本",
-      "boardGames": "ボードゲーム"
+      "boardGames": "ボードゲーム",
+      "concerts": "コンサート",
+      "theaters": "演劇"
     },
     "features": {
       "title": "何ができるでしょうか？",
@@ -364,7 +368,10 @@
       "media": "🖼️ 表紙&ポスター",
       "videos": "🎥 動画",
       "similarContents": "🔗 類似のコンテンツ",
-      "citations": "引用内容"
+      "citations": "引用内容",
+      "concertInfo": "コンサート情報",
+      "concertSetlist": "セットリスト",
+      "theaterInfo": "演劇情報"
     },
     "typeSelector": {
       "title": "📌 コンテンツタイプ",
@@ -501,6 +508,18 @@
     "emptyState": "まずはカテゴリーを選択してください！"
   },
   "BoardGames": {
+    "bggTimeRange": "{min, number}～{max, number}分",
+    "bggAge": "{age, number}歳以上",
+    "bggWeight": "複雑さ {weight}/5",
+    "bggAverage": "{rating}/10",
+    "bggVotes": "評価 {count, number} 件",
+    "bggYear": "発売年 {year}",
+    "bggRanks": "ランキング",
+    "bggMechanics": "ゲームメカニクス",
+    "bggFamilies": "ゲームファミリー",
+    "bggImplementations": "関連するリメイク",
+    "bggReimplements": "{name} のリメイク",
+    "bggReimplementedBy": "{name} としてリメイク",
     "parentGame": "親ゲームに戻る",
     "packagesTab": "拡張とエディション",
     "expansions": "拡張",
@@ -644,7 +663,9 @@
       "recommend": "おすすめ",
       "addToList": "リストに追加",
       "addNewLog": "新しいログの追加",
-      "viewLogHistory": "ログ履歴の表示"
+      "viewLogHistory": "ログ履歴の表示",
+      "attended": "参加済み",
+      "wantToAttend": "行きたい"
     },
     "labels": {
       "totalPlaytime": "総プレイ時間",
@@ -839,7 +860,9 @@
       "abandoned": "放棄された",
       "favorite": "お気に入り",
       "watchLater": "後で見る",
-      "noStatus": "ステータスが選択されていません"
+      "noStatus": "ステータスが選択されていません",
+      "attended": "参加済み",
+      "wantToAttend": "行きたい"
     },
     "rating": {
       "title": "あなたの評価",
@@ -1688,7 +1711,9 @@
       "book": "本",
       "boardGame": "ボードゲーム",
       "music": "音楽",
-      "unknown": "不明"
+      "unknown": "不明",
+      "concert": "コンサート",
+      "theater": "演劇"
     },
     "labels": {
       "releaseDate": "発売日",
@@ -1723,7 +1748,15 @@
       "gameplay": "ゲームプレイ",
       "languages": "言語",
       "isbn": "ISBN",
-      "cast": "キャスト"
+      "cast": "キャスト",
+      "venue": "会場",
+      "tour": "ツアー",
+      "concertType": "コンサート種別",
+      "stageFormat": "舞台形式",
+      "season": "シーズン",
+      "acts": "幕数",
+      "originalWork": "原作",
+      "setlist": "セットリスト"
     },
     "yes": "はい",
     "no": "いいえ",
@@ -2125,7 +2158,10 @@
       "developer": "開発者",
       "publisher": "出版社",
       "studio": "スタジオ",
-      "other": "その他"
+      "other": "その他",
+      "concertorganizer": "コンサート主催",
+      "theatercompany": "劇団",
+      "venue": "会場"
     },
     "editTooltip": "会社情報を編集する",
     "edit": "編集",
@@ -2462,7 +2498,22 @@
     "fields": {
       "translations": "翻訳"
     },
-    "translations": "翻訳"
+    "translations": "翻訳",
+    "venueName": "Venue",
+    "venueCity": "City",
+    "venueCountry": "Country",
+    "venueCapacity": "Capacity",
+    "tourName": "Tour / Festival",
+    "concertType": "Concert Type",
+    "setlist": "Setlist",
+    "actCount": "Acts",
+    "intermissionCount": "Intermissions",
+    "stageFormat": "Stage Format",
+    "seasonLabel": "Season",
+    "originalWork": "Original Work",
+    "organizerCompanies": "Organizers",
+    "theaterCompanies": "Theater Company",
+    "venueCompanies": "Venue Organization"
   },
   "EmotionReactions": {
     "title": "何を感じましたか?",
@@ -2538,7 +2589,8 @@
       "board-game": "ボードゲームを探索する",
       "music": "音楽を探索する",
       "podcast": "ポッドキャストを探索する",
-      "theater": "シアターを探索する"
+      "theater": "シアターを探索する",
+      "concert": "コンサートを探す"
     },
     "description": "映画、テレビ番組、ゲーム、書籍、音楽を見つけてください。",
     "categories": {
@@ -2599,7 +2651,8 @@
         "language": "言語",
         "publicationLanguage": "出版言語",
         "rating": "評価",
-        "year": "年"
+        "year": "年",
+        "performer": "出演者"
       },
       "duration": {
         "avgGame": "平均継続時間 (分)",
@@ -2799,7 +2852,13 @@
       "replayability": "リプレイ性",
       "voiceActing": "声優",
       "difficulty": "難易度バランス",
-      "levelDesign": "レベルデザイン"
+      "levelDesign": "レベルデザイン",
+      "performance": "パフォーマンス",
+      "soundQuality": "音質",
+      "atmosphere": "雰囲気",
+      "setlistQuality": "セットリスト",
+      "stagecraft": "舞台演出",
+      "direction": "演出"
     },
     "configurationTitle": "追加の評価カテゴリ",
     "configurationDescription": "このコンテンツを評価する追加のカテゴリを選択してください。共有カテゴリとタイプ固有のカテゴリが自動的に含まれます。"
@@ -4038,5 +4097,120 @@
   },
   "Site": {
     "description": "映画、番組、ゲーム、書籍を発見、追跡し、議論します。"
+  },
+  "Concerts": {
+    "concertDate": "開催日",
+    "venueSection": "Venue Details",
+    "venueName": "Venue Name",
+    "venueNamePlaceholder": "e.g., Madison Square Garden, Harbiye Cemil Topuzlu",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, London",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United Kingdom",
+    "venueCapacity": "Venue Capacity",
+    "venueCapacityPlaceholder": "e.g., 5000",
+    "capacityValue": "収容 {count}人",
+    "concertType": "Concert Type",
+    "selectConcertType": "Select concert type",
+    "tourName": "Tour / Festival Name",
+    "tourNamePlaceholder": "e.g., World Tour 2026, Glastonbury",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 120",
+    "organizers": "Organizers / Promoters",
+    "organizersPlaceholder": "Search or add organizer company...",
+    "venueCompanies": "Venue / Hall",
+    "venueCompaniesPlaceholder": "Search or add venue company...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Event Program / Info Page",
+    "performersTab": "Performers",
+    "performersLabel": "Performers / Artists",
+    "performerPlaceholder": "Search performer...",
+    "performerRoleLabel": "Performer Role",
+    "productionCrewLabel": "Stage & Production Crew",
+    "setlistHint": "Add songs performed in order. Mark encore songs if applicable.",
+    "bulkPaste": "Bulk Paste",
+    "bulkPasteHint": "Paste one track per line. Prefix with [Encore] or (Encore) to mark as encore.",
+    "bulkPastePlaceholder": "Opening Song\nHit Single\n[Encore] Closing Anthem",
+    "applyBulkPaste": "Add Tracks",
+    "cancel": "Cancel",
+    "trackTitle": "Track Title",
+    "trackTitlePlaceholder": "e.g., Bohemian Rhapsody",
+    "trackNote": "Note (optional)",
+    "trackNotePlaceholder": "e.g., Acoustic version, with guest artist",
+    "encore": "アンコール",
+    "addTrack": "Add Track",
+    "emptySetlist": "No tracks added to the setlist yet.",
+    "concertTypes": {
+      "solo": "Solo Concert",
+      "festival": "Festival",
+      "acoustic": "Acoustic",
+      "symphonic": "Symphonic",
+      "tribute": "Tribute",
+      "album_launch": "Album Launch",
+      "live_recording": "Live Recording",
+      "dj_set": "DJ Set",
+      "other": "Other"
+    },
+    "performerRoles": {
+      "headliner": "Headliner",
+      "performer": "Performer",
+      "opening_act": "Opening Act",
+      "guest_artist": "Guest Artist",
+      "musician": "Musician",
+      "dj": "DJ"
+    },
+    "setlist": {
+      "title": "セットリスト",
+      "encore": "アンコール",
+      "empty": "セットリストはまだ登録されていません。",
+      "trackCount": "{count}曲"
+    }
+  },
+  "Theaters": {
+    "premiereDate": "初演日",
+    "venueSection": "Stage & Venue Details",
+    "venueName": "Stage / Venue Name",
+    "venueNamePlaceholder": "e.g., Royal National Theatre, Zorlu PSM",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, New York",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United States",
+    "venueCapacity": "Seating Capacity",
+    "venueCapacityPlaceholder": "e.g., 800",
+    "stageFormat": "Stage Format",
+    "selectStageFormat": "Select stage format",
+    "seasonLabel": "Season",
+    "seasonLabelPlaceholder": "e.g., 2025–2026 Season",
+    "actCount": "Number of Acts",
+    "actsCount": "{count}幕",
+    "intermissionCount": "Intermissions",
+    "intermissionsCount": "休憩{count}回",
+    "originalWork": "Adapted From / Original Work",
+    "originalWorkPlaceholder": "e.g., Crime and Punishment by Fyodor Dostoevsky",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 135",
+    "isOngoingRun": "Currently Running",
+    "isOngoingRunHint": "Check if this production is still being staged in the current season.",
+    "theaterCompanies": "Theater Company / Ensemble",
+    "theaterCompaniesPlaceholder": "Search or add theater company...",
+    "venueCompanies": "Stage / Venue Organization",
+    "venueCompaniesPlaceholder": "Search or add stage or venue...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Playbill / Program Page",
+    "playwright": "劇作家",
+    "productionCrewLabel": "Creative & Stage Team",
+    "stageFormats": {
+      "drama": "Drama / Play",
+      "musical": "Musical",
+      "opera": "Opera",
+      "ballet": "Ballet / Dance",
+      "one_person": "One-Person Show",
+      "standup": "Stand-up / Cabaret",
+      "improvisation": "Improvisation",
+      "puppet": "Puppet Theater",
+      "experimental": "Experimental",
+      "children": "Children's Theater",
+      "other": "Other"
+    }
   }
 }

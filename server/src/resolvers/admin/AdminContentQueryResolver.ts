@@ -1,4 +1,5 @@
 import { readContentReleases } from "../../lib/contentReleases";
+import { readConcertSetlist } from "../../lib/concertSetlist";
 import { Resolver, Query, Arg, Ctx, Authorized, Int, FieldResolver, Root } from "type-graphql";
 import { GraphQLContext } from "../../context";
 import { requireAdminOrModerator } from "../../lib/authGuard";
@@ -217,6 +218,7 @@ export class AdminContentQueryResolver {
         contentPlatforms: undefined,
         posterUrl,
         backdropUrl,
+        setlist: readConcertSetlist((c as any).setlist),
         releaseDate: c.releaseDate?.toISOString().split("T")[0] || null,
         firstAirDate: c.firstAirDate?.toISOString().split("T")[0] || null,
         lastAirDate: c.lastAirDate?.toISOString().split("T")[0] || null,
@@ -543,6 +545,7 @@ export class AdminContentQueryResolver {
       backdropUrl,
       releaseDate: content.releaseDate?.toISOString().split("T")[0] || null,
       releases: readContentReleases(content.releases),
+      setlist: readConcertSetlist((content as any).setlist),
       firstAirDate: content.firstAirDate?.toISOString().split("T")[0] || null,
       lastAirDate: content.lastAirDate?.toISOString().split("T")[0] || null,
       budget: content.budget ? content.budget.toString() : null,

@@ -124,7 +124,9 @@
       "navigation": "مین نیویگیشن"
     },
     "language": "زبان",
-    "citationNetwork": "فلم حوالہ جات نیٹ ورک"
+    "citationNetwork": "فلم حوالہ جات نیٹ ورک",
+    "concerts": "کنسرٹس",
+    "theaters": "تھیٹر"
   },
   "Landing": {
     "hero": {
@@ -144,7 +146,9 @@
       "tvShows": "ٹی وی شوز",
       "games": "گیمز",
       "books": "کتابیں",
-      "boardGames": "بورڈ گیمز"
+      "boardGames": "بورڈ گیمز",
+      "concerts": "کنسرٹس",
+      "theaters": "تھیٹر"
     },
     "features": {
       "title": "آپ کیا کر سکتے ہیں؟",
@@ -364,7 +368,10 @@
       "media": "🖼️ کور اور پوسٹر",
       "videos": "🎥 ویڈیوز",
       "similarContents": "🔗 ملتا جلتا مواد",
-      "citations": "مواد کا حوالہ دینا"
+      "citations": "مواد کا حوالہ دینا",
+      "concertInfo": "کنسرٹ کی تفصیلات",
+      "concertSetlist": "سیٹ لسٹ",
+      "theaterInfo": "تھیٹر کی تفصیلات"
     },
     "typeSelector": {
       "title": "📌 مواد کی قسم",
@@ -501,6 +508,18 @@
     "emptyState": "ایک زمرہ منتخب کرکے شروع کریں!"
   },
   "BoardGames": {
+    "bggTimeRange": "{min, number}–{max, number} منٹ",
+    "bggAge": "عمر {age, number} سال یا زیادہ",
+    "bggWeight": "پیچیدگی {weight}/5",
+    "bggAverage": "{rating}/10",
+    "bggVotes": "{count, number} درجہ بندیاں",
+    "bggYear": "اشاعت کا سال {year}",
+    "bggRanks": "درجہ بندیاں",
+    "bggMechanics": "کھیل کے طریقے",
+    "bggFamilies": "کھیلوں کے خاندان",
+    "bggImplementations": "متعلقہ اخذ شدہ کھیل",
+    "bggReimplements": "{name} سے اخذ شدہ",
+    "bggReimplementedBy": "{name} کے نام سے اخذ کیا گیا",
     "parentGame": "والدین کے کھیل پر واپس جائیں۔",
     "packagesTab": "توسیعات اور ایڈیشن",
     "expansions": "توسیعات",
@@ -644,7 +663,9 @@
       "recommend": "تجویز کریں۔",
       "addToList": "فہرست میں شامل کریں۔",
       "addNewLog": "نیا لاگ شامل کریں۔",
-      "viewLogHistory": "لاگ ہسٹری دیکھیں"
+      "viewLogHistory": "لاگ ہسٹری دیکھیں",
+      "attended": "شرکت کی",
+      "wantToAttend": "شرکت کرنا چاہتے ہیں"
     },
     "labels": {
       "totalPlaytime": "کل پلے ٹائم",
@@ -839,7 +860,9 @@
       "abandoned": "لاوارث",
       "favorite": "پسندیدہ",
       "watchLater": "بعد میں دیکھیں",
-      "noStatus": "کوئی حیثیت منتخب نہیں ہے۔"
+      "noStatus": "کوئی حیثیت منتخب نہیں ہے۔",
+      "attended": "شرکت کی",
+      "wantToAttend": "شرکت کرنا چاہتے ہیں"
     },
     "rating": {
       "title": "آپ کی درجہ بندی",
@@ -1688,7 +1711,9 @@
       "book": "کتاب",
       "boardGame": "بورڈ گیم",
       "music": "موسیقی",
-      "unknown": "نامعلوم"
+      "unknown": "نامعلوم",
+      "concert": "کنسرٹ",
+      "theater": "تھیٹر"
     },
     "labels": {
       "releaseDate": "ریلیز کی تاریخ",
@@ -1723,7 +1748,15 @@
       "gameplay": "گیم پلے",
       "languages": "زبانیں",
       "isbn": "آئی ایس بی این",
-      "cast": "کاسٹ"
+      "cast": "کاسٹ",
+      "venue": "Venue",
+      "tour": "Tour",
+      "concertType": "Concert Type",
+      "stageFormat": "Stage Format",
+      "season": "Season",
+      "acts": "Acts",
+      "originalWork": "Original Work",
+      "setlist": "Setlist"
     },
     "yes": "جی ہاں",
     "no": "نہیں",
@@ -2125,7 +2158,10 @@
       "developer": "ڈویلپر",
       "publisher": "پبلشر",
       "studio": "اسٹوڈیو",
-      "other": "دیگر"
+      "other": "دیگر",
+      "concertorganizer": "کنسرٹ منتظم",
+      "theatercompany": "تھیٹر کمپنی",
+      "venue": "مقام"
     },
     "editTooltip": "کمپنی کی معلومات میں ترمیم کریں۔",
     "edit": "ترمیم کریں۔",
@@ -2462,7 +2498,22 @@
     "fields": {
       "translations": "ترجمے"
     },
-    "translations": "ترجمے"
+    "translations": "ترجمے",
+    "venueName": "Venue",
+    "venueCity": "City",
+    "venueCountry": "Country",
+    "venueCapacity": "Capacity",
+    "tourName": "Tour / Festival",
+    "concertType": "Concert Type",
+    "setlist": "Setlist",
+    "actCount": "Acts",
+    "intermissionCount": "Intermissions",
+    "stageFormat": "Stage Format",
+    "seasonLabel": "Season",
+    "originalWork": "Original Work",
+    "organizerCompanies": "Organizers",
+    "theaterCompanies": "Theater Company",
+    "venueCompanies": "Venue Organization"
   },
   "EmotionReactions": {
     "title": "اس نے آپ کو کیا محسوس کیا؟",
@@ -2538,7 +2589,8 @@
       "board-game": "بورڈ گیمز دریافت کریں۔",
       "music": "موسیقی دریافت کریں۔",
       "podcast": "پوڈکاسٹ دریافت کریں۔",
-      "theater": "تھیٹر دریافت کریں۔"
+      "theater": "تھیٹر دریافت کریں۔",
+      "concert": "کنسرٹس دریافت کریں"
     },
     "description": "فلمیں، ٹی وی شوز، گیمز، کتابیں اور موسیقی دریافت کریں۔",
     "categories": {
@@ -2599,7 +2651,8 @@
         "language": "زبان",
         "publicationLanguage": "اشاعت کی زبان",
         "rating": "درجہ بندی",
-        "year": "سال"
+        "year": "سال",
+        "performer": "فنکار"
       },
       "duration": {
         "avgGame": "اوسط دورانیہ (منٹ)",
@@ -2799,7 +2852,13 @@
       "replayability": "ری پلے ایبلٹی",
       "voiceActing": "آواز کی اداکاری",
       "difficulty": "توازن میں مشکل",
-      "levelDesign": "لیول ڈیزائن"
+      "levelDesign": "لیول ڈیزائن",
+      "performance": "پرفارمنس",
+      "soundQuality": "آواز کا معیار",
+      "atmosphere": "ماحول",
+      "setlistQuality": "سیٹ لسٹ",
+      "stagecraft": "اسٹیج کرافٹ",
+      "direction": "ہدایت کاری"
     },
     "configurationTitle": "اضافی درجہ بندی کے زمرے",
     "configurationDescription": "اس مواد کی درجہ بندی کرنے کے لیے اضافی زمرے منتخب کریں۔ مشترکہ اور قسم کے مخصوص زمرے خود بخود شامل ہوجاتے ہیں۔"
@@ -4038,5 +4097,120 @@
   },
   "Site": {
     "description": "فلمیں، شوز، گیمز اور کتابیں دریافت کریں، ٹریک کریں اور ان پر تبادلہ خیال کریں۔"
+  },
+  "Concerts": {
+    "concertDate": "Concert Date",
+    "venueSection": "Venue Details",
+    "venueName": "Venue Name",
+    "venueNamePlaceholder": "e.g., Madison Square Garden, Harbiye Cemil Topuzlu",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, London",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United Kingdom",
+    "venueCapacity": "Venue Capacity",
+    "venueCapacityPlaceholder": "e.g., 5000",
+    "capacityValue": "{count} گنجائش",
+    "concertType": "Concert Type",
+    "selectConcertType": "Select concert type",
+    "tourName": "Tour / Festival Name",
+    "tourNamePlaceholder": "e.g., World Tour 2026, Glastonbury",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 120",
+    "organizers": "Organizers / Promoters",
+    "organizersPlaceholder": "Search or add organizer company...",
+    "venueCompanies": "Venue / Hall",
+    "venueCompaniesPlaceholder": "Search or add venue company...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Event Program / Info Page",
+    "performersTab": "Performers",
+    "performersLabel": "Performers / Artists",
+    "performerPlaceholder": "Search performer...",
+    "performerRoleLabel": "Performer Role",
+    "productionCrewLabel": "Stage & Production Crew",
+    "setlistHint": "Add songs performed in order. Mark encore songs if applicable.",
+    "bulkPaste": "Bulk Paste",
+    "bulkPasteHint": "Paste one track per line. Prefix with [Encore] or (Encore) to mark as encore.",
+    "bulkPastePlaceholder": "Opening Song\nHit Single\n[Encore] Closing Anthem",
+    "applyBulkPaste": "Add Tracks",
+    "cancel": "Cancel",
+    "trackTitle": "Track Title",
+    "trackTitlePlaceholder": "e.g., Bohemian Rhapsody",
+    "trackNote": "Note (optional)",
+    "trackNotePlaceholder": "e.g., Acoustic version, with guest artist",
+    "encore": "Encore",
+    "addTrack": "Add Track",
+    "emptySetlist": "No tracks added to the setlist yet.",
+    "concertTypes": {
+      "solo": "Solo Concert",
+      "festival": "Festival",
+      "acoustic": "Acoustic",
+      "symphonic": "Symphonic",
+      "tribute": "Tribute",
+      "album_launch": "Album Launch",
+      "live_recording": "Live Recording",
+      "dj_set": "DJ Set",
+      "other": "Other"
+    },
+    "performerRoles": {
+      "headliner": "Headliner",
+      "performer": "Performer",
+      "opening_act": "Opening Act",
+      "guest_artist": "Guest Artist",
+      "musician": "Musician",
+      "dj": "DJ"
+    },
+    "setlist": {
+      "title": "سیٹ لسٹ",
+      "encore": "اینکور",
+      "empty": "کوئی سیٹ لسٹ درج نہیں ہے۔",
+      "trackCount": "{count} گانے"
+    }
+  },
+  "Theaters": {
+    "premiereDate": "Premiere Date",
+    "venueSection": "Stage & Venue Details",
+    "venueName": "Stage / Venue Name",
+    "venueNamePlaceholder": "e.g., Royal National Theatre, Zorlu PSM",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, New York",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United States",
+    "venueCapacity": "Seating Capacity",
+    "venueCapacityPlaceholder": "e.g., 800",
+    "stageFormat": "Stage Format",
+    "selectStageFormat": "Select stage format",
+    "seasonLabel": "Season",
+    "seasonLabelPlaceholder": "e.g., 2025–2026 Season",
+    "actCount": "Number of Acts",
+    "actsCount": "{count} ایکٹس",
+    "intermissionCount": "Intermissions",
+    "intermissionsCount": "{count} وقفے",
+    "originalWork": "Adapted From / Original Work",
+    "originalWorkPlaceholder": "e.g., Crime and Punishment by Fyodor Dostoevsky",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 135",
+    "isOngoingRun": "Currently Running",
+    "isOngoingRunHint": "Check if this production is still being staged in the current season.",
+    "theaterCompanies": "Theater Company / Ensemble",
+    "theaterCompaniesPlaceholder": "Search or add theater company...",
+    "venueCompanies": "Stage / Venue Organization",
+    "venueCompaniesPlaceholder": "Search or add stage or venue...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Playbill / Program Page",
+    "playwright": "Playwright",
+    "productionCrewLabel": "Creative & Stage Team",
+    "stageFormats": {
+      "drama": "Drama / Play",
+      "musical": "Musical",
+      "opera": "Opera",
+      "ballet": "Ballet / Dance",
+      "one_person": "One-Person Show",
+      "standup": "Stand-up / Cabaret",
+      "improvisation": "Improvisation",
+      "puppet": "Puppet Theater",
+      "experimental": "Experimental",
+      "children": "Children's Theater",
+      "other": "Other"
+    }
   }
 }

@@ -74,10 +74,39 @@ const BOARD_GAME_TABS: TabDefinition[] = [
   { id: 'similar-contents', messageKey: 'similarContents', icon: 'Link' },
 ];
 
+const CONCERT_TABS: TabDefinition[] = [
+  { id: 'basic', messageKey: 'basic', icon: 'Info' },
+  { id: 'concert-info', messageKey: 'concertInfo', icon: 'Mic2' },
+  { id: 'concert-setlist', messageKey: 'concertSetlist', icon: 'ListMusic' },
+  RELEASES_TAB,
+  { id: 'cast-crew', messageKey: 'castCrew', icon: 'Users' },
+  { id: 'media', messageKey: 'media', icon: 'Image' },
+  { id: 'videos', messageKey: 'videos', icon: 'Video' },
+  { id: 'screenshots', messageKey: 'screenshots', icon: 'Images' },
+  { id: 'soundtrack', messageKey: 'soundtrack', icon: 'Music' },
+  { id: 'similar-contents', messageKey: 'similarContents', icon: 'Link' },
+  { id: 'citations', messageKey: 'citations', icon: 'Quote' },
+];
+
+const THEATER_TABS: TabDefinition[] = [
+  { id: 'basic', messageKey: 'basic', icon: 'Info' },
+  { id: 'theater-info', messageKey: 'theaterInfo', icon: 'Drama' },
+  RELEASES_TAB,
+  { id: 'cast-crew', messageKey: 'castCrew', icon: 'Users' },
+  { id: 'media', messageKey: 'media', icon: 'Image' },
+  { id: 'videos', messageKey: 'videos', icon: 'Video' },
+  { id: 'screenshots', messageKey: 'screenshots', icon: 'Images' },
+  { id: 'soundtrack', messageKey: 'soundtrack', icon: 'Music' },
+  { id: 'similar-contents', messageKey: 'similarContents', icon: 'Link' },
+  { id: 'citations', messageKey: 'citations', icon: 'Quote' },
+];
+
 export function getTabsForContentType(
   contentTypeId: string,
   contentTypeSlug?: string
 ): TabDefinition[] {
   if (contentTypeSlug === 'board-game') return BOARD_GAME_TABS;
+  if (contentTypeSlug === 'concert') return CONCERT_TABS;
+  if (contentTypeSlug === 'theater') return THEATER_TABS;
   return TAB_CONFIG[contentTypeId] ?? [];
 }

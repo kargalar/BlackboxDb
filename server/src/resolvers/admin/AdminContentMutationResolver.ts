@@ -1,6 +1,7 @@
 import { fillContentTranslations, saveContentTranslations, type LocalizedContentText } from "../../lib/contentTranslations";
 import { Prisma } from "@prisma/client";
 import { normalizeContentReleases } from "../../lib/contentReleases";
+import { normalizeConcertSetlist } from "../../lib/concertSetlist";
 import { Resolver, Mutation, Arg, Ctx, Authorized, Int } from "type-graphql";
 import { GraphQLContext } from "../../context";
 import { requireAdmin, requireAdminOrModerator } from "../../lib/authGuard";
@@ -52,6 +53,18 @@ const contentAuditSelect = {
   howToPlay: true,
   minPlayers: true,
   maxPlayers: true,
+  venueName: true,
+  venueCity: true,
+  venueCountry: true,
+  venueCapacity: true,
+  tourName: true,
+  concertType: true,
+  setlist: true,
+  actCount: true,
+  intermissionCount: true,
+  stageFormat: true,
+  seasonLabel: true,
+  originalWork: true,
   releaseDate: true,
   releases: true,
   runtime: true,
@@ -153,17 +166,44 @@ function setNullableNumber(data: any, input: any, field: string) {
 
 async function inferAdminContentStatus(
   prisma: GraphQLContext["prisma"],
-  input: Parameters<typeof inferNormalizedContentStatus>[0],
+  input: Parameters<typeof inferNormalizedContentStatus>[0] & {
+    isContinuing?: boolean | null;
+  },
 ) {
   const status = inferNormalizedContentStatus(input);
-  if (status === "upcoming" && !input.releaseDate && input.contentTypeId > 4) {
+  if (input.contentTypeId > 4) {
     const type = await prisma.contentTypeLookup.findUnique({
       where: { id: input.contentTypeId },
       select: { slug: true },
     });
-    if (type?.slug === "board-game") return "finished";
+    if (type?.slug === "theater" && input.isContinuing && (status !== "upcoming" || !input.releaseDate)) {
+      return "ongoing";
+    }
+    if (
+      status === "upcoming" &&
+      !input.releaseDate &&
+      (type?.slug === "board-game" || type?.slug === "concert" || type?.slug === "theater")
+    ) {
+      return "finished";
+    }
   }
   return status;
+}
+
+function validatePerformanceCounts(input: {
+  venueCapacity?: number | null;
+  actCount?: number | null;
+  intermissionCount?: number | null;
+}) {
+  if (input.venueCapacity !== undefined && input.venueCapacity !== null && input.venueCapacity <= 0) {
+    throw new Error("Venue capacity must be a positive integer");
+  }
+  if (input.actCount !== undefined && input.actCount !== null && input.actCount <= 0) {
+    throw new Error("Act count must be a positive integer");
+  }
+  if (input.intermissionCount !== undefined && input.intermissionCount !== null && input.intermissionCount < 0) {
+    throw new Error("Intermission count cannot be negative");
+  }
 }
 
 function comparableAuditValue(field: string, value: any): string {
@@ -578,8 +618,8 @@ export class AdminContentMutationResolver {
     logger.info(`[Admin] Creating content: ${input.title} (id=${id})`);
 
     try {
-      const shouldNormalizeCredits =
-        input.contentTypeId === 1 || input.contentTypeId === 2;
+      validatePerformanceCounts(input);
+      const shouldNormalizeCredits = input.contentTypeId !== 4;
       const normalizedCast = shouldNormalizeCredits
         ? await normalizeCastJsonForSave(prisma, input.cast)
         : (input.cast || null);
@@ -592,6 +632,7 @@ export class AdminContentMutationResolver {
         firstAirDate: input.firstAirDate,
         lastAirDate: input.lastAirDate,
         inProduction: input.inProduction,
+        isContinuing: input.isContinuing,
       });
 
       // Ensure languages exist in the lookup table
@@ -614,6 +655,20 @@ export class AdminContentMutationResolver {
           howToPlay: input.howToPlay?.trim() || null,
           minPlayers: input.minPlayers ?? null,
           maxPlayers: input.maxPlayers ?? null,
+          venueName: input.venueName?.trim() || null,
+          venueCity: input.venueCity?.trim() || null,
+          venueCountry: input.venueCountry?.trim() || null,
+          venueCapacity: input.venueCapacity ?? null,
+          tourName: input.tourName?.trim() || null,
+          concertType: input.concertType?.trim() || null,
+          setlist: input.setlist
+            ? (normalizeConcertSetlist(input.setlist, true) as unknown as Prisma.InputJsonValue)
+            : undefined,
+          actCount: input.actCount ?? null,
+          intermissionCount: input.intermissionCount ?? null,
+          stageFormat: input.stageFormat?.trim() || null,
+          seasonLabel: input.seasonLabel?.trim() || null,
+          originalWork: input.originalWork?.trim() || null,
           releaseDate: input.releaseDate ? new Date(input.releaseDate) : null,
           releases: input.releases ? normalizeContentReleases(input.releases, true) : undefined,
           runtime: input.runtime || null,
@@ -877,8 +932,8 @@ export class AdminContentMutationResolver {
       } else if (hasField(input, "franchiseId")) {
         nextFranchiseId = input.franchiseId || null;
       }
-      const shouldNormalizeCredits =
-        effectiveContentTypeId === 1 || effectiveContentTypeId === 2;
+      validatePerformanceCounts(input);
+      const shouldNormalizeCredits = effectiveContentTypeId !== 4;
       const normalizedCast = hasField(input, "cast") && shouldNormalizeCredits
         ? await normalizeCastJsonForSave(prisma, input.cast)
         : (hasField(input, "cast") ? (input.cast || null) : undefined);
@@ -890,7 +945,8 @@ export class AdminContentMutationResolver {
         hasField(input, "releaseDate") ||
         hasField(input, "firstAirDate") ||
         hasField(input, "lastAirDate") ||
-        hasField(input, "inProduction");
+        hasField(input, "inProduction") ||
+        hasField(input, "isContinuing");
       const normalizedStatus = shouldRecalculateStatus ? await inferAdminContentStatus(prisma, {
         contentTypeId: effectiveContentTypeId,
         releaseDate: hasField(input, "releaseDate")
@@ -905,6 +961,9 @@ export class AdminContentMutationResolver {
         inProduction: hasField(input, "inProduction")
           ? input.inProduction
           : existingContent?.inProduction,
+        isContinuing: hasField(input, "isContinuing")
+          ? input.isContinuing
+          : existingContent?.isContinuing,
       }) : undefined;
       const castChanged =
         hasField(input, "cast") && normalizedCast !== (existingContent?.cast || null);
@@ -962,6 +1021,26 @@ export class AdminContentMutationResolver {
       if (hasField(input, "howToPlay")) contentData.howToPlay = input.howToPlay?.trim() || null;
       setNullableNumber(contentData, input, "minPlayers");
       setNullableNumber(contentData, input, "maxPlayers");
+      if (hasField(input, "venueName")) contentData.venueName = input.venueName?.trim() || null;
+      if (hasField(input, "venueCity")) contentData.venueCity = input.venueCity?.trim() || null;
+      if (hasField(input, "venueCountry")) contentData.venueCountry = input.venueCountry?.trim() || null;
+      setNullableNumber(contentData, input, "venueCapacity");
+      if (hasField(input, "tourName")) contentData.tourName = input.tourName?.trim() || null;
+      if (hasField(input, "concertType")) contentData.concertType = input.concertType?.trim() || null;
+      if (hasField(input, "setlist")) {
+        const normalizedSetlist = input.setlist
+          ? normalizeConcertSetlist(input.setlist, true)
+          : [];
+        contentData.setlist =
+          normalizedSetlist.length > 0
+            ? (normalizedSetlist as unknown as Prisma.InputJsonValue)
+            : Prisma.DbNull;
+      }
+      setNullableNumber(contentData, input, "actCount");
+      setNullableNumber(contentData, input, "intermissionCount");
+      if (hasField(input, "stageFormat")) contentData.stageFormat = input.stageFormat?.trim() || null;
+      if (hasField(input, "seasonLabel")) contentData.seasonLabel = input.seasonLabel?.trim() || null;
+      if (hasField(input, "originalWork")) contentData.originalWork = input.originalWork?.trim() || null;
       setNullableString(contentData, input, "tvType");
       setNullableString(contentData, input, "isbn");
       setNullableString(contentData, input, "previewLink");

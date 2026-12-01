@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
-import { BookOpen, Dice5, Film, Gamepad2, Tv, type LucideIcon } from 'lucide-react';
+import { BookOpen, Dice5, Drama, Film, Gamepad2, Mic2, Tv, type LucideIcon } from 'lucide-react';
 import { AddContentFormData } from '../types';
 import { useGlobalSettings } from '@/contexts/GlobalSettingsContext';
 
@@ -27,6 +27,8 @@ const CONTENT_TYPE_ICONS: Record<string, LucideIcon> = {
   game: Gamepad2,
   book: BookOpen,
   'board-game': Dice5,
+  concert: Mic2,
+  theater: Drama,
 };
 
 interface ContentTypeSelectorProps {
@@ -56,6 +58,8 @@ export function ContentTypeSelector({
       game: 'games',
       book: 'books',
       'board-game': 'boardGames',
+      concert: 'concerts',
+      theater: 'theaters',
     };
     const sidebarKey = sidebarKeys[type.slug];
     if (sidebarKey) return tSidebar(sidebarKey);
@@ -64,7 +68,10 @@ export function ContentTypeSelector({
 
   const options = (data?.contentTypes || [])
     .filter((type) => Object.hasOwn(CONTENT_TYPE_ICONS, type.slug))
-    .filter((type) => !bulkMode || type.slug !== 'board-game')
+    .filter(
+      (type) =>
+        !bulkMode || (type.slug !== 'board-game' && type.slug !== 'concert' && type.slug !== 'theater')
+    )
     .filter((type) => type.slug !== 'book' || settings?.isBookEnabled !== false);
 
   return (
@@ -105,6 +112,22 @@ export function ContentTypeSelector({
                   howToPlay: '',
                   minPlayers: '',
                   maxPlayers: '',
+                  venueName: '',
+                  venueCity: '',
+                  venueCountry: '',
+                  venueCapacity: '',
+                  venueCompanies: [],
+                  tourName: '',
+                  concertType: '',
+                  setlist: [],
+                  organizerCompanies: [],
+                  actCount: '',
+                  intermissionCount: '',
+                  stageFormat: '',
+                  seasonLabel: '',
+                  originalWork: '',
+                  theaterCompanies: [],
+                  isContinuing: false,
                   runtime: type.slug === 'board-game' || formData.contentTypeSlug === 'board-game'
                     ? ''
                     : formData.runtime,

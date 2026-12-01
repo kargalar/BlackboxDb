@@ -84,7 +84,7 @@ export default function ContentFranchise({
   const [showAddToListModal, setShowAddToListModal] = useState(false);
   const [selectedItemForList, setSelectedItemForList] = useState<FranchiseContent | null>(null);
   const [selectedItemContentType, setSelectedItemContentType] = useState<
-    'movie' | 'tv' | 'game' | 'book' | 'music' | 'board-game'
+    'movie' | 'tv' | 'game' | 'book' | 'music' | 'board-game' | 'concert' | 'theater'
   >('movie');
 
   // Map contentTypeId to contentType string
@@ -108,7 +108,15 @@ export default function ContentFranchise({
   // Handle add to list
   const handleAddToList = (
     item: FranchiseContent,
-    itemContentType: 'movie' | 'tv' | 'game' | 'book' | 'music' | 'board-game'
+    itemContentType:
+      | 'movie'
+      | 'tv'
+      | 'game'
+      | 'book'
+      | 'music'
+      | 'board-game'
+      | 'concert'
+      | 'theater'
   ) => {
     setSelectedItemForList(item);
     setSelectedItemContentType(itemContentType);
@@ -230,13 +238,22 @@ export default function ContentFranchise({
 
   // Sort groups by configured order
   const sortedGroups = Object.entries(groupedContent)
-    .map(([typeId, items]) => ({
-      typeId: Number(typeId),
-      config: items[0]?.contentType?.slug === 'board-game'
-        ? { label: tSidebar('boardGames'), emoji: '🎲', order: 6 }
-        : getContentTypeConfig(Number(typeId)),
-      items,
-    }))
+    .map(([typeId, items]) => {
+      const slug = items[0]?.contentType?.slug;
+      const config =
+        slug === 'board-game'
+          ? { label: tSidebar('boardGames'), emoji: '🎲', order: 6 }
+          : slug === 'concert'
+            ? { label: tSidebar('concerts'), emoji: '🎤', order: 7 }
+            : slug === 'theater'
+              ? { label: tSidebar('theaters'), emoji: '🎭', order: 8 }
+              : getContentTypeConfig(Number(typeId));
+      return {
+        typeId: Number(typeId),
+        config,
+        items,
+      };
+    })
     .sort((a, b) => a.config.order - b.config.order);
 
   useEffect(() => {
@@ -343,8 +360,11 @@ export default function ContentFranchise({
       {activeGroup && (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {activeGroup.items.map((item) => {
+            const slug = item.contentType?.slug;
             const itemContentType =
-              item.contentType?.slug === 'board-game' ? 'board-game' : getContentType(item.contentTypeId);
+              slug === 'board-game' || slug === 'concert' || slug === 'theater'
+                ? slug
+                : getContentType(item.contentTypeId);
             const state = itemStates[item.id] || {
               isConsumed: false,
               isFavorite: false,

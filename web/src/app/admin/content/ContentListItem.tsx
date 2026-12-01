@@ -48,8 +48,10 @@ export default function ContentListItem({
 
   const typeId = Number(content.contentTypeId);
   const isBoardGame = content.contentTypeSlug === 'board-game';
+  const isConcert = content.contentTypeSlug === 'concert';
+  const isTheater = content.contentTypeSlug === 'theater';
   const meta = TYPE_META[typeId] || {
-    icon: isBoardGame ? '🎲' : '📄',
+    icon: isBoardGame ? '🎲' : isConcert ? '🎤' : isTheater ? '🎭' : '📄',
     slug: content.contentTypeSlug || 'movie',
   };
   const contentHref = `/content/${content.contentTypeSlug || meta.slug}/${content.id}` as Route;
@@ -65,7 +67,15 @@ export default function ContentListItem({
             : typeId === 5
               ? 'types.music'
               : 'types.unknown';
-  const label = t(isBoardGame ? 'types.boardGame' : labelKey);
+  const label = t(
+    isBoardGame
+      ? 'types.boardGame'
+      : isConcert
+        ? 'types.concert'
+        : isTheater
+          ? 'types.theater'
+          : labelKey
+  );
 
   // Parse specific fields for richer UI
   let castArr: any[] = [];
@@ -404,6 +414,60 @@ function ContentDetails({ content, t, locale }: { content: AdminContent; t: any;
       labelKey: 'labels.mood',
       labelRaw: 'Mood',
       value: content.moods.map((m) => m.name).join(', '),
+    });
+
+  // Konser & Tiyatro
+  const venueParts = [content.venueName, content.venueCity, content.venueCountry].filter(Boolean);
+  if (venueParts.length > 0)
+    details.push({
+      labelKey: 'labels.venue',
+      labelRaw: 'Mekan',
+      value: venueParts.join(', '),
+    });
+  if (content.tourName)
+    details.push({
+      labelKey: 'labels.tour',
+      labelRaw: 'Turne',
+      value: content.tourName,
+    });
+  if (content.concertType)
+    details.push({
+      labelKey: 'labels.concertType',
+      labelRaw: 'Konser Türü',
+      value: content.concertType,
+    });
+  if (content.stageFormat)
+    details.push({
+      labelKey: 'labels.stageFormat',
+      labelRaw: 'Sahne Türü',
+      value: content.stageFormat,
+    });
+  if (content.seasonLabel)
+    details.push({
+      labelKey: 'labels.season',
+      labelRaw: 'Sezon',
+      value: content.seasonLabel,
+    });
+  if (content.actCount !== undefined && content.actCount !== null)
+    details.push({
+      labelKey: 'labels.acts',
+      labelRaw: 'Perde',
+      value:
+        content.intermissionCount !== undefined && content.intermissionCount !== null
+          ? `${content.actCount} / ${content.intermissionCount}`
+          : String(content.actCount),
+    });
+  if (content.originalWork)
+    details.push({
+      labelKey: 'labels.originalWork',
+      labelRaw: 'Eser',
+      value: content.originalWork,
+    });
+  if (content.setlist?.length)
+    details.push({
+      labelKey: 'labels.setlist',
+      labelRaw: 'Setlist',
+      value: String(content.setlist.length),
     });
 
   // Şirketler

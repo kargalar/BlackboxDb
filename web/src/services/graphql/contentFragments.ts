@@ -20,6 +20,8 @@ export const CONTENT_BASIC_FIELDS = gql`
     additionalRatingCategories
     ratingDistribution
     tmdbRating
+    venueName
+    venueCity
     contentType {
       id
       name
@@ -34,9 +36,25 @@ export const CONTENT_DETAIL_FIELDS = gql`
     awards
     status
     howToPlay
+    boardGameGeek
     expansionParentId
     minPlayers
     maxPlayers
+    venueCountry
+    venueCapacity
+    tourName
+    concertType
+    setlist {
+      order
+      title
+      note
+      isEncore
+    }
+    actCount
+    intermissionCount
+    stageFormat
+    seasonLabel
+    originalWork
     isbn
     pageCount
     isContinuing

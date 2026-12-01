@@ -124,7 +124,9 @@
       "navigation": "Navigasi utama"
     },
     "language": "Bahasa",
-    "citationNetwork": "Jaringan Kutipan Film"
+    "citationNetwork": "Jaringan Kutipan Film",
+    "concerts": "Konser",
+    "theaters": "Teater"
   },
   "Landing": {
     "hero": {
@@ -144,7 +146,9 @@
       "tvShows": "Acara TV",
       "games": "Permainan",
       "books": "Buku",
-      "boardGames": "Permainan Papan"
+      "boardGames": "Permainan Papan",
+      "concerts": "Konser",
+      "theaters": "Teater"
     },
     "features": {
       "title": "Apa yang Dapat Anda Lakukan?",
@@ -364,7 +368,10 @@
       "media": "🖼️ Sampul & Poster",
       "videos": "🎥 Video",
       "similarContents": "🔗 Konten Serupa",
-      "citations": "Mengutip konten"
+      "citations": "Mengutip konten",
+      "concertInfo": "Detail Konser",
+      "concertSetlist": "Setlist",
+      "theaterInfo": "Detail Teater"
     },
     "typeSelector": {
       "title": "📌 Jenis Konten",
@@ -501,6 +508,18 @@
     "emptyState": "Mulailah dengan memilih kategori!"
   },
   "BoardGames": {
+    "bggTimeRange": "{min, number}–{max, number} menit",
+    "bggAge": "Usia {age, number}+",
+    "bggWeight": "Tingkat kerumitan {weight}/5",
+    "bggAverage": "{rating}/10",
+    "bggVotes": "{count, number} penilaian",
+    "bggYear": "Terbit pada {year}",
+    "bggRanks": "Peringkat",
+    "bggMechanics": "Mekanisme permainan",
+    "bggFamilies": "Keluarga permainan",
+    "bggImplementations": "Adaptasi terkait",
+    "bggReimplements": "Adaptasi dari {name}",
+    "bggReimplementedBy": "Diadaptasi menjadi {name}",
     "parentGame": "Kembali ke permainan induk",
     "packagesTab": "Ekspansi dan Edisi",
     "expansions": "Ekspansi",
@@ -644,7 +663,9 @@
       "recommend": "Merekomendasikan",
       "addToList": "Tambahkan ke Daftar",
       "addNewLog": "Tambahkan Log Baru",
-      "viewLogHistory": "Lihat Riwayat Log"
+      "viewLogHistory": "Lihat Riwayat Log",
+      "attended": "Dihadiri",
+      "wantToAttend": "Ingin Hadir"
     },
     "labels": {
       "totalPlaytime": "Total Waktu Bermain",
@@ -839,7 +860,9 @@
       "abandoned": "Ditinggalkan",
       "favorite": "Favorit",
       "watchLater": "Tonton Nanti",
-      "noStatus": "Tidak Ada Status yang Dipilih"
+      "noStatus": "Tidak Ada Status yang Dipilih",
+      "attended": "Dihadiri",
+      "wantToAttend": "Ingin Hadir"
     },
     "rating": {
       "title": "Peringkat Anda",
@@ -1688,7 +1711,9 @@
       "book": "Buku",
       "boardGame": "Permainan Papan",
       "music": "Musik",
-      "unknown": "Tidak diketahui"
+      "unknown": "Tidak diketahui",
+      "concert": "Konser",
+      "theater": "Teater"
     },
     "labels": {
       "releaseDate": "Tanggal Rilis",
@@ -1723,7 +1748,15 @@
       "gameplay": "Permainan",
       "languages": "Bahasa",
       "isbn": "ISBN",
-      "cast": "Pemeran"
+      "cast": "Pemeran",
+      "venue": "Venue",
+      "tour": "Tour",
+      "concertType": "Concert Type",
+      "stageFormat": "Stage Format",
+      "season": "Season",
+      "acts": "Acts",
+      "originalWork": "Original Work",
+      "setlist": "Setlist"
     },
     "yes": "Ya",
     "no": "Tidak",
@@ -2125,7 +2158,10 @@
       "developer": "Pengembang",
       "publisher": "Penerbit",
       "studio": "Studio",
-      "other": "Lainnya"
+      "other": "Lainnya",
+      "concertorganizer": "Promotor Konser",
+      "theatercompany": "Grup Teater",
+      "venue": "Lokasi"
     },
     "editTooltip": "Edit informasi perusahaan",
     "edit": "Sunting",
@@ -2462,7 +2498,22 @@
     "fields": {
       "translations": "Terjemahan"
     },
-    "translations": "Terjemahan"
+    "translations": "Terjemahan",
+    "venueName": "Venue",
+    "venueCity": "City",
+    "venueCountry": "Country",
+    "venueCapacity": "Capacity",
+    "tourName": "Tour / Festival",
+    "concertType": "Concert Type",
+    "setlist": "Setlist",
+    "actCount": "Acts",
+    "intermissionCount": "Intermissions",
+    "stageFormat": "Stage Format",
+    "seasonLabel": "Season",
+    "originalWork": "Original Work",
+    "organizerCompanies": "Organizers",
+    "theaterCompanies": "Theater Company",
+    "venueCompanies": "Venue Organization"
   },
   "EmotionReactions": {
     "title": "Apa yang kamu rasakan?",
@@ -2538,7 +2589,8 @@
       "board-game": "Jelajahi Permainan Papan",
       "music": "Jelajahi Musik",
       "podcast": "Jelajahi Podcast",
-      "theater": "Jelajahi Teater"
+      "theater": "Jelajahi Teater",
+      "concert": "Jelajahi Konser"
     },
     "description": "Temukan film, acara TV, permainan, buku, dan musik.",
     "categories": {
@@ -2599,7 +2651,8 @@
         "language": "Bahasa",
         "publicationLanguage": "Bahasa Publikasi",
         "rating": "Peringkat",
-        "year": "Tahun"
+        "year": "Tahun",
+        "performer": "Penampil"
       },
       "duration": {
         "avgGame": "Durasi rata-rata (menit)",
@@ -2799,7 +2852,13 @@
       "replayability": "Pemutaran ulang",
       "voiceActing": "Akting Suara",
       "difficulty": "Keseimbangan Kesulitan",
-      "levelDesign": "Desain Tingkat"
+      "levelDesign": "Desain Tingkat",
+      "performance": "Penampilan",
+      "soundQuality": "Kualitas Suara",
+      "atmosphere": "Atmosfer",
+      "setlistQuality": "Setlist",
+      "stagecraft": "Tata Panggung",
+      "direction": "Penyutradaraan"
     },
     "configurationTitle": "Kategori peringkat tambahan",
     "configurationDescription": "Pilih kategori tambahan untuk memberi peringkat pada konten ini. Kategori bersama dan tipe spesifik disertakan secara otomatis."
@@ -4038,5 +4097,120 @@
   },
   "Site": {
     "description": "Temukan, lacak, dan diskusikan film, acara, permainan, dan buku."
+  },
+  "Concerts": {
+    "concertDate": "Concert Date",
+    "venueSection": "Venue Details",
+    "venueName": "Venue Name",
+    "venueNamePlaceholder": "e.g., Madison Square Garden, Harbiye Cemil Topuzlu",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, London",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United Kingdom",
+    "venueCapacity": "Venue Capacity",
+    "venueCapacityPlaceholder": "e.g., 5000",
+    "capacityValue": "Kapasitas {count}",
+    "concertType": "Concert Type",
+    "selectConcertType": "Select concert type",
+    "tourName": "Tour / Festival Name",
+    "tourNamePlaceholder": "e.g., World Tour 2026, Glastonbury",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 120",
+    "organizers": "Organizers / Promoters",
+    "organizersPlaceholder": "Search or add organizer company...",
+    "venueCompanies": "Venue / Hall",
+    "venueCompaniesPlaceholder": "Search or add venue company...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Event Program / Info Page",
+    "performersTab": "Performers",
+    "performersLabel": "Performers / Artists",
+    "performerPlaceholder": "Search performer...",
+    "performerRoleLabel": "Performer Role",
+    "productionCrewLabel": "Stage & Production Crew",
+    "setlistHint": "Add songs performed in order. Mark encore songs if applicable.",
+    "bulkPaste": "Bulk Paste",
+    "bulkPasteHint": "Paste one track per line. Prefix with [Encore] or (Encore) to mark as encore.",
+    "bulkPastePlaceholder": "Opening Song\nHit Single\n[Encore] Closing Anthem",
+    "applyBulkPaste": "Add Tracks",
+    "cancel": "Cancel",
+    "trackTitle": "Track Title",
+    "trackTitlePlaceholder": "e.g., Bohemian Rhapsody",
+    "trackNote": "Note (optional)",
+    "trackNotePlaceholder": "e.g., Acoustic version, with guest artist",
+    "encore": "Encore",
+    "addTrack": "Add Track",
+    "emptySetlist": "No tracks added to the setlist yet.",
+    "concertTypes": {
+      "solo": "Solo Concert",
+      "festival": "Festival",
+      "acoustic": "Acoustic",
+      "symphonic": "Symphonic",
+      "tribute": "Tribute",
+      "album_launch": "Album Launch",
+      "live_recording": "Live Recording",
+      "dj_set": "DJ Set",
+      "other": "Other"
+    },
+    "performerRoles": {
+      "headliner": "Headliner",
+      "performer": "Performer",
+      "opening_act": "Opening Act",
+      "guest_artist": "Guest Artist",
+      "musician": "Musician",
+      "dj": "DJ"
+    },
+    "setlist": {
+      "title": "Setlist",
+      "encore": "Encore",
+      "empty": "Belum ada setlist tercatat.",
+      "trackCount": "{count} lagu"
+    }
+  },
+  "Theaters": {
+    "premiereDate": "Premiere Date",
+    "venueSection": "Stage & Venue Details",
+    "venueName": "Stage / Venue Name",
+    "venueNamePlaceholder": "e.g., Royal National Theatre, Zorlu PSM",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, New York",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United States",
+    "venueCapacity": "Seating Capacity",
+    "venueCapacityPlaceholder": "e.g., 800",
+    "stageFormat": "Stage Format",
+    "selectStageFormat": "Select stage format",
+    "seasonLabel": "Season",
+    "seasonLabelPlaceholder": "e.g., 2025–2026 Season",
+    "actCount": "Number of Acts",
+    "actsCount": "{count} babak",
+    "intermissionCount": "Intermissions",
+    "intermissionsCount": "{count} jeda",
+    "originalWork": "Adapted From / Original Work",
+    "originalWorkPlaceholder": "e.g., Crime and Punishment by Fyodor Dostoevsky",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 135",
+    "isOngoingRun": "Currently Running",
+    "isOngoingRunHint": "Check if this production is still being staged in the current season.",
+    "theaterCompanies": "Theater Company / Ensemble",
+    "theaterCompaniesPlaceholder": "Search or add theater company...",
+    "venueCompanies": "Stage / Venue Organization",
+    "venueCompaniesPlaceholder": "Search or add stage or venue...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Playbill / Program Page",
+    "playwright": "Playwright",
+    "productionCrewLabel": "Creative & Stage Team",
+    "stageFormats": {
+      "drama": "Drama / Play",
+      "musical": "Musical",
+      "opera": "Opera",
+      "ballet": "Ballet / Dance",
+      "one_person": "One-Person Show",
+      "standup": "Stand-up / Cabaret",
+      "improvisation": "Improvisation",
+      "puppet": "Puppet Theater",
+      "experimental": "Experimental",
+      "children": "Children's Theater",
+      "other": "Other"
+    }
   }
 }

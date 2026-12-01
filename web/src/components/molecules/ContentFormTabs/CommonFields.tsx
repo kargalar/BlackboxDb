@@ -94,6 +94,16 @@ export function CommonFields({
 }: CommonFieldsProps) {
   const translateUi = useUiTranslations('Ui');
   const t = useUiTranslations('AddContent.translations');
+  const tConcerts = useUiTranslations('Concerts');
+  const tTheaters = useUiTranslations('Theaters');
+  const releaseDateLabel =
+    formData.contentTypeSlug === 'concert'
+      ? tConcerts('concertDate')
+      : formData.contentTypeSlug === 'theater'
+        ? tTheaters('premiereDate')
+        : contentTypeId === 4
+          ? translateUi('ilk_orijinal_yayin_tarihi_397a001')
+          : translateUi('yayin_tarihi_600b05a');
   const isAutoFillEnabled =
     contentTypeId === 1 || contentTypeId === 2 || contentTypeId === 3 || contentTypeId === 4;
 
@@ -277,7 +287,7 @@ export function CommonFields({
 
         {contentTypeId !== 2 && (
           <FormInput
-            label={contentTypeId === 4 ? translateUi("ilk_orijinal_yayin_tarihi_397a001") : translateUi("yayin_tarihi_600b05a")}
+            label={releaseDateLabel}
             name="releaseDate"
             type="date"
             value={formData.releaseDate}

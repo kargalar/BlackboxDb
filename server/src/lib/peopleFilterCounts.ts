@@ -25,7 +25,12 @@ export async function getPeopleFilterCounts(
         ${mainGamesOnly
           ? Prisma.sql`AND NOT EXISTS (SELECT 1 FROM expansion e WHERE e.detail_content_id = c.id)`
           : Prisma.empty}
-        AND lower(pr.label) IN ('actor', 'voice', 'voice_actor', 'director')
+        AND lower(pr.label) IN (
+          'actor', 'voice', 'voice actor', 'voice_actor',
+          'performer', 'headliner', 'opening act', 'opening_act',
+          'guest artist', 'guest_artist', 'musician', 'dj',
+          'director'
+        )
       GROUP BY cp.person_id, bucket
     ) grouped
     GROUP BY bucket

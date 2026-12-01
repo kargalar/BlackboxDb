@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import type { ContentPerson } from '@/types/unified-content';
+import type { ContentCompany, ContentPerson } from '@/types/unified-content';
 import { useTranslations } from 'next-intl';
 import { ContentCompanyRow } from './ContentCompanyRow';
 
@@ -11,6 +11,7 @@ const INITIAL_SHOW_COUNT = 10;
 interface ContentProductionTabProps {
   type: string;
   crew: ContentPerson[];
+  companies?: ContentCompany[];
   getProductionCompanies: () => { id: string; name: string; logoUrl?: string | null }[];
   getCreators: () => any[];
   getProductionCountries: () => any[];
@@ -19,12 +20,27 @@ interface ContentProductionTabProps {
 export const ContentProductionTab: React.FC<ContentProductionTabProps> = ({
   type,
   crew,
+  companies = [],
   getProductionCompanies,
   getCreators,
   getProductionCountries,
 }) => {
   const t = useTranslations('ContentProductionTab');
+  const tConcerts = useTranslations('Concerts');
+  const tTheaters = useTranslations('Theaters');
   const [showAllOtherCrew, setShowAllOtherCrew] = useState(false);
+
+  const companiesByRole = (roleId: number) =>
+    companies
+      .filter((c) => c.companyRoleId === roleId && c.company)
+      .map((c) => ({
+        id: c.companyId.toString(),
+        name: c.company.name,
+        logoUrl: c.company.logoUrl,
+      }));
+  const organizerCompanies = type === 'concert' ? companiesByRole(7) : [];
+  const theaterCompanies = type === 'theater' ? companiesByRole(8) : [];
+  const venueCompanies = type === 'concert' || type === 'theater' ? companiesByRole(9) : [];
 
   const hasRole = (person: ContentPerson, role: string) =>
     person.role?.toLowerCase() === role.toLowerCase();
@@ -40,9 +56,19 @@ export const ContentProductionTab: React.FC<ContentProductionTabProps> = ({
       <h3 className="text-lg font-medium text-gray-200 mb-4">{t('title')}</h3>
       <div className="space-y-4">
         <ContentCompanyRow label={t('productionCompany')} companies={getProductionCompanies()} />
+        {organizerCompanies.length > 0 && (
+          <ContentCompanyRow label={tConcerts('organizers')} companies={organizerCompanies} />
+        )}
+        {theaterCompanies.length > 0 && (
+          <ContentCompanyRow label={tTheaters('theaterCompanies')} companies={theaterCompanies} />
+        )}
+        {venueCompanies.length > 0 && (
+          <ContentCompanyRow label={tConcerts('venueCompanies')} companies={venueCompanies} />
+        )}
 
         {/* Directors */}
-        {(type === 'movie' || type === 'tv') && filterByRole(crew, 'director').length > 0 && (
+        {(type === 'movie' || type === 'tv' || type === 'theater') &&
+          filterByRole(crew, 'director').length > 0 && (
           <div>
             <span className="text-gray-400">{t('director')}</span>
             <div className="flex flex-wrap gap-2 mt-1">
@@ -59,20 +85,28 @@ export const ContentProductionTab: React.FC<ContentProductionTabProps> = ({
           </div>
         )}
 
-        {/* Writers */}
-        {(type === 'movie' || type === 'tv') && filterByRole(crew, 'writer').length > 0 && (
+        {/* Playwrights / Writers */}
+        {(type === 'movie' || type === 'tv' || type === 'theater') &&
+          (filterByRole(crew, 'writer').length > 0 ||
+            filterByRole(crew, 'playwright').length > 0) && (
           <div>
-            <span className="text-gray-400">{t('writer')}</span>
+            <span className="text-gray-400">
+              {type === 'theater' && filterByRole(crew, 'playwright').length > 0
+                ? tTheaters('playwright')
+                : t('writer')}
+            </span>
             <div className="flex flex-wrap gap-2 mt-1">
-              {filterByRole(crew, 'writer').map((member) => (
-                <Link
-                  key={member.id}
-                  href={`/person/${member.personId}` as any}
-                  className="bg-gray-700 px-2 py-1 rounded text-sm hover:bg-gray-600 transition-colors"
-                >
-                  {member.person.name}
-                </Link>
-              ))}
+              {[...filterByRole(crew, 'playwright'), ...filterByRole(crew, 'writer')].map(
+                (member) => (
+                  <Link
+                    key={member.id}
+                    href={`/person/${member.personId}` as any}
+                    className="bg-gray-700 px-2 py-1 rounded text-sm hover:bg-gray-600 transition-colors"
+                  >
+                    {member.person.name}
+                  </Link>
+                )
+              )}
             </div>
           </div>
         )}
@@ -169,6 +203,7 @@ export const ContentProductionTab: React.FC<ContentProductionTabProps> = ({
               'editor',
               'director',
               'writer',
+              'playwright',
             ]).length > 0 && (
               <div>
                 <span className="text-gray-400">{t('otherCrew')}</span>
@@ -181,6 +216,7 @@ export const ContentProductionTab: React.FC<ContentProductionTabProps> = ({
                       'editor',
                       'director',
                       'writer',
+                      'playwright',
                     ]);
                     const visibleCrew = showAllOtherCrew
                       ? otherCrew

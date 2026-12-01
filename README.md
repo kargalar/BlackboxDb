@@ -78,6 +78,20 @@ npm run script:backfill-content-translations -- --igdb
 npm run script:backfill-content-translations -- --books --open-library
 ```
 
+## Import BoardGameGeek board games
+
+Download and extract the official [BoardGameGeek rankings export](https://boardgamegeek.com/data_dumps/bg_ranks). Set `BGG_API_TOKEN` in `server/.env` with the token for your approved [BoardGameGeek application](https://boardgamegeek.com/applications). Commercial use requires the corresponding BoardGameGeek license.
+
+From `server/`, preview the export and then run the import.
+
+```sh
+npm run script:import-board-games-bgg -- --csv /path/to/boardgames_ranks.csv
+npm run prisma:migrate:deploy
+npm run script:import-board-games-bgg -- --csv /path/to/boardgames_ranks.csv --apply
+```
+
+The import includes base games whose user average in the CSV is strictly above 7, including unranked games. BoardGameGeek's game details supply credits, cover art, statistics, polls, editions, and related game links. Use `--limit 20` to import the first 20 matches as a sample. To resume an interrupted import, repeat the command with the same CSV. Games already linked by BoardGameGeek ID are skipped.
+
 ## Admin backups
 
 The admin backup downloads one `.tar.gz` archive containing a PostgreSQL database dump,

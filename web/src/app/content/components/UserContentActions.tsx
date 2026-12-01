@@ -296,9 +296,11 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
                 label={
                   type === 'book'
                     ? t('buttons.read')
-                    : type === 'game'
+                    : type === 'game' || type === 'board-game'
                       ? t('buttons.played')
-                      : t('buttons.watched')
+                      : type === 'concert'
+                        ? t('buttons.attended')
+                        : t('buttons.watched')
                 }
                 active={isConsumed}
                 tone="consumed"
@@ -331,12 +333,14 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
                     />
                   </svg>
                 }
-                label={t('buttons.watchLater')}
+                label={
+                  type === 'concert' ? t('buttons.wantToAttend') : t('buttons.watchLater')
+                }
                 active={isLater}
                 tone="later"
                 onClick={handleLaterToggle}
               />
-              {type !== 'movie' && type !== 'music' && (
+              {type !== 'movie' && type !== 'music' && type !== 'concert' && type !== 'theater' && (
                 <div className="col-span-3 grid grid-cols-2 gap-2">
                   <ActionButton
                     icon={

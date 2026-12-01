@@ -4,6 +4,8 @@ const CONTENT_TYPE_TITLES: Record<string, string> = {
   game: 'Oyun',
   book: 'Kitap',
   'board-game': 'Masa Oyunları',
+  concert: 'Konser',
+  theater: 'Tiyatro',
 };
 
 const STATIC_ROUTE_TITLES: Record<string, string> = {

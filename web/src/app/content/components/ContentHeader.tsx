@@ -10,7 +10,7 @@ import UserContentActions from './UserContentActions';
 import EmotionReactions from '@/components/organisms/EmotionReactions';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CalendarDays, Clapperboard, Dice5, List, Users } from 'lucide-react';
+import { CalendarDays, Clapperboard, Dice5, List, ListMusic, Users } from 'lucide-react';
 import type { UnifiedContent, ContentPerson } from '@/types/unified-content';
 import ContentAlternativeImages from '@/app/content/components/ContentAlternativeImages';
 import ContentFranchise from '@/app/content/components/ContentFranchise';
@@ -21,6 +21,8 @@ import ContentStats from './ContentStats';
 import { ContentCastTab } from './ContentCastTab';
 import { ContentDetailTab } from './ContentDetailTab';
 import { ContentBoardGameGuide, ContentBoardGameSummary } from './ContentBoardGameGuide';
+import { ContentEventSummary } from './ContentEventSummary';
+import { ContentSetlistTab } from './ContentSetlistTab';
 import { ContentReleaseTab } from './ContentReleaseTab';
 import { ContentProductionTab } from './ContentProductionTab';
 import ContentActionsMenu from '@/components/organisms/content/ContentActionsMenu';
@@ -33,13 +35,14 @@ import { getImageSource, getImageObjectPosition } from '@/lib/image-focus';
 import { useBackdropFade } from '../hooks/useBackdropFade';
 import { useTranslations } from 'next-intl';
 
-type ContentInformationTab = 'cast' | 'detail' | 'releases' | 'how-to-play' | 'production';
+type ContentInformationTab = 'cast' | 'detail' | 'releases' | 'how-to-play' | 'setlist' | 'production';
 
 const informationTabIcons = {
   cast: Users,
   detail: List,
   releases: CalendarDays,
   'how-to-play': Dice5,
+  setlist: ListMusic,
   production: Clapperboard,
 };
 
@@ -206,6 +209,7 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   const { user, isPrivileged } = useAuth();
   const t = useTranslations('ContentHeader');
   const tBoardGames = useTranslations('BoardGames');
+  const tConcerts = useTranslations('Concerts');
   console.log('🎬 ContentHeader render ediliyor');
 
   // Helper function for case-insensitive role comparison
@@ -221,19 +225,40 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   const filterExcludeRoles = (people: ContentPerson[], excludeRoles: string[]) =>
     people.filter((p) => !excludeRoles.some((role) => hasRole(p, role)));
 
-  const hasCast = (type === 'movie' || type === 'tv') && cast && cast.length > 0;
+  const isConcert = type === 'concert';
+  const isTheater = type === 'theater';
+  const hasCast =
+    (type === 'movie' || type === 'tv' || isConcert || isTheater) && cast && cast.length > 0;
+  const hasSetlist = isConcert && (content?.setlist?.length ?? 0) > 0;
+  const eventCompanies =
+    content?.companies?.filter((c) => [7, 8, 9].includes(c.companyRoleId)) ?? [];
 
   const hasProduction =
     (crew && crew.length > 0) ||
+    eventCompanies.length > 0 ||
     (getProductionCompanies && getProductionCompanies().length > 0) ||
     (getCreators && getCreators().length > 0) ||
     (getProductionCountries && getProductionCountries().length > 0);
 
-  const hasReleases = ['movie', 'tv', 'game', 'book', 'board-game'].includes(type);
+  const hasReleases = ['movie', 'tv', 'game', 'book', 'board-game', 'concert', 'theater'].includes(type);
   const boardGame = content?.contentType?.slug === 'board-game' ? content : null;
 
   const hasDetail = !!(
-    (boardGame && (getPublishers().length || boardGame.infoLink || boardGame.previewLink)) ||
+    (boardGame && (getPublishers().length || boardGame.infoLink || boardGame.previewLink || boardGame.boardGameGeek)) ||
+    ((isConcert || isTheater) &&
+      (content?.venueName ||
+        content?.venueCity ||
+        content?.venueCountry ||
+        content?.venueCapacity ||
+        content?.tourName ||
+        content?.concertType ||
+        content?.stageFormat ||
+        content?.seasonLabel ||
+        content?.actCount ||
+        content?.originalWork ||
+        content?.infoLink ||
+        content?.previewLink ||
+        eventCompanies.length > 0)) ||
     (type === 'tv' && (content as any)?.tvDetails?.lastAirDate) ||
     ((type === 'movie' || type === 'tv') && content?.languages && content.languages.length > 0) ||
     (type === 'game' &&
@@ -273,7 +298,8 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   const shouldShowReleaseNotificationButton = Boolean(isUpcomingByDate);
 
   const tabs: { id: ContentInformationTab; label: string; enabled: boolean }[] = [
-    { id: 'cast', label: t('tabs.cast'), enabled: hasCast },
+    { id: 'cast', label: isConcert ? tConcerts('performersTab') : t('tabs.cast'), enabled: hasCast },
+    { id: 'setlist', label: tConcerts('setlist.title'), enabled: hasSetlist },
     { id: 'detail', label: t('tabs.details'), enabled: hasDetail },
     { id: 'releases', label: t('tabs.releases'), enabled: hasReleases },
     { id: 'how-to-play', label: tBoardGames('howToPlay'), enabled: Boolean(boardGame) },
@@ -281,7 +307,12 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   ];
   const visibleTabs = tabs.filter(({ enabled }) => enabled);
   const getDefaultTab = (): ContentInformationTab | undefined => {
-    if (type === 'movie' || type === 'tv') {
+    if (type === 'movie' || type === 'tv' || isTheater) {
+      if (hasCast) return 'cast';
+      if (hasDetail) return 'detail';
+      if (hasProduction) return 'production';
+    } else if (isConcert) {
+      if (hasSetlist) return 'setlist';
       if (hasCast) return 'cast';
       if (hasDetail) return 'detail';
       if (hasProduction) return 'production';
@@ -365,7 +396,9 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
               </div>
             ) : (
               <div className="w-72 h-96 bg-white/10 rounded-2xl flex items-center justify-center">
-                <span className="text-white/40 text-4xl">🎬</span>
+                <span className="text-white/40 text-4xl">
+                  {isConcert ? '🎤' : isTheater ? '🎭' : '🎬'}
+                </span>
               </div>
             )}
 
@@ -411,13 +444,16 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                   </p>
                 )}
                 {boardGame && <ContentBoardGameSummary content={boardGame} />}
+                {(isConcert || isTheater) && content && (
+                  <ContentEventSummary content={content} type={type} />
+                )}
               </div>
               <ContentActionsMenu contentId={id} contentTitle={title} contentType={type} />
             </div>
 
             <div className="content-detail-meta-row flex flex-wrap items-center gap-2 mb-4">
-              {/* Director */}
-              {(type === 'movie' || type === 'tv') && getDirector().length > 0 && (
+              {/* Director (Movies, TV & Theater) */}
+              {(type === 'movie' || type === 'tv' || isTheater) && getDirector().length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
                   {getDirector()
                     .slice(0, 3)
@@ -436,6 +472,29 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                       onClick={() => setActiveTab('production')}
                     >
                       {t('more', { count: getDirector().length - 3 })}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Concert Performers */}
+              {isConcert && cast && cast.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {cast.slice(0, 3).map((performer) => (
+                    <Link
+                      key={performer.id}
+                      href={`/person/${performer.personId}` as any}
+                      className="text-sm font-bold text-white hover:text-white/80 transition-colors"
+                    >
+                      {performer.person.name}
+                    </Link>
+                  ))}
+                  {cast.length > 3 && (
+                    <span
+                      className="text-sm font-bold text-white cursor-pointer hover:text-white/80 transition-colors"
+                      onClick={() => setActiveTab('cast')}
+                    >
+                      {t('more', { count: cast.length - 3 })}
                     </span>
                   )}
                 </div>
@@ -668,12 +727,17 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                     <ContentBoardGameGuide content={boardGame} />
                   )}
 
+                  {activeTab === 'setlist' && isConcert && content?.setlist && (
+                    <ContentSetlistTab setlist={content.setlist} />
+                  )}
+
                   {activeTab === 'cast' && <ContentCastTab cast={cast} hasRole={hasRole} />}
 
                   {activeTab === 'production' && (
                     <ContentProductionTab
                       type={type}
                       crew={crew}
+                      companies={content?.companies}
                       getProductionCompanies={getProductionCompanies || (() => [])}
                       getCreators={getCreators || (() => [])}
                       getProductionCountries={getProductionCountries || (() => [])}

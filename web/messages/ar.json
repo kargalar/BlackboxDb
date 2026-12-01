@@ -124,7 +124,9 @@
       "navigation": "الملاحة الرئيسية"
     },
     "language": "اللغة",
-    "citationNetwork": "شبكة الاقتباس الفيلم"
+    "citationNetwork": "شبكة الاقتباس الفيلم",
+    "concerts": "الحفلات",
+    "theaters": "المسرح"
   },
   "Landing": {
     "hero": {
@@ -144,7 +146,9 @@
       "tvShows": "البرامج التلفزيونية",
       "games": "العاب",
       "books": "كتب",
-      "boardGames": "ألعاب الطاولة"
+      "boardGames": "ألعاب الطاولة",
+      "concerts": "الحفلات",
+      "theaters": "المسرح"
     },
     "features": {
       "title": "ماذا يمكنك أن تفعل؟",
@@ -364,7 +368,10 @@
       "media": "🖼️ الغلاف والملصق",
       "videos": "🎥 فيديوهات",
       "similarContents": "🔗 محتوى مشابه",
-      "citations": "نقلا عن المحتوى"
+      "citations": "نقلا عن المحتوى",
+      "concertInfo": "تفاصيل الحفل",
+      "concertSetlist": "قائمة الأغاني",
+      "theaterInfo": "تفاصيل المسرحية"
     },
     "typeSelector": {
       "title": "📌نوع المحتوى",
@@ -501,6 +508,18 @@
     "emptyState": "ابدأ باختيار فئة!"
   },
   "BoardGames": {
+    "bggTimeRange": "{min, number}–{max, number} دقيقة",
+    "bggAge": "من عمر {age, number} عامًا",
+    "bggWeight": "التعقيد {weight}/5",
+    "bggAverage": "{rating}/10",
+    "bggVotes": "{count, number} تقييم",
+    "bggYear": "سنة النشر {year}",
+    "bggRanks": "التصنيفات",
+    "bggMechanics": "آليات اللعب",
+    "bggFamilies": "عائلات الألعاب",
+    "bggImplementations": "الاقتباسات ذات الصلة",
+    "bggReimplements": "مقتبس من {name}",
+    "bggReimplementedBy": "اقتبس منه {name}",
     "parentGame": "العودة إلى اللعبة الأم",
     "packagesTab": "التوسعات والإصدارات",
     "expansions": "التوسعات",
@@ -644,7 +663,9 @@
       "recommend": "يوصي",
       "addToList": "أضف إلى القائمة",
       "addNewLog": "إضافة سجل جديد",
-      "viewLogHistory": "عرض سجل السجل"
+      "viewLogHistory": "عرض سجل السجل",
+      "attended": "حضرت",
+      "wantToAttend": "أرغب بالحضور"
     },
     "labels": {
       "totalPlaytime": "إجمالي وقت اللعب",
@@ -839,7 +860,9 @@
       "abandoned": "مهجور",
       "favorite": "المفضلة",
       "watchLater": "شاهد لاحقًا",
-      "noStatus": "لم يتم تحديد الحالة"
+      "noStatus": "لم يتم تحديد الحالة",
+      "attended": "حضرت",
+      "wantToAttend": "أرغب بالحضور"
     },
     "rating": {
       "title": "تقييمك",
@@ -1688,7 +1711,9 @@
       "book": "كتاب",
       "boardGame": "لعبة الطاولة",
       "music": "موسيقى",
-      "unknown": "غير معروف"
+      "unknown": "غير معروف",
+      "concert": "حفل موسيقي",
+      "theater": "مسرح"
     },
     "labels": {
       "releaseDate": "تاريخ الإصدار",
@@ -1723,7 +1748,15 @@
       "gameplay": "طريقة اللعب",
       "languages": "اللغات",
       "isbn": "رقم ISBN",
-      "cast": "يلقي"
+      "cast": "يلقي",
+      "venue": "المكان",
+      "tour": "الجولة",
+      "concertType": "نوع الحفل",
+      "stageFormat": "شكل العرض",
+      "season": "الموسم",
+      "acts": "الفصول",
+      "originalWork": "العمل الأصلي",
+      "setlist": "قائمة الأغاني"
     },
     "yes": "نعم",
     "no": "لا",
@@ -2125,7 +2158,10 @@
       "developer": "المطور",
       "publisher": "الناشر",
       "studio": "استوديو",
-      "other": "أخرى"
+      "other": "أخرى",
+      "concertorganizer": "منظم حفلات",
+      "theatercompany": "فرقة مسرحية",
+      "venue": "قاعة / مسرح"
     },
     "editTooltip": "تحرير معلومات الشركة",
     "edit": "تحرير",
@@ -2462,7 +2498,22 @@
     "fields": {
       "translations": "ترجمات"
     },
-    "translations": "ترجمات"
+    "translations": "ترجمات",
+    "venueName": "Venue",
+    "venueCity": "City",
+    "venueCountry": "Country",
+    "venueCapacity": "Capacity",
+    "tourName": "Tour / Festival",
+    "concertType": "Concert Type",
+    "setlist": "Setlist",
+    "actCount": "Acts",
+    "intermissionCount": "Intermissions",
+    "stageFormat": "Stage Format",
+    "seasonLabel": "Season",
+    "originalWork": "Original Work",
+    "organizerCompanies": "Organizers",
+    "theaterCompanies": "Theater Company",
+    "venueCompanies": "Venue Organization"
   },
   "EmotionReactions": {
     "title": "ما الذي جعلك تشعر؟",
@@ -2538,7 +2589,8 @@
       "board-game": "اكتشف ألعاب الطاولة",
       "music": "اكتشف الموسيقى",
       "podcast": "استكشف البودكاست",
-      "theater": "اكتشف المسرح"
+      "theater": "اكتشف المسرح",
+      "concert": "استكشاف الحفلات"
     },
     "description": "اكتشف الأفلام والبرامج التلفزيونية والألعاب والكتب والموسيقى.",
     "categories": {
@@ -2599,7 +2651,8 @@
         "language": "اللغة",
         "publicationLanguage": "لغة النشر",
         "rating": "التقييم",
-        "year": "سنة"
+        "year": "سنة",
+        "performer": "الفنان"
       },
       "duration": {
         "avgGame": "متوسط المدة (دقيقة)",
@@ -2799,7 +2852,13 @@
       "replayability": "إمكانية إعادة التشغيل",
       "voiceActing": "التمثيل الصوتي",
       "difficulty": "توازن الصعوبة",
-      "levelDesign": "تصميم المستوى"
+      "levelDesign": "تصميم المستوى",
+      "performance": "الأداء",
+      "soundQuality": "جودة الصوت",
+      "atmosphere": "الأجواء",
+      "setlistQuality": "قائمة الأغاني",
+      "stagecraft": "الإخراج المسرحي",
+      "direction": "الإخراج"
     },
     "configurationTitle": "فئات تصنيف إضافية",
     "configurationDescription": "اختر فئات إضافية لتقييم هذا المحتوى. يتم تضمين الفئات المشتركة والمخصصة للنوع تلقائيًا."
@@ -4038,5 +4097,120 @@
   },
   "Site": {
     "description": "اكتشف وتتبع وناقش الأفلام والعروض والألعاب والكتب."
+  },
+  "Concerts": {
+    "concertDate": "تاريخ الحفل",
+    "venueSection": "Venue Details",
+    "venueName": "Venue Name",
+    "venueNamePlaceholder": "e.g., Madison Square Garden, Harbiye Cemil Topuzlu",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, London",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United Kingdom",
+    "venueCapacity": "Venue Capacity",
+    "venueCapacityPlaceholder": "e.g., 5000",
+    "capacityValue": "السعة {count}",
+    "concertType": "Concert Type",
+    "selectConcertType": "Select concert type",
+    "tourName": "Tour / Festival Name",
+    "tourNamePlaceholder": "e.g., World Tour 2026, Glastonbury",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 120",
+    "organizers": "Organizers / Promoters",
+    "organizersPlaceholder": "Search or add organizer company...",
+    "venueCompanies": "Venue / Hall",
+    "venueCompaniesPlaceholder": "Search or add venue company...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Event Program / Info Page",
+    "performersTab": "Performers",
+    "performersLabel": "Performers / Artists",
+    "performerPlaceholder": "Search performer...",
+    "performerRoleLabel": "Performer Role",
+    "productionCrewLabel": "Stage & Production Crew",
+    "setlistHint": "Add songs performed in order. Mark encore songs if applicable.",
+    "bulkPaste": "Bulk Paste",
+    "bulkPasteHint": "Paste one track per line. Prefix with [Encore] or (Encore) to mark as encore.",
+    "bulkPastePlaceholder": "Opening Song\nHit Single\n[Encore] Closing Anthem",
+    "applyBulkPaste": "Add Tracks",
+    "cancel": "Cancel",
+    "trackTitle": "Track Title",
+    "trackTitlePlaceholder": "e.g., Bohemian Rhapsody",
+    "trackNote": "Note (optional)",
+    "trackNotePlaceholder": "e.g., Acoustic version, with guest artist",
+    "encore": "إعادة",
+    "addTrack": "Add Track",
+    "emptySetlist": "No tracks added to the setlist yet.",
+    "concertTypes": {
+      "solo": "Solo Concert",
+      "festival": "Festival",
+      "acoustic": "Acoustic",
+      "symphonic": "Symphonic",
+      "tribute": "Tribute",
+      "album_launch": "Album Launch",
+      "live_recording": "Live Recording",
+      "dj_set": "DJ Set",
+      "other": "Other"
+    },
+    "performerRoles": {
+      "headliner": "Headliner",
+      "performer": "Performer",
+      "opening_act": "Opening Act",
+      "guest_artist": "Guest Artist",
+      "musician": "Musician",
+      "dj": "DJ"
+    },
+    "setlist": {
+      "title": "قائمة الأغاني",
+      "encore": "إعادة",
+      "empty": "لا توجد قائمة أغاني مسجلة.",
+      "trackCount": "{count} مقاطع"
+    }
+  },
+  "Theaters": {
+    "premiereDate": "تاريخ العرض الأول",
+    "venueSection": "Stage & Venue Details",
+    "venueName": "Stage / Venue Name",
+    "venueNamePlaceholder": "e.g., Royal National Theatre, Zorlu PSM",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, New York",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United States",
+    "venueCapacity": "Seating Capacity",
+    "venueCapacityPlaceholder": "e.g., 800",
+    "stageFormat": "Stage Format",
+    "selectStageFormat": "Select stage format",
+    "seasonLabel": "Season",
+    "seasonLabelPlaceholder": "e.g., 2025–2026 Season",
+    "actCount": "Number of Acts",
+    "actsCount": "{count} فصول",
+    "intermissionCount": "Intermissions",
+    "intermissionsCount": "{count} استراحات",
+    "originalWork": "Adapted From / Original Work",
+    "originalWorkPlaceholder": "e.g., Crime and Punishment by Fyodor Dostoevsky",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 135",
+    "isOngoingRun": "Currently Running",
+    "isOngoingRunHint": "Check if this production is still being staged in the current season.",
+    "theaterCompanies": "Theater Company / Ensemble",
+    "theaterCompaniesPlaceholder": "Search or add theater company...",
+    "venueCompanies": "Stage / Venue Organization",
+    "venueCompaniesPlaceholder": "Search or add stage or venue...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Playbill / Program Page",
+    "playwright": "الكاتب المسرحي",
+    "productionCrewLabel": "Creative & Stage Team",
+    "stageFormats": {
+      "drama": "Drama / Play",
+      "musical": "Musical",
+      "opera": "Opera",
+      "ballet": "Ballet / Dance",
+      "one_person": "One-Person Show",
+      "standup": "Stand-up / Cabaret",
+      "improvisation": "Improvisation",
+      "puppet": "Puppet Theater",
+      "experimental": "Experimental",
+      "children": "Children's Theater",
+      "other": "Other"
+    }
   }
 }

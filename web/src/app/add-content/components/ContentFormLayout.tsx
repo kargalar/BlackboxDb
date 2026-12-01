@@ -7,6 +7,9 @@ import { ReleaseFields } from '@/components/molecules/ContentFormTabs/ReleaseFie
 import { CommonFields } from '@/components/molecules/ContentFormTabs/CommonFields';
 import { BookFields } from '@/components/molecules/ContentFormTabs/BookFields';
 import { BoardGameFields } from '@/components/molecules/ContentFormTabs/BoardGameFields';
+import { ConcertInfoFields } from '@/components/molecules/ContentFormTabs/ConcertInfoFields';
+import { ConcertSetlistFields } from '@/components/molecules/ContentFormTabs/ConcertSetlistFields';
+import { TheaterInfoFields } from '@/components/molecules/ContentFormTabs/TheaterInfoFields';
 import { BookPublicationsFields } from '@/components/molecules/ContentFormTabs/BookPublicationsFields';
 import { MovieInfoFields } from '@/components/molecules/ContentFormTabs/MovieInfoFields';
 import { TvInfoFields } from '@/components/molecules/ContentFormTabs/TvInfoFields';
@@ -91,8 +94,11 @@ export function ContentFormLayout({
   const translateUi = useUiTranslations('Ui');
   const t = useTranslations('AddContent.formLayout');
   const tBoardGames = useTranslations('BoardGames');
+  const tConcerts = useTranslations('Concerts');
   const releaseTranslations = useTranslations('ContentReleases');
   const isBoardGame = formData.contentTypeSlug === 'board-game';
+  const isConcert = formData.contentTypeSlug === 'concert';
+  const isTheater = formData.contentTypeSlug === 'theater';
   const [tabSelection, setTabSelection] = useState({
     contentTypeId: formData.contentTypeId,
     tabId: 'basic',
@@ -108,6 +114,9 @@ export function ContentFormLayout({
     if (tab.id === 'releases') return { ...tab, label: releaseTranslations('formTitle') };
     if (isBoardGame && tab.id === 'game-expansions') {
       return { ...tab, label: tBoardGames('packagesTab') };
+    }
+    if (isConcert && tab.id === 'cast-crew') {
+      return { ...tab, label: tConcerts('performersAndCrewTab') };
     }
     return { ...tab, label: t(tab.messageKey).replace(/^\p{Extended_Pictographic}\uFE0F?\s+/u, '') };
   });
@@ -304,19 +313,57 @@ export function ContentFormLayout({
           </div>
         )}
 
-        {/* Oyuncular & Ekip (Movie / TV) */}
+        {/* Konser Bilgileri */}
+        {validTab === 'concert-info' && isConcert && (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              {t('concertInfo')}
+            </h3>
+            <DiffAlert diffs={getDiffForTab(allDiffs, 'concertInfo')} onRevert={handleRevert} />
+            <DiffAlert diffs={getDiffForTab(allDiffs, 'companies')} onRevert={handleRevert} />
+            <ConcertInfoFields formData={formData} setFormData={setFormData} errors={errors} />
+          </div>
+        )}
+
+        {/* Konser Setlist */}
+        {validTab === 'concert-setlist' && isConcert && (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              {t('concertSetlist')}
+            </h3>
+            <DiffAlert diffs={getDiffForTab(allDiffs, 'concertSetlist')} onRevert={handleRevert} />
+            <ConcertSetlistFields formData={formData} setFormData={setFormData} />
+          </div>
+        )}
+
+        {/* Tiyatro Bilgileri */}
+        {validTab === 'theater-info' && isTheater && (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              {t('theaterInfo')}
+            </h3>
+            <DiffAlert diffs={getDiffForTab(allDiffs, 'theaterInfo')} onRevert={handleRevert} />
+            <DiffAlert diffs={getDiffForTab(allDiffs, 'companies')} onRevert={handleRevert} />
+            <TheaterInfoFields formData={formData} setFormData={setFormData} errors={errors} />
+          </div>
+        )}
+
+        {/* Oyuncular & Ekip (Movie / TV / Concert / Theater) */}
         {validTab === 'cast-crew' &&
           (formData.contentTypeId === '1' ||
-            formData.contentTypeId === '2') && (
+            formData.contentTypeId === '2' ||
+            isConcert ||
+            isTheater) && (
             <div className="space-y-6">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                {t('castCrew')}
+                {isConcert ? tConcerts('performersAndCrewTab') : t('castCrew')}
               </h3>
               <DiffAlert diffs={getDiffForTab(allDiffs, 'crew')} onRevert={handleRevert} />
               <CastCrewFields
                 formData={formData}
                 setFormData={setFormData}
                 contentTypeId={parseInt(formData.contentTypeId)}
+                contentTypeSlug={formData.contentTypeSlug}
               />
             </div>
           )}

@@ -6,6 +6,9 @@ import { ContentScreenshot } from "./Quiz";
 import { Expansion } from "./Expansion";
 import { ContentImage } from "./ContentImage";
 import { ContentCitation } from "./ContentCitation";
+import { GraphQLJSONObject } from "graphql-scalars";
+import type { bggPresentation } from "../lib/boardGameGeek";
+import { ConcertSetlistItem } from "./ConcertSetlist";
 
 // ======================================
 // Updated Content Type - Phase 2
@@ -262,6 +265,9 @@ export class Content {
   @Field(() => String, { nullable: true })
   howToPlay?: string;
 
+  @Field(() => GraphQLJSONObject, { nullable: true })
+  boardGameGeek?: ReturnType<typeof bggPresentation>;
+
   @Field(() => String, { nullable: true })
   expansionParentId?: string | null;
 
@@ -270,6 +276,42 @@ export class Content {
 
   @Field(() => Int, { nullable: true })
   maxPlayers?: number;
+
+  @Field(() => String, { nullable: true })
+  venueName?: string;
+
+  @Field(() => String, { nullable: true })
+  venueCity?: string;
+
+  @Field(() => String, { nullable: true })
+  venueCountry?: string;
+
+  @Field(() => Int, { nullable: true })
+  venueCapacity?: number;
+
+  @Field(() => String, { nullable: true })
+  tourName?: string;
+
+  @Field(() => String, { nullable: true })
+  concertType?: string;
+
+  @Field(() => [ConcertSetlistItem], { nullable: true })
+  setlist?: ConcertSetlistItem[] | null;
+
+  @Field(() => Int, { nullable: true })
+  actCount?: number;
+
+  @Field(() => Int, { nullable: true })
+  intermissionCount?: number;
+
+  @Field(() => String, { nullable: true })
+  stageFormat?: string;
+
+  @Field(() => String, { nullable: true })
+  seasonLabel?: string;
+
+  @Field(() => String, { nullable: true })
+  originalWork?: string;
 
   @Field(() => Int, { nullable: true })
   runtime?: number; // Duration in minutes

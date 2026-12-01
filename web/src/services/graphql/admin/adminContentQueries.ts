@@ -19,6 +19,14 @@ export const LIST_CONTENT = gql`
       description
       status
       runtime
+      venueName
+      venueCity
+      tourName
+      concertType
+      actCount
+      intermissionCount
+      stageFormat
+      seasonLabel
       isbn
       pageCount
       isContinuing
@@ -112,6 +120,23 @@ export const GET_CONTENT_BY_ID = gql`
       howToPlay
       minPlayers
       maxPlayers
+      venueName
+      venueCity
+      venueCountry
+      venueCapacity
+      tourName
+      concertType
+      setlist {
+        order
+        title
+        note
+        isEncore
+      }
+      actCount
+      intermissionCount
+      stageFormat
+      seasonLabel
+      originalWork
       status
       runtime
       isbn

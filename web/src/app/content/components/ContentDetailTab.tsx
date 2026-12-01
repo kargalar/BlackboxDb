@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
 import AgeRatingBadge from '@/components/atoms/AgeRatingBadge';
 import { ContentCompanyRow } from './ContentCompanyRow';
+import { ContentBoardGameGeekDetails } from './ContentBoardGameGeekDetails';
 
 function getLanguageValue(language: string | ContentLanguage | { name?: string }) {
   if (typeof language === 'string') return language;
@@ -56,17 +57,48 @@ export const ContentDetailTab: React.FC<ContentDetailTabProps> = ({
   const translateUi = useUiTranslations('Ui');
   const t = useTranslations('ContentDetailTab');
   const tBoardGames = useTranslations('BoardGames');
+  const tConcerts = useTranslations('Concerts');
+  const tTheaters = useTranslations('Theaters');
   const boardGame = content?.contentType?.slug === 'board-game' ? content : null;
+  const isConcert = type === 'concert';
+  const isTheater = type === 'theater';
+  const getCompaniesByRole = (roleId: number) =>
+    (content?.companies ?? [])
+      .filter((c) => c.companyRoleId === roleId && c.company)
+      .map((c) => ({
+        id: c.companyId.toString(),
+        name: c.company.name,
+        logoUrl: c.company.logoUrl,
+      }));
+  const organizerCompanies = isConcert ? getCompaniesByRole(7) : [];
+  const theaterCompanies = isTheater ? getCompaniesByRole(8) : [];
+  const venueCompanies = isConcert || isTheater ? getCompaniesByRole(9) : [];
   const contentLanguages = (content?.languages ?? [])
     .map(getLanguageValue)
     .filter((language): language is string => Boolean(language));
   const languages = content?.language ? [content.language] : [...new Set(contentLanguages)];
-  const productUrl = getExternalUrl(boardGame?.infoLink);
+  const bggUrl = boardGame?.boardGameGeek
+    ? `https://boardgamegeek.com/boardgame/${boardGame.boardGameGeek.id}`
+    : null;
+  const productUrl = boardGame?.infoLink === bggUrl ? null : getExternalUrl(boardGame?.infoLink);
   const rulesUrl = getExternalUrl(boardGame?.previewLink);
-  const sources = [
-    { url: productUrl, label: tBoardGames('productSource') },
-    { url: rulesUrl !== productUrl ? rulesUrl : null, label: tBoardGames('rulebook') },
-  ];
+  const eventOfficialUrl = isConcert || isTheater ? getExternalUrl(content?.infoLink) : null;
+  const eventProgramUrl = isConcert || isTheater ? getExternalUrl(content?.previewLink) : null;
+  const sources = boardGame
+    ? [
+        { url: productUrl, label: tBoardGames('productSource') },
+        { url: rulesUrl !== productUrl ? rulesUrl : null, label: tBoardGames('rulebook') },
+      ]
+    : [
+        {
+          url: eventOfficialUrl,
+          label: isConcert ? tConcerts('officialLink') : tTheaters('officialLink'),
+        },
+        {
+          url: eventProgramUrl !== eventOfficialUrl ? eventProgramUrl : null,
+          label: isConcert ? tConcerts('programLink') : tTheaters('programLink'),
+        },
+      ];
   const filterByRole = (people: ContentPerson[], role: string) =>
     people.filter((p) => p.role?.toLowerCase() === role.toLowerCase());
 
@@ -200,6 +232,92 @@ export const ContentDetailTab: React.FC<ContentDetailTabProps> = ({
 
         {(type === 'game' || type === 'board-game') && (
           <ContentCompanyRow label={t('publisherGame')} companies={getPublishers()} />
+        )}
+
+        {/* CONCERT & THEATER SPECIFIC DETAILS */}
+        {(isConcert || isTheater) && (
+          <>
+            {isConcert && content?.concertType && (
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">{tConcerts('concertType')}</span>
+                <span className="text-white">
+                  {tConcerts.has(`concertTypes.${content.concertType}`)
+                    ? tConcerts(`concertTypes.${content.concertType}`)
+                    : content.concertType}
+                </span>
+              </div>
+            )}
+            {isConcert && content?.tourName && (
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">{tConcerts('tourName')}</span>
+                <span className="text-white">{content.tourName}</span>
+              </div>
+            )}
+            {isTheater && content?.stageFormat && (
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">{tTheaters('stageFormat')}</span>
+                <span className="text-white">
+                  {tTheaters.has(`stageFormats.${content.stageFormat}`)
+                    ? tTheaters(`stageFormats.${content.stageFormat}`)
+                    : content.stageFormat}
+                </span>
+              </div>
+            )}
+            {isTheater && content?.seasonLabel && (
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">{tTheaters('seasonLabel')}</span>
+                <span className="text-white">{content.seasonLabel}</span>
+              </div>
+            )}
+            {isTheater && content?.actCount && (
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">{tTheaters('actCount')}</span>
+                <span className="text-white">{content.actCount}</span>
+              </div>
+            )}
+            {isTheater &&
+              content?.intermissionCount !== null &&
+              content?.intermissionCount !== undefined && (
+                <div className="flex items-center gap-2">
+                  <span className="text-gray-400">{tTheaters('intermissionCount')}</span>
+                  <span className="text-white">{content.intermissionCount}</span>
+                </div>
+              )}
+            {isTheater && content?.originalWork && (
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">{tTheaters('originalWork')}</span>
+                <span className="text-white">{content.originalWork}</span>
+              </div>
+            )}
+            {(content?.venueName || content?.venueCity || content?.venueCountry) && (
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">{tConcerts('venueName')}</span>
+                <span className="text-white">
+                  {[content.venueName, content.venueCity, content.venueCountry]
+                    .filter(Boolean)
+                    .join(', ')}
+                </span>
+              </div>
+            )}
+            {content?.venueCapacity && (
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">{tConcerts('venueCapacity')}</span>
+                <span className="text-white">{content.venueCapacity.toLocaleString()}</span>
+              </div>
+            )}
+            {organizerCompanies.length > 0 && (
+              <ContentCompanyRow label={tConcerts('organizers')} companies={organizerCompanies} />
+            )}
+            {theaterCompanies.length > 0 && (
+              <ContentCompanyRow
+                label={tTheaters('theaterCompanies')}
+                companies={theaterCompanies}
+              />
+            )}
+            {venueCompanies.length > 0 && (
+              <ContentCompanyRow label={tConcerts('venueCompanies')} companies={venueCompanies} />
+            )}
+          </>
         )}
 
         {/* BOOK SPECIFIC DETAILS */}
@@ -428,7 +546,8 @@ export const ContentDetailTab: React.FC<ContentDetailTabProps> = ({
         </div>
       )}
 
-      {(productUrl || rulesUrl) && (
+      {boardGame?.boardGameGeek && <ContentBoardGameGeekDetails details={boardGame.boardGameGeek} />}
+      {sources.some((source) => Boolean(source.url)) && (
         <div className="space-y-2">
           <h3 className="text-lg font-medium text-gray-200">{tBoardGames('sources')}</h3>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">

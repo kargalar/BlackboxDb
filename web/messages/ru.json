@@ -124,7 +124,9 @@
       "navigation": "Основная навигация"
     },
     "language": "Язык",
-    "citationNetwork": "Сеть цитирования фильмов"
+    "citationNetwork": "Сеть цитирования фильмов",
+    "concerts": "Концерты",
+    "theaters": "Театр"
   },
   "Landing": {
     "hero": {
@@ -144,7 +146,9 @@
       "tvShows": "ТВ-шоу",
       "games": "Игры",
       "books": "Книги",
-      "boardGames": "Настольные игры"
+      "boardGames": "Настольные игры",
+      "concerts": "Концерты",
+      "theaters": "Театр"
     },
     "features": {
       "title": "Что вы можете сделать?",
@@ -364,7 +368,10 @@
       "media": "🖼️ Обложка и постер",
       "videos": "🎥 Видео",
       "similarContents": "🔗 Похожие материалы",
-      "citations": "Цитирование контента"
+      "citations": "Цитирование контента",
+      "concertInfo": "О концерте",
+      "concertSetlist": "Сет-лист",
+      "theaterInfo": "О спектакле"
     },
     "typeSelector": {
       "title": "📌 Тип контента",
@@ -501,6 +508,18 @@
     "emptyState": "Начните с выбора категории!"
   },
   "BoardGames": {
+    "bggTimeRange": "{min, number}–{max, number} мин",
+    "bggAge": "От {age, number} лет",
+    "bggWeight": "Сложность {weight}/5",
+    "bggAverage": "{rating}/10",
+    "bggVotes": "{count, plural, one {# оценка} few {# оценки} many {# оценок} other {# оценки}}",
+    "bggYear": "Год издания {year}",
+    "bggRanks": "Рейтинги",
+    "bggMechanics": "Игровые механики",
+    "bggFamilies": "Семейства игр",
+    "bggImplementations": "Связанные адаптации",
+    "bggReimplements": "Адаптация игры {name}",
+    "bggReimplementedBy": "Адаптирована как {name}",
     "parentGame": "Вернуться к родительской игре",
     "packagesTab": "Расширения и издания",
     "expansions": "Расширения",
@@ -644,7 +663,9 @@
       "recommend": "Рекомендовать",
       "addToList": "Добавить в список",
       "addNewLog": "Добавить новый журнал",
-      "viewLogHistory": "Просмотр истории журнала"
+      "viewLogHistory": "Просмотр истории журнала",
+      "attended": "Посетил(а)",
+      "wantToAttend": "Хочу посетить"
     },
     "labels": {
       "totalPlaytime": "Общее время игры",
@@ -839,7 +860,9 @@
       "abandoned": "Заброшенный",
       "favorite": "Любимый",
       "watchLater": "Посмотреть позже",
-      "noStatus": "Статус не выбран"
+      "noStatus": "Статус не выбран",
+      "attended": "Посетил(а)",
+      "wantToAttend": "Хочу посетить"
     },
     "rating": {
       "title": "Ваш рейтинг",
@@ -1688,7 +1711,9 @@
       "book": "Забронировать",
       "boardGame": "Настольная игра",
       "music": "Музыка",
-      "unknown": "Неизвестно"
+      "unknown": "Неизвестно",
+      "concert": "Концерт",
+      "theater": "Театр"
     },
     "labels": {
       "releaseDate": "Дата выпуска",
@@ -1723,7 +1748,15 @@
       "gameplay": "Геймплей",
       "languages": "Языки",
       "isbn": "ISBN",
-      "cast": "В ролях"
+      "cast": "В ролях",
+      "venue": "Площадка",
+      "tour": "Тур",
+      "concertType": "Тип концерта",
+      "stageFormat": "Формат сцены",
+      "season": "Сезон",
+      "acts": "Акты",
+      "originalWork": "Первоисточник",
+      "setlist": "Сет-лист"
     },
     "yes": "Да",
     "no": "Нет",
@@ -2125,7 +2158,10 @@
       "developer": "Разработчик",
       "publisher": "Издатель",
       "studio": "Студия",
-      "other": "Другое"
+      "other": "Другое",
+      "concertorganizer": "Организатор концертов",
+      "theatercompany": "Театральная труппа",
+      "venue": "Площадка"
     },
     "editTooltip": "Редактировать информацию о компании",
     "edit": "Редактировать",
@@ -2462,7 +2498,22 @@
     "fields": {
       "translations": "Переводы"
     },
-    "translations": "Переводы"
+    "translations": "Переводы",
+    "venueName": "Venue",
+    "venueCity": "City",
+    "venueCountry": "Country",
+    "venueCapacity": "Capacity",
+    "tourName": "Tour / Festival",
+    "concertType": "Concert Type",
+    "setlist": "Setlist",
+    "actCount": "Acts",
+    "intermissionCount": "Intermissions",
+    "stageFormat": "Stage Format",
+    "seasonLabel": "Season",
+    "originalWork": "Original Work",
+    "organizerCompanies": "Organizers",
+    "theaterCompanies": "Theater Company",
+    "venueCompanies": "Venue Organization"
   },
   "EmotionReactions": {
     "title": "Что это заставило вас почувствовать?",
@@ -2538,7 +2589,8 @@
       "board-game": "Откройте для себя настольные игры",
       "music": "Исследуйте музыку",
       "podcast": "Изучите подкасты",
-      "theater": "Исследуйте театр"
+      "theater": "Исследуйте театр",
+      "concert": "Обзор концертов"
     },
     "description": "Откройте для себя фильмы, телешоу, игры, книги и музыку.",
     "categories": {
@@ -2599,7 +2651,8 @@
         "language": "Язык",
         "publicationLanguage": "Язык публикации",
         "rating": "Рейтинг",
-        "year": "Год"
+        "year": "Год",
+        "performer": "Исполнитель"
       },
       "duration": {
         "avgGame": "Средняя продолжительность (мин)",
@@ -2799,7 +2852,13 @@
       "replayability": "Реиграбельность",
       "voiceActing": "Озвучка",
       "difficulty": "Баланс сложности",
-      "levelDesign": "Дизайн уровней"
+      "levelDesign": "Дизайн уровней",
+      "performance": "Исполнение",
+      "soundQuality": "Качество звука",
+      "atmosphere": "Атмосфера",
+      "setlistQuality": "Сет-лист",
+      "stagecraft": "Сценография",
+      "direction": "Режиссура"
     },
     "configurationTitle": "Дополнительные категории рейтинга",
     "configurationDescription": "Выберите дополнительные категории, чтобы оценить этот контент. Общие и типоспецифичные категории включаются автоматически."
@@ -4038,5 +4097,120 @@
   },
   "Site": {
     "description": "Находите, отслеживайте и обсуждайте фильмы, шоу, игры и книги."
+  },
+  "Concerts": {
+    "concertDate": "Дата концерта",
+    "venueSection": "Venue Details",
+    "venueName": "Venue Name",
+    "venueNamePlaceholder": "e.g., Madison Square Garden, Harbiye Cemil Topuzlu",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, London",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United Kingdom",
+    "venueCapacity": "Venue Capacity",
+    "venueCapacityPlaceholder": "e.g., 5000",
+    "capacityValue": "Вместимость {count}",
+    "concertType": "Concert Type",
+    "selectConcertType": "Select concert type",
+    "tourName": "Tour / Festival Name",
+    "tourNamePlaceholder": "e.g., World Tour 2026, Glastonbury",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 120",
+    "organizers": "Organizers / Promoters",
+    "organizersPlaceholder": "Search or add organizer company...",
+    "venueCompanies": "Venue / Hall",
+    "venueCompaniesPlaceholder": "Search or add venue company...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Event Program / Info Page",
+    "performersTab": "Performers",
+    "performersLabel": "Performers / Artists",
+    "performerPlaceholder": "Search performer...",
+    "performerRoleLabel": "Performer Role",
+    "productionCrewLabel": "Stage & Production Crew",
+    "setlistHint": "Add songs performed in order. Mark encore songs if applicable.",
+    "bulkPaste": "Bulk Paste",
+    "bulkPasteHint": "Paste one track per line. Prefix with [Encore] or (Encore) to mark as encore.",
+    "bulkPastePlaceholder": "Opening Song\nHit Single\n[Encore] Closing Anthem",
+    "applyBulkPaste": "Add Tracks",
+    "cancel": "Cancel",
+    "trackTitle": "Track Title",
+    "trackTitlePlaceholder": "e.g., Bohemian Rhapsody",
+    "trackNote": "Note (optional)",
+    "trackNotePlaceholder": "e.g., Acoustic version, with guest artist",
+    "encore": "На бис",
+    "addTrack": "Add Track",
+    "emptySetlist": "No tracks added to the setlist yet.",
+    "concertTypes": {
+      "solo": "Solo Concert",
+      "festival": "Festival",
+      "acoustic": "Acoustic",
+      "symphonic": "Symphonic",
+      "tribute": "Tribute",
+      "album_launch": "Album Launch",
+      "live_recording": "Live Recording",
+      "dj_set": "DJ Set",
+      "other": "Other"
+    },
+    "performerRoles": {
+      "headliner": "Headliner",
+      "performer": "Performer",
+      "opening_act": "Opening Act",
+      "guest_artist": "Guest Artist",
+      "musician": "Musician",
+      "dj": "DJ"
+    },
+    "setlist": {
+      "title": "Сет-лист",
+      "encore": "На бис",
+      "empty": "Сет-лист не добавлен.",
+      "trackCount": "{count} композиций"
+    }
+  },
+  "Theaters": {
+    "premiereDate": "Дата премьеры",
+    "venueSection": "Stage & Venue Details",
+    "venueName": "Stage / Venue Name",
+    "venueNamePlaceholder": "e.g., Royal National Theatre, Zorlu PSM",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, New York",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United States",
+    "venueCapacity": "Seating Capacity",
+    "venueCapacityPlaceholder": "e.g., 800",
+    "stageFormat": "Stage Format",
+    "selectStageFormat": "Select stage format",
+    "seasonLabel": "Season",
+    "seasonLabelPlaceholder": "e.g., 2025–2026 Season",
+    "actCount": "Number of Acts",
+    "actsCount": "{count} акта",
+    "intermissionCount": "Intermissions",
+    "intermissionsCount": "{count} антракта",
+    "originalWork": "Adapted From / Original Work",
+    "originalWorkPlaceholder": "e.g., Crime and Punishment by Fyodor Dostoevsky",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 135",
+    "isOngoingRun": "Currently Running",
+    "isOngoingRunHint": "Check if this production is still being staged in the current season.",
+    "theaterCompanies": "Theater Company / Ensemble",
+    "theaterCompaniesPlaceholder": "Search or add theater company...",
+    "venueCompanies": "Stage / Venue Organization",
+    "venueCompaniesPlaceholder": "Search or add stage or venue...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Playbill / Program Page",
+    "playwright": "Драматург",
+    "productionCrewLabel": "Creative & Stage Team",
+    "stageFormats": {
+      "drama": "Drama / Play",
+      "musical": "Musical",
+      "opera": "Opera",
+      "ballet": "Ballet / Dance",
+      "one_person": "One-Person Show",
+      "standup": "Stand-up / Cabaret",
+      "improvisation": "Improvisation",
+      "puppet": "Puppet Theater",
+      "experimental": "Experimental",
+      "children": "Children's Theater",
+      "other": "Other"
+    }
   }
 }

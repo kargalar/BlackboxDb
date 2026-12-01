@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { Route } from 'next';
-import { ArrowRight, Dice5, Film, Search, Star } from 'lucide-react';
+import { ArrowRight, Dice5, Drama, Film, Mic2, Search, Star } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslations } from 'next-intl';
 import DashboardPage from './dashboard/page';
@@ -40,6 +40,8 @@ function LandingPage({ user, loading }: LandingPageProps) {
     { icon: GamepadIcon, label: t('contentTypes.games'), href: '/explore/game' },
     { icon: BookIcon, label: t('contentTypes.books'), href: '/explore/book' },
     { icon: Dice5, label: t('contentTypes.boardGames'), href: '/explore/board-game' },
+    { icon: Mic2, label: t('contentTypes.concerts'), href: '/explore/concert' },
+    { icon: Drama, label: t('contentTypes.theaters'), href: '/explore/theater' },
   ];
 
   return (

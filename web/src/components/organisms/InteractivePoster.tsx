@@ -13,9 +13,10 @@ import MovieCard from '@/components/organisms/MovieCard';
 import TvCard from '@/components/organisms/TvCard';
 import BookCard from '@/components/organisms/BookCard';
 import GameCard from '@/components/organisms/GameCard';
+import EventCard from '@/components/organisms/EventCard';
 
 // Types for different content
-type ContentType = 'movie' | 'tv' | 'game' | 'book' | string;
+type ContentType = 'movie' | 'tv' | 'game' | 'book' | 'board-game' | 'concert' | 'theater' | string;
 
 interface BaseContent extends PosterRatingData {
   id: number | string;
@@ -38,6 +39,8 @@ interface BaseContent extends PosterRatingData {
   publishedDate?: string | null;
   artist?: string;
   label?: string | null;
+  venueName?: string | null;
+  venueCity?: string | null;
 }
 
 interface InteractivePosterProps {
@@ -291,6 +294,51 @@ export default function InteractivePoster({
           onAddToList={onAddToList ? () => onAddToList() : undefined}
           showActions={showActions}
           hasReview={hasReview}
+        />
+      );
+    }
+
+    case 'concert':
+    case 'theater': {
+      const eventContent = {
+        ratingDistribution: content.ratingDistribution,
+        tmdbRating: content.tmdbRating,
+        id: String(content.id),
+        title: content.title,
+        name: content.name,
+        posterUrl: content.posterUrl || content.poster_path,
+        releaseDate: content.releaseDate || content.release_date,
+        venueName: content.venueName,
+        venueCity: content.venueCity,
+      };
+
+      return (
+        <EventCard
+          event={eventContent}
+          contentType={contentType}
+          size={size}
+          subtitleOverride={subtitleOverride}
+          isConsumed={isConsumed}
+          isFavorite={isFavorite}
+          isConsumeLater={activeConsumeLater}
+          isContinuing={isContinuing}
+          isAbandoned={isAbandoned}
+          viewerIsConsumed={viewerIsConsumed}
+          viewerIsFavorite={viewerIsFavorite}
+          viewerIsConsumeLater={activeConsumeLater}
+          viewerIsContinuing={viewerIsContinuing}
+          viewerIsAbandoned={viewerIsAbandoned}
+          userConsumeCount={userConsumeCount}
+          showRating={rating !== undefined && rating !== null}
+          rating={rating ?? undefined}
+          onWatch={onWatch ? () => onWatch() : undefined}
+          onToggleFavorite={onToggleFavorite ? () => onToggleFavorite() : undefined}
+          onToggleWatchlist={onToggleWatchlist ? () => onToggleWatchlist() : undefined}
+          onToggleContinuing={onToggleContinuing ? () => onToggleContinuing() : undefined}
+          onAddToList={onAddToList ? () => onAddToList() : undefined}
+          showActions={showActions}
+          hasReview={hasReview}
+          useNextImage={useNextImage}
         />
       );
     }

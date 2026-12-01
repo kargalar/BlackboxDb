@@ -11,6 +11,9 @@ export function getProfileContentTypeLabel(
       tv: 'Dizi',
       game: 'Oyun',
       book: 'Kitap',
+      'board-game': 'Masa Oyunu',
+      concert: 'Konser',
+      theater: 'Tiyatro',
     };
     return labels[typeSlug] || typeSlug;
   }

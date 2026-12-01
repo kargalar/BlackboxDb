@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { Route } from 'next';
-import { Dice5 } from 'lucide-react';
+import { Dice5, Drama, Mic2 } from 'lucide-react';
 import {
   FilmIcon,
   TvIcon,
@@ -57,6 +57,20 @@ export default function ExplorePage() {
       description: t('categories.boardGamesDesc'),
       href: '/explore/board-game' as Route,
       icon: Dice5,
+    },
+    {
+      id: 'concerts',
+      title: t('categories.concerts'),
+      description: t('categories.concertsDesc'),
+      href: '/explore/concert' as Route,
+      icon: Mic2,
+    },
+    {
+      id: 'theaters',
+      title: t('categories.theater'),
+      description: t('categories.theaterDesc'),
+      href: '/explore/theater' as Route,
+      icon: Drama,
     },
   ];
 

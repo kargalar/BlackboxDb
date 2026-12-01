@@ -1,5 +1,6 @@
 import { ContentTranslationText } from "../ContentTranslation";
 import { ContentRelease } from "../ContentRelease";
+import { ConcertSetlistItem } from "../ConcertSetlist";
 import { InputType, Field, Int } from "type-graphql";
 import {
   ContentGenreInput,
@@ -68,6 +69,42 @@ export class CreateContentInput {
 
   @Field(() => Int, { nullable: true })
   maxPlayers?: number;
+
+  @Field(() => String, { nullable: true })
+  venueName?: string;
+
+  @Field(() => String, { nullable: true })
+  venueCity?: string;
+
+  @Field(() => String, { nullable: true })
+  venueCountry?: string;
+
+  @Field(() => Int, { nullable: true })
+  venueCapacity?: number;
+
+  @Field(() => String, { nullable: true })
+  tourName?: string;
+
+  @Field(() => String, { nullable: true })
+  concertType?: string;
+
+  @Field(() => [ConcertSetlistItem], { nullable: true })
+  setlist?: ConcertSetlistItem[] | null;
+
+  @Field(() => Int, { nullable: true })
+  actCount?: number;
+
+  @Field(() => Int, { nullable: true })
+  intermissionCount?: number;
+
+  @Field(() => String, { nullable: true })
+  stageFormat?: string;
+
+  @Field(() => String, { nullable: true })
+  seasonLabel?: string;
+
+  @Field(() => String, { nullable: true })
+  originalWork?: string;
 
   @Field(() => String, { nullable: true })
   releaseDate?: string;

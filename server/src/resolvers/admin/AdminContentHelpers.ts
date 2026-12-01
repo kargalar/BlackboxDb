@@ -1,5 +1,6 @@
 import { matchesLocalizedCatalogName } from "../../lib/catalogTranslations";
 import { readContentReleases } from "../../lib/contentReleases";
+import { readConcertSetlist } from "../../lib/concertSetlist";
 import { logger } from "../../lib/logger";
 import { getImageSource } from "../../lib/imageFocus";
 import { fetchTmdbPersonDetails } from "../../lib/tmdbFetcher";
@@ -25,6 +26,18 @@ export const ACTOR_ROLES = [
   "Voice_actor",
   "Voice",
   "voice",
+  "performer",
+  "Performer",
+  "headliner",
+  "Headliner",
+  "opening_act",
+  "Opening Act",
+  "guest_artist",
+  "Guest Artist",
+  "musician",
+  "Musician",
+  "dj",
+  "DJ",
 ];
 
 type SortableCreditPerson = {
@@ -249,6 +262,33 @@ const JOB_TO_CANONICAL: Record<string, string> = {
   cinematographer: "cinematographer",
   editor: "editor",
   "film editor": "editor",
+  headliner: "headliner",
+  performer: "performer",
+  "opening act": "opening_act",
+  opening_act: "opening_act",
+  "guest artist": "guest_artist",
+  guest_artist: "guest_artist",
+  musician: "musician",
+  conductor: "conductor",
+  dj: "dj",
+  "sound engineer": "sound_engineer",
+  sound_engineer: "sound_engineer",
+  "lighting designer": "lighting_designer",
+  lighting_designer: "lighting_designer",
+  "tour manager": "tour_manager",
+  tour_manager: "tour_manager",
+  "musical director": "musical_director",
+  musical_director: "musical_director",
+  "stage manager": "stage_manager",
+  stage_manager: "stage_manager",
+  playwright: "playwright",
+  dramaturg: "dramaturg",
+  "set designer": "set_designer",
+  set_designer: "set_designer",
+  choreographer: "choreographer",
+  "stage director": "stage_director",
+  stage_director: "stage_director",
+  puppeteer: "puppeteer",
 };
 
 /**
@@ -267,6 +307,24 @@ const CANONICAL_TO_LABEL: Record<string, string> = {
   cinematographer: "Cinematographer",
   editor: "Editor",
   crew: "Crew",
+  headliner: "Headliner",
+  performer: "Performer",
+  opening_act: "Opening Act",
+  guest_artist: "Guest Artist",
+  musician: "Musician",
+  conductor: "Conductor",
+  dj: "DJ",
+  sound_engineer: "Sound Engineer",
+  lighting_designer: "Lighting Designer",
+  tour_manager: "Tour Manager",
+  musical_director: "Musical Director",
+  stage_manager: "Stage Manager",
+  playwright: "Playwright",
+  dramaturg: "Dramaturg",
+  set_designer: "Set Designer",
+  choreographer: "Choreographer",
+  stage_director: "Stage Director",
+  puppeteer: "Puppeteer",
 };
 
 /**
@@ -660,6 +718,9 @@ const COMPANY_ROLE_NAMES: Record<number, string> = {
   4: "gamepublisher",
   5: "gamedeveloper",
   6: "moviestudio",
+  7: "concertorganizer",
+  8: "theatercompany",
+  9: "venue",
 };
 
 /**
@@ -768,8 +829,31 @@ export async function processCast(
     const cast = await sortCreditPeopleForSaving(prisma, JSON.parse(castJson));
     if (!Array.isArray(cast)) throw new Error("Cast must be an array");
 
-    // Find or create the "Actor" PersonRole once for all cast members
-    const actorPersonRole = await findOrCreatePersonRole(prisma, "actor");
+    const CAST_ROLE_TO_CANONICAL: Record<string, string> = {
+      actor: "actor",
+      voice_actor: "voice_actor",
+      "voice actor": "voice_actor",
+      voice: "voice_actor",
+      headliner: "headliner",
+      performer: "performer",
+      opening_act: "opening_act",
+      "opening act": "opening_act",
+      guest_artist: "guest_artist",
+      "guest artist": "guest_artist",
+      musician: "musician",
+      dj: "dj",
+    };
+    const castRoleCache = new Map<string, { id: number }>();
+    const getCastRole = async (rawRole?: string | null) => {
+      const normalized = rawRole?.toLowerCase().trim() || "actor";
+      const canonical = CAST_ROLE_TO_CANONICAL[normalized] || "actor";
+      let roleRecord = castRoleCache.get(canonical);
+      if (!roleRecord) {
+        roleRecord = await findOrCreatePersonRole(prisma, canonical);
+        castRoleCache.set(canonical, roleRecord);
+      }
+      return { canonical, personRoleId: roleRecord.id };
+    };
 
     for (const [index, actor] of cast.entries()) {
       if (!actor.name) continue;
@@ -849,12 +933,14 @@ export async function processCast(
         characterName = characterName.substring(0, 252) + "...";
       }
 
+      const { canonical: resolvedRole, personRoleId } = await getCastRole(actor.role);
+
       // Check for existing to prevent P2002 unique constraint failed
       const existing = await prisma.contentPerson.findFirst({
         where: {
           contentId,
           personId: person.id,
-          personRoleId: actorPersonRole.id,
+          personRoleId,
           character: characterName,
         },
       });
@@ -864,8 +950,8 @@ export async function processCast(
           data: {
             contentId,
             personId: person.id,
-            role: "actor",
-            personRoleId: actorPersonRole.id,
+            role: resolvedRole,
+            personRoleId,
             character: characterName,
             creditOrder: index,
           },
@@ -2084,6 +2170,7 @@ export async function fetchAdminContent(prisma: any, id: string) {
     backdropUrl,
     releaseDate: content.releaseDate?.toISOString().split("T")[0] || null,
     releases: readContentReleases(content.releases),
+    setlist: readConcertSetlist((content as any).setlist),
     firstAirDate: content.firstAirDate?.toISOString().split("T")[0] || null,
     lastAirDate: content.lastAirDate?.toISOString().split("T")[0] || null,
     budget: content.budget ? content.budget.toString() : null,

@@ -98,6 +98,21 @@ export function mapContentToFormData(data: any): AddContentFormData {
       })()
     : null;
 
+  const extractCompaniesByRole = (roleId: number) =>
+    Array.isArray(data.companies)
+      ? data.companies
+          .filter((d: any) => d.companyRoleId === roleId)
+          .map((d: any) => ({
+            id: d.company?.id || d.id,
+            name: d.company?.name || d.name,
+            description: d.company?.description || d.description || '',
+            headquarters: d.company?.headquarters || d.headquarters || '',
+            logoUrl: d.company?.logoUrl || d.logoUrl || '',
+            website: d.company?.website || d.website || '',
+            foundingYear: d.company?.foundingYear || d.foundingYear,
+          }))
+      : [];
+
   return {
     // Ortak alanlar
     title: data.title || '',
@@ -116,6 +131,28 @@ export function mapContentToFormData(data: any): AddContentFormData {
     howToPlay: data.howToPlay ?? '',
     minPlayers: data.minPlayers?.toString() ?? '',
     maxPlayers: data.maxPlayers?.toString() ?? '',
+    venueName: data.venueName ?? '',
+    venueCity: data.venueCity ?? '',
+    venueCountry: data.venueCountry ?? '',
+    venueCapacity: data.venueCapacity?.toString() ?? '',
+    tourName: data.tourName ?? '',
+    concertType: data.concertType ?? '',
+    setlist: Array.isArray(data.setlist)
+      ? data.setlist.map((item: any, idx: number) => ({
+          order: item.order ?? idx + 1,
+          title: item.title || '',
+          note: item.note ?? '',
+          isEncore: Boolean(item.isEncore),
+        }))
+      : [],
+    actCount: data.actCount?.toString() ?? '',
+    intermissionCount: data.intermissionCount?.toString() ?? '',
+    stageFormat: data.stageFormat ?? '',
+    seasonLabel: data.seasonLabel ?? '',
+    originalWork: data.originalWork ?? '',
+    organizerCompanies: extractCompaniesByRole(7),
+    theaterCompanies: extractCompaniesByRole(8),
+    venueCompanies: extractCompaniesByRole(9),
     releaseDate: data.releaseDate || '',
     runtime: data.runtime?.toString() || '',
     posterUrl: data.posterUrl || '',

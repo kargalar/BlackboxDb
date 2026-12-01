@@ -1,3 +1,6 @@
+import { bggPresentation } from "../../lib/boardGameGeek";
+import { readConcertSetlist } from "../../lib/concertSetlist";
+
 function getBookPublicationAverageRating(publication: any): number | null {
   const votes = publication?.totalRatingVotes ?? 0;
   const score = publication?.totalRatingScore
@@ -132,6 +135,10 @@ export function convertContentForGraphQL(content: any, overridePosterId?: number
 
   return {
     ...content,
+    setlist: readConcertSetlist(content.setlist),
+    boardGameGeek: content.boardGameGeek
+      ? bggPresentation(content.boardGameGeek.bggId, content.boardGameGeek.details)
+      : null,
     people: sortedPeople,
     expansionParentId: content.detailForExpansion?.contentId ?? null,
     posterUrl,

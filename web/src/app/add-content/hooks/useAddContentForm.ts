@@ -286,6 +286,21 @@ export function useAddContentForm() {
         newErrors.maxPlayers = tBoardGames('invalidPlayerRange');
       }
     }
+    if (formData.contentTypeSlug === 'concert' || formData.contentTypeSlug === 'theater') {
+      for (const field of ['runtime', 'venueCapacity', 'actCount'] as const) {
+        const value = formData[field];
+        if (value && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 2_147_483_647)) {
+          newErrors[field] = tBoardGames('positiveInteger');
+        }
+      }
+      const intermission = formData.intermissionCount;
+      if (
+        intermission &&
+        (!/^\d+$/.test(intermission) || Number(intermission) < 0 || Number(intermission) > 2_147_483_647)
+      ) {
+        newErrors.intermissionCount = tBoardGames('positiveInteger');
+      }
+    }
     if (contentType === 4) {
       (formData.bookPublications || []).forEach((publication, index) => {
         if (publication.isbn && !/^\d{10}(\d{3})?$/.test(publication.isbn.replace(/-/g, ''))) {

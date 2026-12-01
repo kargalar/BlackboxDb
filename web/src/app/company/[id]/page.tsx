@@ -55,6 +55,9 @@ export function getTabCategory(roleId: number): string {
   if (roleId === 5) return 'developer';
   if (roleId === 3 || roleId === 4) return 'publisher';
   if (roleId === 6) return 'studio';
+  if (roleId === 7) return 'concertorganizer';
+  if (roleId === 8) return 'theatercompany';
+  if (roleId === 9) return 'venue';
   return 'other';
 }
 
@@ -183,7 +186,15 @@ export default function CompanyPage() {
         return countB - countA;
       }
 
-      const TAB_ORDER = ['developer', 'publisher', 'studio', 'other'];
+      const TAB_ORDER = [
+        'developer',
+        'publisher',
+        'studio',
+        'concertorganizer',
+        'theatercompany',
+        'venue',
+        'other',
+      ];
       const indexA = TAB_ORDER.indexOf(a);
       const indexB = TAB_ORDER.indexOf(b);
       const orderA = indexA === -1 ? 999 : indexA;
@@ -375,10 +386,12 @@ export default function CompanyPage() {
 
   const getContentTypeStr = (
     content: CompanyContentData
-  ): 'movie' | 'tv' | 'game' | 'book' | 'music' | 'board-game' => {
+  ): 'movie' | 'tv' | 'game' | 'book' | 'music' | 'board-game' | 'concert' | 'theater' => {
     if (content.contentType) {
       const v = content.contentType.toLowerCase();
       if (v === 'board-game') return 'board-game';
+      if (v === 'concert' || v === 'konser') return 'concert';
+      if (v === 'theater' || v === 'theatre' || v === 'tiyatro') return 'theater';
       if (v === 'movie' || v === 'film') return 'movie';
       if (v === 'tv' || v === 'series' || v === 'tv_show' || v === 'tvshow' || v === 'dizi')
         return 'tv';
@@ -389,6 +402,8 @@ export default function CompanyPage() {
     // Fallback based on role if contentType is missing
     if (content.companyRoleId === 5) return 'game';
     if (content.companyRoleId === 6) return 'movie';
+    if (content.companyRoleId === 7) return 'concert';
+    if (content.companyRoleId === 8) return 'theater';
     return 'movie';
   };
 

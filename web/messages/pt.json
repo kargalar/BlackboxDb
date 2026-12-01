@@ -124,7 +124,9 @@
       "navigation": "Navegação principal"
     },
     "language": "Idioma",
-    "citationNetwork": "Rede de citação de filmes"
+    "citationNetwork": "Rede de citação de filmes",
+    "concerts": "Shows",
+    "theaters": "Teatro"
   },
   "Landing": {
     "hero": {
@@ -144,7 +146,9 @@
       "tvShows": "Programas de TV",
       "games": "Jogos",
       "books": "Livros",
-      "boardGames": "Jogos de tabuleiro"
+      "boardGames": "Jogos de tabuleiro",
+      "concerts": "Shows",
+      "theaters": "Teatro"
     },
     "features": {
       "title": "O que você pode fazer?",
@@ -364,7 +368,10 @@
       "media": "🖼️ Capa e pôster",
       "videos": "🎥 Vídeos",
       "similarContents": "🔗 Conteúdo semelhante",
-      "citations": "Citando conteúdo"
+      "citations": "Citando conteúdo",
+      "concertInfo": "Detalhes do show",
+      "concertSetlist": "Setlist",
+      "theaterInfo": "Detalhes de teatro"
     },
     "typeSelector": {
       "title": "📌 Tipo de conteúdo",
@@ -501,6 +508,18 @@
     "emptyState": "Comece selecionando uma categoria!"
   },
   "BoardGames": {
+    "bggTimeRange": "{min, number}–{max, number} min",
+    "bggAge": "A partir de {age, number} anos",
+    "bggWeight": "Complexidade {weight}/5",
+    "bggAverage": "{rating}/10",
+    "bggVotes": "{count, plural, one {# avaliação} other {# avaliações}}",
+    "bggYear": "Publicado em {year}",
+    "bggRanks": "Classificações",
+    "bggMechanics": "Mecânicas de jogo",
+    "bggFamilies": "Famílias de jogos",
+    "bggImplementations": "Adaptações relacionadas",
+    "bggReimplements": "Adaptação de {name}",
+    "bggReimplementedBy": "Adaptado como {name}",
     "parentGame": "De volta ao jogo pai",
     "packagesTab": "Expansões e Edições",
     "expansions": "Expansões",
@@ -644,7 +663,9 @@
       "recommend": "Recomendar",
       "addToList": "Adicionar à lista",
       "addNewLog": "Adicionar novo registro",
-      "viewLogHistory": "Ver histórico de registros"
+      "viewLogHistory": "Ver histórico de registros",
+      "attended": "Compareci",
+      "wantToAttend": "Quero ir"
     },
     "labels": {
       "totalPlaytime": "Tempo total de jogo",
@@ -839,7 +860,9 @@
       "abandoned": "Abandonado",
       "favorite": "Favorito",
       "watchLater": "Assistir mais tarde",
-      "noStatus": "Nenhum status selecionado"
+      "noStatus": "Nenhum status selecionado",
+      "attended": "Compareci",
+      "wantToAttend": "Quero ir"
     },
     "rating": {
       "title": "Sua avaliação",
@@ -1688,7 +1711,9 @@
       "book": "Livro",
       "boardGame": "Jogo de tabuleiro",
       "music": "Música",
-      "unknown": "Desconhecido"
+      "unknown": "Desconhecido",
+      "concert": "Show",
+      "theater": "Teatro"
     },
     "labels": {
       "releaseDate": "Data de lançamento",
@@ -1723,7 +1748,15 @@
       "gameplay": "Jogabilidade",
       "languages": "Idiomas",
       "isbn": "ISBN",
-      "cast": "Elenco"
+      "cast": "Elenco",
+      "venue": "Local",
+      "tour": "Turnê",
+      "concertType": "Tipo de show",
+      "stageFormat": "Formato de palco",
+      "season": "Temporada",
+      "acts": "Atos",
+      "originalWork": "Obra original",
+      "setlist": "Setlist"
     },
     "yes": "Sim",
     "no": "Não",
@@ -2125,7 +2158,10 @@
       "developer": "Desenvolvedor",
       "publisher": "Editora",
       "studio": "Estúdio",
-      "other": "Outro"
+      "other": "Outro",
+      "concertorganizer": "Organizador de shows",
+      "theatercompany": "Companhia teatral",
+      "venue": "Local / Casa de shows"
     },
     "editTooltip": "Editar informações da empresa",
     "edit": "Editar",
@@ -2462,7 +2498,22 @@
     "fields": {
       "translations": "Traduções"
     },
-    "translations": "Traduções"
+    "translations": "Traduções",
+    "venueName": "Venue",
+    "venueCity": "City",
+    "venueCountry": "Country",
+    "venueCapacity": "Capacity",
+    "tourName": "Tour / Festival",
+    "concertType": "Concert Type",
+    "setlist": "Setlist",
+    "actCount": "Acts",
+    "intermissionCount": "Intermissions",
+    "stageFormat": "Stage Format",
+    "seasonLabel": "Season",
+    "originalWork": "Original Work",
+    "organizerCompanies": "Organizers",
+    "theaterCompanies": "Theater Company",
+    "venueCompanies": "Venue Organization"
   },
   "EmotionReactions": {
     "title": "O que isso fez você sentir?",
@@ -2538,7 +2589,8 @@
       "board-game": "Explorar jogos de tabuleiro",
       "music": "Explorar música",
       "podcast": "Explorar podcasts",
-      "theater": "Explorar Teatro"
+      "theater": "Explorar Teatro",
+      "concert": "Explorar shows"
     },
     "description": "Descubra filmes, programas de TV, jogos, livros e músicas.",
     "categories": {
@@ -2599,7 +2651,8 @@
         "language": "Idioma",
         "publicationLanguage": "Idioma de publicação",
         "rating": "Avaliação",
-        "year": "Ano"
+        "year": "Ano",
+        "performer": "Artista"
       },
       "duration": {
         "avgGame": "Duração média (min)",
@@ -2799,7 +2852,13 @@
       "replayability": "Jogabilidade",
       "voiceActing": "Atuação de voz",
       "difficulty": "Equilíbrio de dificuldade",
-      "levelDesign": "Design de níveis"
+      "levelDesign": "Design de níveis",
+      "performance": "Performance",
+      "soundQuality": "Qualidade de som",
+      "atmosphere": "Atmosfera",
+      "setlistQuality": "Setlist",
+      "stagecraft": "Cenografia",
+      "direction": "Direção"
     },
     "configurationTitle": "Categorias de classificação adicionais",
     "configurationDescription": "Escolha categorias extras para avaliar este conteúdo. Categorias compartilhadas e específicas do tipo são incluídas automaticamente."
@@ -4038,5 +4097,120 @@
   },
   "Site": {
     "description": "Descubra, acompanhe e discuta filmes, programas, jogos e livros."
+  },
+  "Concerts": {
+    "concertDate": "Data do show",
+    "venueSection": "Venue Details",
+    "venueName": "Venue Name",
+    "venueNamePlaceholder": "e.g., Madison Square Garden, Harbiye Cemil Topuzlu",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, London",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United Kingdom",
+    "venueCapacity": "Venue Capacity",
+    "venueCapacityPlaceholder": "e.g., 5000",
+    "capacityValue": "Capacidade de {count}",
+    "concertType": "Concert Type",
+    "selectConcertType": "Select concert type",
+    "tourName": "Tour / Festival Name",
+    "tourNamePlaceholder": "e.g., World Tour 2026, Glastonbury",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 120",
+    "organizers": "Organizers / Promoters",
+    "organizersPlaceholder": "Search or add organizer company...",
+    "venueCompanies": "Venue / Hall",
+    "venueCompaniesPlaceholder": "Search or add venue company...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Event Program / Info Page",
+    "performersTab": "Performers",
+    "performersLabel": "Performers / Artists",
+    "performerPlaceholder": "Search performer...",
+    "performerRoleLabel": "Performer Role",
+    "productionCrewLabel": "Stage & Production Crew",
+    "setlistHint": "Add songs performed in order. Mark encore songs if applicable.",
+    "bulkPaste": "Bulk Paste",
+    "bulkPasteHint": "Paste one track per line. Prefix with [Encore] or (Encore) to mark as encore.",
+    "bulkPastePlaceholder": "Opening Song\nHit Single\n[Encore] Closing Anthem",
+    "applyBulkPaste": "Add Tracks",
+    "cancel": "Cancel",
+    "trackTitle": "Track Title",
+    "trackTitlePlaceholder": "e.g., Bohemian Rhapsody",
+    "trackNote": "Note (optional)",
+    "trackNotePlaceholder": "e.g., Acoustic version, with guest artist",
+    "encore": "Bis",
+    "addTrack": "Add Track",
+    "emptySetlist": "No tracks added to the setlist yet.",
+    "concertTypes": {
+      "solo": "Solo Concert",
+      "festival": "Festival",
+      "acoustic": "Acoustic",
+      "symphonic": "Symphonic",
+      "tribute": "Tribute",
+      "album_launch": "Album Launch",
+      "live_recording": "Live Recording",
+      "dj_set": "DJ Set",
+      "other": "Other"
+    },
+    "performerRoles": {
+      "headliner": "Headliner",
+      "performer": "Performer",
+      "opening_act": "Opening Act",
+      "guest_artist": "Guest Artist",
+      "musician": "Musician",
+      "dj": "DJ"
+    },
+    "setlist": {
+      "title": "Setlist",
+      "encore": "Bis",
+      "empty": "Nenhum setlist registrado.",
+      "trackCount": "{count} faixas"
+    }
+  },
+  "Theaters": {
+    "premiereDate": "Data de estreia",
+    "venueSection": "Stage & Venue Details",
+    "venueName": "Stage / Venue Name",
+    "venueNamePlaceholder": "e.g., Royal National Theatre, Zorlu PSM",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, New York",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United States",
+    "venueCapacity": "Seating Capacity",
+    "venueCapacityPlaceholder": "e.g., 800",
+    "stageFormat": "Stage Format",
+    "selectStageFormat": "Select stage format",
+    "seasonLabel": "Season",
+    "seasonLabelPlaceholder": "e.g., 2025–2026 Season",
+    "actCount": "Number of Acts",
+    "actsCount": "{count} atos",
+    "intermissionCount": "Intermissions",
+    "intermissionsCount": "{count} intervalos",
+    "originalWork": "Adapted From / Original Work",
+    "originalWorkPlaceholder": "e.g., Crime and Punishment by Fyodor Dostoevsky",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 135",
+    "isOngoingRun": "Currently Running",
+    "isOngoingRunHint": "Check if this production is still being staged in the current season.",
+    "theaterCompanies": "Theater Company / Ensemble",
+    "theaterCompaniesPlaceholder": "Search or add theater company...",
+    "venueCompanies": "Stage / Venue Organization",
+    "venueCompaniesPlaceholder": "Search or add stage or venue...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Playbill / Program Page",
+    "playwright": "Dramaturgo",
+    "productionCrewLabel": "Creative & Stage Team",
+    "stageFormats": {
+      "drama": "Drama / Play",
+      "musical": "Musical",
+      "opera": "Opera",
+      "ballet": "Ballet / Dance",
+      "one_person": "One-Person Show",
+      "standup": "Stand-up / Cabaret",
+      "improvisation": "Improvisation",
+      "puppet": "Puppet Theater",
+      "experimental": "Experimental",
+      "children": "Children's Theater",
+      "other": "Other"
+    }
   }
 }

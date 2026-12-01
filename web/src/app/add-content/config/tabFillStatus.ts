@@ -46,6 +46,43 @@ export function isTabFilled(tabId: string, formData: AddContentFormData): boolea
         (formData.studios?.length ?? 0) > 0
       );
 
+    case 'concert-info':
+      return !!(
+        formData.concertType?.trim() ||
+        formData.tourName?.trim() ||
+        formData.runtime?.trim() ||
+        formData.venueName?.trim() ||
+        formData.venueCity?.trim() ||
+        formData.venueCountry?.trim() ||
+        formData.venueCapacity?.trim() ||
+        formData.infoLink?.trim() ||
+        formData.previewLink?.trim() ||
+        (formData.organizerCompanies?.length ?? 0) > 0 ||
+        (formData.venueCompanies?.length ?? 0) > 0
+      );
+
+    case 'concert-setlist':
+      return (formData.setlist?.length ?? 0) > 0;
+
+    case 'theater-info':
+      return !!(
+        formData.stageFormat?.trim() ||
+        formData.seasonLabel?.trim() ||
+        formData.runtime?.trim() ||
+        formData.actCount?.trim() ||
+        formData.intermissionCount?.trim() ||
+        formData.originalWork?.trim() ||
+        formData.isContinuing ||
+        formData.venueName?.trim() ||
+        formData.venueCity?.trim() ||
+        formData.venueCountry?.trim() ||
+        formData.venueCapacity?.trim() ||
+        formData.infoLink?.trim() ||
+        formData.previewLink?.trim() ||
+        (formData.theaterCompanies?.length ?? 0) > 0 ||
+        (formData.venueCompanies?.length ?? 0) > 0
+      );
+
     case 'tv-info':
       return !!((formData.studios?.length ?? 0) > 0);
 

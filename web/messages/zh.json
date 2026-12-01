@@ -124,7 +124,9 @@
       "navigation": "主导航"
     },
     "language": "语言",
-    "citationNetwork": "电影引文网络"
+    "citationNetwork": "电影引文网络",
+    "concerts": "演唱会",
+    "theaters": "戏剧"
   },
   "Landing": {
     "hero": {
@@ -144,7 +146,9 @@
       "tvShows": "电视节目",
       "games": "游戏",
       "books": "书籍",
-      "boardGames": "棋盘游戏"
+      "boardGames": "棋盘游戏",
+      "concerts": "演唱会",
+      "theaters": "戏剧"
     },
     "features": {
       "title": "你能做什么？",
@@ -364,7 +368,10 @@
       "media": "🖼️封面和海报",
       "videos": "🎥 视频",
       "similarContents": "🔗 类似内容",
-      "citations": "引用内容"
+      "citations": "引用内容",
+      "concertInfo": "演唱会信息",
+      "concertSetlist": "歌单",
+      "theaterInfo": "戏剧信息"
     },
     "typeSelector": {
       "title": "📌 内容类型",
@@ -501,6 +508,18 @@
     "emptyState": "首先选择一个类别！"
   },
   "BoardGames": {
+    "bggTimeRange": "{min, number}–{max, number} 分钟",
+    "bggAge": "{age, number} 岁以上",
+    "bggWeight": "复杂度 {weight}/5",
+    "bggAverage": "{rating}/10",
+    "bggVotes": "{count, number} 人评分",
+    "bggYear": "出版年份 {year}",
+    "bggRanks": "排名",
+    "bggMechanics": "游戏机制",
+    "bggFamilies": "游戏系列",
+    "bggImplementations": "相关改编",
+    "bggReimplements": "改编自 {name}",
+    "bggReimplementedBy": "被改编为 {name}",
     "parentGame": "返回父游戏",
     "packagesTab": "扩展和版本",
     "expansions": "扩展",
@@ -644,7 +663,9 @@
       "recommend": "推荐",
       "addToList": "添加到列表",
       "addNewLog": "添加新日志",
-      "viewLogHistory": "查看日志历史记录"
+      "viewLogHistory": "查看日志历史记录",
+      "attended": "去过",
+      "wantToAttend": "想去"
     },
     "labels": {
       "totalPlaytime": "总游戏时间",
@@ -839,7 +860,9 @@
       "abandoned": "被遗弃",
       "favorite": "最爱",
       "watchLater": "稍后观看",
-      "noStatus": "未选择状态"
+      "noStatus": "未选择状态",
+      "attended": "去过",
+      "wantToAttend": "想去"
     },
     "rating": {
       "title": "您的评价",
@@ -1688,7 +1711,9 @@
       "book": "预订",
       "boardGame": "棋盘游戏",
       "music": "音乐",
-      "unknown": "未知"
+      "unknown": "未知",
+      "concert": "演唱会",
+      "theater": "戏剧"
     },
     "labels": {
       "releaseDate": "发布日期",
@@ -1723,7 +1748,15 @@
       "gameplay": "游戏玩法",
       "languages": "语言",
       "isbn": "国际标准书号",
-      "cast": "演员阵容"
+      "cast": "演员阵容",
+      "venue": "场馆",
+      "tour": "巡演",
+      "concertType": "演出类型",
+      "stageFormat": "舞台形式",
+      "season": "演出季",
+      "acts": "幕数",
+      "originalWork": "原作",
+      "setlist": "歌单"
     },
     "yes": "是的",
     "no": "否",
@@ -2125,7 +2158,10 @@
       "developer": "开发商",
       "publisher": "出版商",
       "studio": "工作室",
-      "other": "其他"
+      "other": "其他",
+      "concertorganizer": "演唱会主办方",
+      "theatercompany": "剧团",
+      "venue": "演出场馆"
     },
     "editTooltip": "编辑公司信息",
     "edit": "编辑",
@@ -2462,7 +2498,22 @@
     "fields": {
       "translations": "翻译"
     },
-    "translations": "翻译"
+    "translations": "翻译",
+    "venueName": "Venue",
+    "venueCity": "City",
+    "venueCountry": "Country",
+    "venueCapacity": "Capacity",
+    "tourName": "Tour / Festival",
+    "concertType": "Concert Type",
+    "setlist": "Setlist",
+    "actCount": "Acts",
+    "intermissionCount": "Intermissions",
+    "stageFormat": "Stage Format",
+    "seasonLabel": "Season",
+    "originalWork": "Original Work",
+    "organizerCompanies": "Organizers",
+    "theaterCompanies": "Theater Company",
+    "venueCompanies": "Venue Organization"
   },
   "EmotionReactions": {
     "title": "这让你有什么感受？",
@@ -2538,7 +2589,8 @@
       "board-game": "探索棋盘游戏",
       "music": "探索音乐",
       "podcast": "探索播客",
-      "theater": "探索剧院"
+      "theater": "探索剧院",
+      "concert": "探索演唱会"
     },
     "description": "发现电影、电视节目、游戏、书籍和音乐。",
     "categories": {
@@ -2599,7 +2651,8 @@
         "language": "语言",
         "publicationLanguage": "出版语言",
         "rating": "评级",
-        "year": "年份"
+        "year": "年份",
+        "performer": "表演者"
       },
       "duration": {
         "avgGame": "平均持续时间（分钟）",
@@ -2799,7 +2852,13 @@
       "replayability": "重玩性",
       "voiceActing": "配音",
       "difficulty": "难度平衡",
-      "levelDesign": "关卡设计"
+      "levelDesign": "关卡设计",
+      "performance": "现场表现",
+      "soundQuality": "音质",
+      "atmosphere": "氛围",
+      "setlistQuality": "歌单编排",
+      "stagecraft": "舞美设计",
+      "direction": "导演"
     },
     "configurationTitle": "其他评级类别",
     "configurationDescription": "选择额外的类别来对此内容进行评分。自动包含共享类别和特定于类型的类别。"
@@ -4038,5 +4097,120 @@
   },
   "Site": {
     "description": "发现、跟踪和讨论电影、节目、游戏和书籍。"
+  },
+  "Concerts": {
+    "concertDate": "演出日期",
+    "venueSection": "Venue Details",
+    "venueName": "Venue Name",
+    "venueNamePlaceholder": "e.g., Madison Square Garden, Harbiye Cemil Topuzlu",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, London",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United Kingdom",
+    "venueCapacity": "Venue Capacity",
+    "venueCapacityPlaceholder": "e.g., 5000",
+    "capacityValue": "容量 {count}",
+    "concertType": "Concert Type",
+    "selectConcertType": "Select concert type",
+    "tourName": "Tour / Festival Name",
+    "tourNamePlaceholder": "e.g., World Tour 2026, Glastonbury",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 120",
+    "organizers": "Organizers / Promoters",
+    "organizersPlaceholder": "Search or add organizer company...",
+    "venueCompanies": "Venue / Hall",
+    "venueCompaniesPlaceholder": "Search or add venue company...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Event Program / Info Page",
+    "performersTab": "Performers",
+    "performersLabel": "Performers / Artists",
+    "performerPlaceholder": "Search performer...",
+    "performerRoleLabel": "Performer Role",
+    "productionCrewLabel": "Stage & Production Crew",
+    "setlistHint": "Add songs performed in order. Mark encore songs if applicable.",
+    "bulkPaste": "Bulk Paste",
+    "bulkPasteHint": "Paste one track per line. Prefix with [Encore] or (Encore) to mark as encore.",
+    "bulkPastePlaceholder": "Opening Song\nHit Single\n[Encore] Closing Anthem",
+    "applyBulkPaste": "Add Tracks",
+    "cancel": "Cancel",
+    "trackTitle": "Track Title",
+    "trackTitlePlaceholder": "e.g., Bohemian Rhapsody",
+    "trackNote": "Note (optional)",
+    "trackNotePlaceholder": "e.g., Acoustic version, with guest artist",
+    "encore": "安可",
+    "addTrack": "Add Track",
+    "emptySetlist": "No tracks added to the setlist yet.",
+    "concertTypes": {
+      "solo": "Solo Concert",
+      "festival": "Festival",
+      "acoustic": "Acoustic",
+      "symphonic": "Symphonic",
+      "tribute": "Tribute",
+      "album_launch": "Album Launch",
+      "live_recording": "Live Recording",
+      "dj_set": "DJ Set",
+      "other": "Other"
+    },
+    "performerRoles": {
+      "headliner": "Headliner",
+      "performer": "Performer",
+      "opening_act": "Opening Act",
+      "guest_artist": "Guest Artist",
+      "musician": "Musician",
+      "dj": "DJ"
+    },
+    "setlist": {
+      "title": "演出歌单",
+      "encore": "安可",
+      "empty": "暂无歌单记录。",
+      "trackCount": "{count} 首曲目"
+    }
+  },
+  "Theaters": {
+    "premiereDate": "首演日期",
+    "venueSection": "Stage & Venue Details",
+    "venueName": "Stage / Venue Name",
+    "venueNamePlaceholder": "e.g., Royal National Theatre, Zorlu PSM",
+    "venueCity": "City",
+    "venueCityPlaceholder": "e.g., Istanbul, New York",
+    "venueCountry": "Country",
+    "venueCountryPlaceholder": "e.g., Turkey, United States",
+    "venueCapacity": "Seating Capacity",
+    "venueCapacityPlaceholder": "e.g., 800",
+    "stageFormat": "Stage Format",
+    "selectStageFormat": "Select stage format",
+    "seasonLabel": "Season",
+    "seasonLabelPlaceholder": "e.g., 2025–2026 Season",
+    "actCount": "Number of Acts",
+    "actsCount": "{count} 幕",
+    "intermissionCount": "Intermissions",
+    "intermissionsCount": "{count} 次中场休息",
+    "originalWork": "Adapted From / Original Work",
+    "originalWorkPlaceholder": "e.g., Crime and Punishment by Fyodor Dostoevsky",
+    "runtime": "Duration (minutes)",
+    "runtimePlaceholder": "e.g., 135",
+    "isOngoingRun": "Currently Running",
+    "isOngoingRunHint": "Check if this production is still being staged in the current season.",
+    "theaterCompanies": "Theater Company / Ensemble",
+    "theaterCompaniesPlaceholder": "Search or add theater company...",
+    "venueCompanies": "Stage / Venue Organization",
+    "venueCompaniesPlaceholder": "Search or add stage or venue...",
+    "officialLink": "Official / Ticket Page",
+    "programLink": "Playbill / Program Page",
+    "playwright": "编剧",
+    "productionCrewLabel": "Creative & Stage Team",
+    "stageFormats": {
+      "drama": "Drama / Play",
+      "musical": "Musical",
+      "opera": "Opera",
+      "ballet": "Ballet / Dance",
+      "one_person": "One-Person Show",
+      "standup": "Stand-up / Cabaret",
+      "improvisation": "Improvisation",
+      "puppet": "Puppet Theater",
+      "experimental": "Experimental",
+      "children": "Children's Theater",
+      "other": "Other"
+    }
   }
 }
