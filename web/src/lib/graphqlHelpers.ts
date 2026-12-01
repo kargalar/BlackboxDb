@@ -52,7 +52,7 @@ export async function graphqlMutation<T>(
     });
 
     const data = dataKey ? result.data?.[dataKey] : undefined;
-    return { data: data as T | undefined };
+    return result.error ? { data, error: result.error } : { data };
   } catch (error) {
     console.error('❌ [GraphQL] Mutation failed:', error);
     return { error };
@@ -169,60 +169,44 @@ export function createCrudOperations<T, TInput>(
     },
 
     async create(input: TInput): Promise<{ data?: T; error?: any }> {
-      try {
-        const displayName = (input as any)?.[nameKey] ?? '';
-        console.log(`➕ [GraphQL] Creating ${entityName}:`, displayName);
+      const displayName = input?.[nameKey] ?? '';
+      console.log(`➕ [GraphQL] Creating ${entityName}:`, displayName);
 
-        const result = await apolloClient.mutate<Record<string, T>>({
-          mutation: queries.create,
-          variables: { input },
-          refetchQueries: getRefetchQueries(),
-        });
-
-        const created = result.data?.[dataKeys.create];
-        console.log(`✅ ${entityName} created:`, created);
-        return { data: created };
-      } catch (error) {
-        console.error(`❌ Error creating ${entityName}:`, error);
-        return { error };
-      }
+      const result = await graphqlMutation<T>(
+        queries.create,
+        { input },
+        dataKeys.create,
+        getRefetchQueries()
+      );
+      if (result.data && !result.error) console.log(`✅ ${entityName} created:`, result.data);
+      return result;
     },
 
     async update(id: number | string, input: TInput): Promise<{ data?: T; error?: any }> {
-      try {
-        console.log(`✏️ [GraphQL] Updating ${entityName}:`, id);
+      console.log(`✏️ [GraphQL] Updating ${entityName}:`, id);
 
-        const result = await apolloClient.mutate<Record<string, T>>({
-          mutation: queries.update,
-          variables: { id, input },
-          refetchQueries: getRefetchQueries(),
-        });
-
-        const updated = result.data?.[dataKeys.update];
-        console.log(`✅ ${entityName} updated:`, updated);
-        return { data: updated };
-      } catch (error) {
-        console.error(`❌ Error updating ${entityName}:`, error);
-        return { error };
-      }
+      const result = await graphqlMutation<T>(
+        queries.update,
+        { id, input },
+        dataKeys.update,
+        getRefetchQueries()
+      );
+      if (result.data && !result.error) console.log(`✅ ${entityName} updated:`, result.data);
+      return result;
     },
 
     async delete(id: number | string): Promise<{ error?: any }> {
-      try {
-        console.log(`🗑️ [GraphQL] Deleting ${entityName}:`, id);
+      console.log(`🗑️ [GraphQL] Deleting ${entityName}:`, id);
 
-        await apolloClient.mutate<Record<string, boolean>>({
-          mutation: queries.delete,
-          variables: { id },
-          refetchQueries: getRefetchQueries(),
-        });
-
-        console.log(`✅ ${entityName} deleted`);
-        return {};
-      } catch (error) {
-        console.error(`❌ Error deleting ${entityName}:`, error);
-        return { error };
-      }
+      const { error } = await graphqlMutation<boolean>(
+        queries.delete,
+        { id },
+        dataKeys.delete,
+        getRefetchQueries()
+      );
+      if (error) return { error };
+      console.log(`✅ ${entityName} deleted`);
+      return {};
     },
   };
 }

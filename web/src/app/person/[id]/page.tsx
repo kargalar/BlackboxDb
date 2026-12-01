@@ -589,7 +589,7 @@ export default function PersonPage() {
                 <div className="relative w-48 h-64 bg-gray-700 rounded-lg overflow-hidden">
                   {person.profileUrl ? (
                     <div
-                      className="w-full h-full cursor-pointer group"
+                      className="relative w-full h-full cursor-pointer group"
                       onClick={() => setIsPosterModalOpen(true)}
                     >
                       <Image

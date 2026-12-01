@@ -1,3 +1,4 @@
+import type { Person, Prisma } from "@prisma/client";
 import { matchesLocalizedCatalogName } from "../../lib/catalogTranslations";
 import { readContentReleases } from "../../lib/contentReleases";
 import { readConcertSetlist } from "../../lib/concertSetlist";
@@ -105,9 +106,9 @@ async function buildExistingPersonContentCountMap(
               },
             ]
           : []),
-        ...Array.from(personNames).map((name) => ({
-          name: { equals: name, mode: "insensitive" as const },
-        })),
+        ...(personNames.size > 0
+          ? [{ name: { in: Array.from(personNames), mode: "insensitive" as const } }]
+          : []),
       ],
     },
     select: {
@@ -817,6 +818,22 @@ export async function linkCompanies(
   }
 }
 
+async function loadCreditPeople(prisma: Prisma.TransactionClient, credits: SortableCreditPerson[]) {
+  const names = [...new Set(credits.flatMap(({ name }) => (name ? [name] : [])))];
+  const people = new Map<string, Person | null>();
+  if (names.length <= 1) return people;
+
+  const matches = await prisma.person.findMany({
+    where: { name: { in: names, mode: "insensitive" } },
+  });
+  for (const person of matches) {
+    const key = person.name.toLowerCase();
+    // Let the original lookup resolve names shared by multiple people.
+    people.set(key, people.has(key) ? null : person);
+  }
+  return people;
+}
+
 // ==========================================
 // Helper: process cast (actors) from JSON
 // ==========================================
@@ -828,6 +845,7 @@ export async function processCast(
   try {
     const cast = await sortCreditPeopleForSaving(prisma, JSON.parse(castJson));
     if (!Array.isArray(cast)) throw new Error("Cast must be an array");
+    const people = await loadCreditPeople(prisma, cast);
 
     const CAST_ROLE_TO_CANONICAL: Record<string, string> = {
       actor: "actor",
@@ -865,7 +883,8 @@ export async function processCast(
           : null;
       const profilePathOrUrl = actor.profileUrl || actor.profilePath;
 
-      let person = await prisma.person.findFirst({
+      const personKey = actor.name.toLowerCase();
+      let person = people.get(personKey) ?? await prisma.person.findFirst({
         where: { name: { equals: actor.name, mode: "insensitive" } },
       });
 
@@ -922,10 +941,11 @@ export async function processCast(
           });
         }
       } else if (!person.profileUrl && profilePathOrUrl) {
-        await prisma.person.update({
+        person = await prisma.person.update({
           where: { id: person.id },
           data: { profileUrl: profilePathOrUrl },
         });
+        if (people.get(personKey)) people.set(personKey, person);
       }
       // Ensure character length does not exceed 255 (Prisma schema limit)
       let characterName = actor.character || null;
@@ -1002,6 +1022,7 @@ export async function processCrew(
   try {
     const crew = await sortCreditPeopleForSaving(prisma, JSON.parse(crewJson));
     if (!Array.isArray(crew)) throw new Error("Crew must be an array");
+    const people = await loadCreditPeople(prisma, crew);
 
     // Cache PersonRole lookups to avoid repeated DB queries
     const roleCache = new Map<string, { id: number; canonical: string }>();
@@ -1016,7 +1037,8 @@ export async function processCrew(
           : null;
       const profilePathOrUrl = member.profileUrl || member.profilePath;
 
-      let person = await prisma.person.findFirst({
+      const personKey = member.name.toLowerCase();
+      let person = people.get(personKey) ?? await prisma.person.findFirst({
         where: { name: { equals: member.name, mode: "insensitive" } },
       });
 
@@ -1081,10 +1103,11 @@ export async function processCrew(
         if (!(person as any).placeOfBirth && member.placeOfBirth) updateData.placeOfBirth = member.placeOfBirth;
 
         if (Object.keys(updateData).length > 0) {
-          await prisma.person.update({
+          person = await prisma.person.update({
             where: { id: person.id },
             data: updateData,
           });
+          if (people.get(personKey)) people.set(personKey, person);
         }
       }
 

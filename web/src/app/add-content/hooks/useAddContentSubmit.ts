@@ -507,7 +507,7 @@ export function useAddContentSubmit({
 
       if (error || !data) {
         const action = isEditMode ? 'İçerik güncelleme' : 'İçerik oluşturma';
-        console.error(`❌ [AddContent] ${action} başarısız:`, error);
+        console.error(`❌ [AddContent] ${action} başarısız:`, error ?? 'Missing mutation response data');
         toast.error(t(isEditMode ? 'updateFailed' : 'createFailed'));
         return;
       }
