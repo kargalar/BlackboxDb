@@ -155,8 +155,9 @@ export function FormTagsInput({
       const newHidden = [...hiddenTags, tag];
       setHiddenTags(newHidden);
       localStorage.setItem('bb_hidden_tags', JSON.stringify(newHidden));
-      setRenamedTags((previous) => [...previous, newTag]);
-      rememberTags([newTag]);
+      if (rememberTags([newTag]).includes(newTag)) {
+        setRenamedTags((previous) => [...previous, newTag]);
+      }
       onGlobalDelete?.();
     } catch (err) {
       console.error('Etiket yeniden adlandırılırken hata:', err);

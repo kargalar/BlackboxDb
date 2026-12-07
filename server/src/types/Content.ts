@@ -101,6 +101,9 @@ export class ContentCompanyDetails {
   @Field(() => String, { nullable: true })
   website?: string;
 
+  @Field(() => String, { nullable: true })
+  spotifyArtistUrl?: string;
+
   @Field(() => Int, { nullable: true })
   foundingYear?: number;
 }

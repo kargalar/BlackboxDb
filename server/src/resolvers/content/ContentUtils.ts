@@ -242,6 +242,7 @@ export function convertContentForGraphQL(content: any, overridePosterId?: number
             headquarters: cc.company.headquarters,
             logoUrl: cc.company.logoUrl,
             website: cc.company.website,
+            spotifyArtistUrl: cc.company.spotifyArtistUrl,
             foundingYear: cc.company.foundingYear,
           }
           : null,

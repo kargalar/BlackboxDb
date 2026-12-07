@@ -128,6 +128,7 @@ model Person {
   deathDate             DateTime?              @map("death_date") @db.Date
   gender                String?                @db.VarChar(20)
   profileUrl            String?                @map("profile_url")
+  spotifyArtistUrl      String?                @map("spotify_artist_url")
   placeOfBirth          String?                @map("place_of_birth") @db.VarChar(255)
   isPending             Boolean                @default(false) @map("is_pending")
   createdAt             DateTime               @default(now()) @map("created_at")
@@ -149,6 +150,7 @@ model Company {
   headquarters     String?              @db.VarChar(255)
   logoUrl          String?              @map("logo_url")
   website          String?
+  spotifyArtistUrl String?              @map("spotify_artist_url")
   foundingYear     Int?                 @map("founding_year")
   defaultRoleIds   Int[]                @default([]) @map("default_role_ids")
   isPending        Boolean              @default(false) @map("is_pending")

@@ -577,11 +577,19 @@ async function recordContentEditHistory(
       changedFields,
       before:
         params.before || params.beforeOverrides
-          ? pickChangedValues(params.before, changedFields, params.beforeOverrides)
+          ? JSON.parse(
+              JSON.stringify(
+                pickChangedValues(params.before, changedFields, params.beforeOverrides),
+              ),
+            )
           : null,
       after:
         params.after || params.afterOverrides
-          ? pickChangedValues(params.after, changedFields, params.afterOverrides)
+          ? JSON.parse(
+              JSON.stringify(
+                pickChangedValues(params.after, changedFields, params.afterOverrides),
+              ),
+            )
           : null,
     },
   });

@@ -117,6 +117,7 @@ export class PersonResolver {
         deathDate: role.person.deathDate?.toISOString().split("T")[0] || null,
         gender: role.person.gender,
         profileUrl: role.person.profileUrl,
+        spotifyArtistUrl: role.person.spotifyArtistUrl,
         placeOfBirth: role.person.placeOfBirth,
       },
       role: role.role,
@@ -590,6 +591,7 @@ export class PersonResolver {
         : undefined,
       gender: person.gender || undefined,
       profileUrl: person.profileUrl || undefined,
+      spotifyArtistUrl: person.spotifyArtistUrl ?? undefined,
       placeOfBirth: person.placeOfBirth || undefined,
       contentRoles: person.contentRoles?.map((cp: any) => ({
         id: cp.id,
@@ -602,6 +604,7 @@ export class PersonResolver {
           deathDate: cp.person.deathDate?.toISOString().split("T")[0],
           gender: cp.person.gender,
           profileUrl: cp.person.profileUrl,
+          spotifyArtistUrl: cp.person.spotifyArtistUrl,
           placeOfBirth: cp.person.placeOfBirth,
         },
         role: cp.role,

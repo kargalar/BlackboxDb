@@ -1,12 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import {
-  getRecentTags,
-  getRecentTaggedUsers,
-  rememberTags,
-  toSuggestedTag,
-  rememberTaggedUsers,
-  type TaggedUserSuggestion,
-} from '@/lib/log-suggestions';
+import type { TaggedUserSuggestion } from '@/lib/log-suggestions';
+import { useLogSuggestions } from './useLogSuggestions';
 
 const EMPTY_SUPPORTED_PLATFORMS: Array<{ id: number; name: string }> = [];
 
@@ -39,9 +33,8 @@ export function useAddLogForm({
 
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [availableTags, setAvailableTags] = useState<string[]>(getRecentTags);
-  const [previousTaggedUsers, setPreviousTaggedUsers] =
-    useState<TaggedUserSuggestion[]>(getRecentTaggedUsers);
+  const { availableTags, previousTaggedUsers, rememberSuggestedTags, rememberSuggestedUsers } =
+    useLogSuggestions(isOpen);
   const platforms = useMemo<Array<{ id: number; name: string }>>(
     () => supportedPlatforms ?? EMPTY_SUPPORTED_PLATFORMS,
     [supportedPlatforms]
@@ -125,66 +118,6 @@ export function useAddLogForm({
     });
   };
 
-  const loadAvailableTags = async () => {
-    try {
-      const { getAllUserContentLogs } = await import('@/services/userContentService');
-      const { data } = await getAllUserContentLogs(undefined, 1000);
-      const tags = new Set<string>(getRecentTags());
-      if (data) {
-        data.forEach((log: any) => {
-          if (log.tags && Array.isArray(log.tags)) {
-            log.tags.forEach((tag: string) => {
-              const suggestedTag = toSuggestedTag(tag);
-              if (suggestedTag && !suggestedTag.startsWith('with:')) tags.add(suggestedTag);
-            });
-          }
-        });
-      }
-      const sortedTags = Array.from(tags).filter(Boolean).sort();
-      setAvailableTags(rememberTags(sortedTags));
-    } catch (err) {}
-  };
-
-  const loadPreviousTaggedUsers = async () => {
-    try {
-      const { getAllUserContentLogs } = await import('@/services/userContentService');
-      const { data } = await getAllUserContentLogs(undefined, 1000);
-      const usersMap = new Map<string, any>();
-      getRecentTaggedUsers().forEach((u: any) => {
-        if (u.id || u.username) usersMap.set(u.id || u.username, u);
-      });
-      if (data) {
-        data.forEach((log: any) => {
-          if (log.taggedUsers && Array.isArray(log.taggedUsers)) {
-            log.taggedUsers.forEach((user: any) => {
-              if (user.id && user.username) {
-                usersMap.set(user.id, {
-                  id: user.id,
-                  username: user.username,
-                  picturePath: user.picturePath,
-                });
-              }
-            });
-          }
-          if (log.tags && Array.isArray(log.tags)) {
-            log.tags.forEach((tag: string) => {
-              if (tag.startsWith('with:')) {
-                const username = tag.substring(5);
-                usersMap.set(`custom-${username}`, {
-                  id: `custom-${username}`,
-                  username,
-                  isCustom: true,
-                });
-              }
-            });
-          }
-        });
-      }
-      const userList = Array.from(usersMap.values());
-      setPreviousTaggedUsers(rememberTaggedUsers(userList));
-    } catch (err) {}
-  };
-
   const initialDataKey = JSON.stringify({
     rating: initialData?.rating ?? null,
     ratingDetails: initialData?.ratingDetails ?? null,
@@ -248,15 +181,11 @@ export function useAddLogForm({
       taggedUsersObj: [...data.taggedUsers, ...initialCustomUsers],
     });
     setError(null);
-    if (isOpen) {
-      loadAvailableTags();
-      loadPreviousTaggedUsers();
-    }
   }, [contentId, initialDataKey, isOpen]);
 
   const handleTagsChange = (tags: string) => {
     setFormData((previous) => ({ ...previous, tags }));
-    setAvailableTags(rememberTags(tags.split(',')));
+    rememberSuggestedTags(tags.split(','));
   };
 
   const handleTaggedUserAdd = (user: TaggedUserSuggestion) => {
@@ -264,7 +193,7 @@ export function useAddLogForm({
       ...previous,
       taggedUsersObj: [...previous.taggedUsersObj, user],
     }));
-    setPreviousTaggedUsers(rememberTaggedUsers([user]));
+    rememberSuggestedUsers([user]);
   };
 
   const handleSave = async () => {
@@ -323,8 +252,8 @@ export function useAddLogForm({
           .map((u: any) => u.id),
       };
 
-      setAvailableTags(rememberTags(existingTags));
-      setPreviousTaggedUsers(rememberTaggedUsers(formData.taggedUsersObj));
+      rememberSuggestedUsers(formData.taggedUsersObj);
+      rememberSuggestedTags(existingTags);
 
       await onSave(finalData);
       onClose();

@@ -4,6 +4,7 @@
  */
 
 import { apolloClient } from '@/lib/apollo-client';
+import type { TaggedUserSuggestion } from '@/lib/log-suggestions';
 import { logApiRequest } from '@/lib/requestLogger';
 import {
   GET_USER_WATCHED_CONTENT,
@@ -19,6 +20,7 @@ import {
   GET_USER_CONTENT_LOG,
   GET_USER_CONTENT_LOGS,
   GET_ALL_USER_CONTENT_LOGS,
+  GET_USER_CONTENT_LOG_SUGGESTIONS,
   GET_ACTIVITY_FEED,
   GET_FRIENDS_ACTIVITY_FEED,
   TOGGLE_CONTINUING,
@@ -165,6 +167,16 @@ export async function getUserContentLogs(
     console.error('❌ Error fetching user content logs:', error);
     return { data: [], error };
   }
+}
+
+export async function getUserContentLogSuggestions() {
+  const { data } = await apolloClient.query<{
+    userContentLogSuggestions: { tags: string[]; taggedUsers: TaggedUserSuggestion[] };
+  }>({
+    query: GET_USER_CONTENT_LOG_SUGGESTIONS,
+    fetchPolicy: 'network-only',
+  });
+  return data?.userContentLogSuggestions;
 }
 
 /**

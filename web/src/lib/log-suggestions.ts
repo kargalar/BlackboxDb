@@ -27,20 +27,42 @@ function writeArray(key: string, values: unknown[]) {
 
 const LEGACY_PREFIX = 'legacy:';
 const LEGACY_RECOMMENDER_PREFIX = 'legacy:recommender:';
+const WITH_PREFIX = 'with:';
 
-export function toSuggestedTag(tag: string): string | null {
+function toSuggestedTag(tag: string): string | null {
   const value = tag.trim();
   if (value.startsWith(LEGACY_RECOMMENDER_PREFIX)) {
     return value.substring(LEGACY_RECOMMENDER_PREFIX.length).trim() || null;
   }
-  return value.startsWith(LEGACY_PREFIX) ? null : value;
+  return value.startsWith(LEGACY_PREFIX) || value.startsWith(WITH_PREFIX) ? null : value;
+}
+
+export function getCustomTaggedUser(tag: string): TaggedUserSuggestion | null {
+  if (!tag.startsWith(WITH_PREFIX)) return null;
+  const username = tag.slice(WITH_PREFIX.length).trim();
+  return username ? { id: `custom-${username}`, username, isCustom: true } : null;
+}
+
+function readStoredTags(): string[] {
+  return readArray(STORAGE_KEYS.tags).filter((tag): tag is string => typeof tag === 'string');
+}
+
+function getTagSuggestions(tags: string[]): string[] {
+  const names = new Set(
+    getRecentTaggedUsers().map(({ username }) => username.trim().toLowerCase())
+  );
+  const unique = new Map<string, string>();
+  for (const tag of tags) {
+    const value = toSuggestedTag(tag);
+    if (!value) continue;
+    const key = value.toLowerCase();
+    if (!names.has(key) && !unique.has(key)) unique.set(key, value);
+  }
+  return [...unique.values()];
 }
 
 export function getRecentTags(): string[] {
-  return readArray(STORAGE_KEYS.tags)
-    .filter((tag): tag is string => typeof tag === 'string')
-    .map(toSuggestedTag)
-    .filter((tag): tag is string => tag !== null);
+  return getTagSuggestions(readStoredTags());
 }
 
 export function getRecentTaggedUsers(): TaggedUserSuggestion[] {
@@ -57,14 +79,7 @@ export function getRecentTaggedUsers(): TaggedUserSuggestion[] {
 }
 
 export function rememberTags(tags: string[]): string[] {
-  const unique = new Map<string, string>();
-  for (const tag of [...tags, ...getRecentTags()]) {
-    const value = toSuggestedTag(tag) ?? '';
-    if (value && !value.startsWith('with:') && !unique.has(value.toLowerCase())) {
-      unique.set(value.toLowerCase(), value);
-    }
-  }
-  const merged = [...unique.values()];
+  const merged = getTagSuggestions([...tags, ...readStoredTags()]);
   writeArray(STORAGE_KEYS.tags, merged);
   return merged;
 }

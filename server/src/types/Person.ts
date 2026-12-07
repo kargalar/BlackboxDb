@@ -25,6 +25,9 @@ export class Person {
   profileUrl?: string;
 
   @Field(() => String, { nullable: true })
+  spotifyArtistUrl?: string;
+
+  @Field(() => String, { nullable: true })
   placeOfBirth?: string;
 
   @Field(() => [ContentPerson], { nullable: true })

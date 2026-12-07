@@ -1,6 +1,7 @@
 'use client';
 
-import { useTranslations as useUiTranslations } from 'next-intl';
+import { useLocale, useTranslations as useUiTranslations } from 'next-intl';
+import { formatLanguageName } from '@/i18n/language-names';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
@@ -114,6 +115,11 @@ export interface FilterState {
   hasAwards?: boolean;
 }
 
+type ListFilterKey =
+  | 'genres' | 'themes' | 'moods' | 'emotions' | 'ageRatings' | 'platforms'
+  | 'actors' | 'directors' | 'companies' | 'gameModes' | 'gameEngines'
+  | 'perspectives' | 'language' | 'publicationLanguage';
+
 const FILTER_SIDEBAR_PINNED_STORAGE_KEY = 'explore-filter-sidebar-pinned';
 const CONTENT_TYPE_IDS: Partial<Record<FilterSidebarProps['contentType'], number>> = {
   movie: 1,
@@ -121,6 +127,8 @@ const CONTENT_TYPE_IDS: Partial<Record<FilterSidebarProps['contentType'], number
   game: 3,
   book: 4,
 };
+
+const EMPTY_RESULT = Promise.resolve({ data: undefined as any });
 
 export function FilterSidebar({
   contentType,
@@ -130,6 +138,7 @@ export function FilterSidebar({
   filterCounts,
 }: FilterSidebarProps) {
   const translateUi = useUiTranslations('Ui');
+  const locale = useLocale();
   const [isPinned, setIsPinned] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [hasInitializedPinnedState, setHasInitializedPinnedState] = useState(false);
@@ -214,6 +223,13 @@ export function FilterSidebar({
       try {
         setLoadingData(true);
 
+        const isGame = contentType === 'game';
+        const needsPeople =
+          contentType === 'movie' || contentType === 'tv' ||
+          contentType === 'theater' || contentType === 'concert';
+        const needsDirectors =
+          contentType === 'movie' || contentType === 'tv' || contentType === 'theater';
+
         const [
           genresData,
           themesData,
@@ -247,18 +263,24 @@ export function FilterSidebar({
             query: LIST_AGE_RATINGS,
             variables: { limit: 1000 },
           }),
-          apolloClient.query<{ listPlatforms: PlatformData[] }>({
-            query: LIST_PLATFORMS,
-            variables: { limit: 1000 },
-          }),
-          apolloClient.query<{ listActors: PersonData[] }>({
-            query: LIST_ACTORS,
-            variables: { limit: 1000 },
-          }),
-          apolloClient.query<{ listDirectors: PersonData[] }>({
-            query: LIST_DIRECTORS,
-            variables: { limit: 1000 },
-          }),
+          isGame
+            ? apolloClient.query<{ listPlatforms: PlatformData[] }>({
+                query: LIST_PLATFORMS,
+                variables: { limit: 1000 },
+              })
+            : EMPTY_RESULT,
+          needsPeople
+            ? apolloClient.query<{ listActors: PersonData[] }>({
+                query: LIST_ACTORS,
+                variables: { limit: 1000 },
+              })
+            : EMPTY_RESULT,
+          needsDirectors
+            ? apolloClient.query<{ listDirectors: PersonData[] }>({
+                query: LIST_DIRECTORS,
+                variables: { limit: 1000 },
+              })
+            : EMPTY_RESULT,
           apolloClient.query<{ listLanguages: LanguageData[] }>({
             query: LIST_LANGUAGES,
             variables: { limit: 1000 },
@@ -268,18 +290,24 @@ export function FilterSidebar({
             variables: { limit: 1000, contentTypeId },
             fetchPolicy: 'network-only',
           }),
-          apolloClient.query<{ listGameModes: GenreData[] }>({
-            query: LIST_GAME_MODES,
-            variables: { limit: 1000 },
-          }),
-          apolloClient.query<{ listGameEngines: GenreData[] }>({
-            query: LIST_GAME_ENGINES,
-            variables: { limit: 1000 },
-          }),
-          apolloClient.query<{ listPerspectives: GenreData[] }>({
-            query: LIST_PERSPECTIVES,
-            variables: { limit: 1000 },
-          }),
+          isGame
+            ? apolloClient.query<{ listGameModes: GenreData[] }>({
+                query: LIST_GAME_MODES,
+                variables: { limit: 1000 },
+              })
+            : EMPTY_RESULT,
+          isGame
+            ? apolloClient.query<{ listGameEngines: GenreData[] }>({
+                query: LIST_GAME_ENGINES,
+                variables: { limit: 1000 },
+              })
+            : EMPTY_RESULT,
+          isGame
+            ? apolloClient.query<{ listPerspectives: GenreData[] }>({
+                query: LIST_PERSPECTIVES,
+                variables: { limit: 1000 },
+              })
+            : EMPTY_RESULT,
         ]);
 
         if (cancelled) return;
@@ -309,16 +337,19 @@ export function FilterSidebar({
     return () => {
       cancelled = true;
     };
-  }, [contentTypeId]);
+  }, [contentTypeId, contentType]);
 
-  const handleGenreToggle = (genreId: string) => {
-    const newGenres = filters.genres.includes(genreId)
-      ? filters.genres.filter((g) => g !== genreId)
-      : [...filters.genres, genreId];
-
-    const newFilters = { ...filters, genres: newGenres };
-    onFilterChange(newFilters);
+  const toggleIn = (key: ListFilterKey, value: string | number) => {
+    const current = (filters[key] ?? []) as Array<string | number>;
+    const next = current.includes(value)
+      ? current.filter((item) => item !== value)
+      : [...current, value];
+    onFilterChange({ ...filters, [key]: next });
   };
+
+  const clearKey = (key: ListFilterKey) => onFilterChange({ ...filters, [key]: [] });
+
+  const handleGenreToggle = (genreId: string) => toggleIn('genres', genreId);
 
   const handleRatingChange = useCallback(
     (min: number | '', max: number | '') => {
@@ -334,106 +365,17 @@ export function FilterSidebar({
     [filters, onFilterChange]
   );
 
-  const handleActorToggle = (actorId: number | string) => {
-    const currentActors = filters.actors || [];
-    const newActors = currentActors.includes(actorId)
-      ? currentActors.filter((a) => a !== actorId)
-      : [...currentActors, actorId];
-
-    const newFilters = { ...filters, actors: newActors };
-    onFilterChange(newFilters);
-  };
-
-  const handleDirectorToggle = (directorId: number | string) => {
-    const currentDirectors = filters.directors || [];
-    const newDirectors = currentDirectors.includes(directorId)
-      ? currentDirectors.filter((d) => d !== directorId)
-      : [...currentDirectors, directorId];
-
-    const newFilters = { ...filters, directors: newDirectors };
-    onFilterChange(newFilters);
-  };
-
-  const handleCompanyToggle = (companyId: number | string) => {
-    const currentCompanies = filters.companies || [];
-    const newCompanies = currentCompanies.includes(companyId)
-      ? currentCompanies.filter((c) => c !== companyId)
-      : [...currentCompanies, companyId];
-
-    const newFilters = { ...filters, companies: newCompanies };
-    onFilterChange(newFilters);
-  };
-
-  const handleThemeToggle = (themeId: string) => {
-    const currentThemes = filters.themes || [];
-    const newThemes = currentThemes.includes(themeId)
-      ? currentThemes.filter((t) => t !== themeId)
-      : [...currentThemes, themeId];
-    const newFilters = { ...filters, themes: newThemes };
-    onFilterChange(newFilters);
-  };
-
-  const handleMoodToggle = (moodId: string) => {
-    const currentMoods = filters.moods || [];
-    const newMoods = currentMoods.includes(moodId)
-      ? currentMoods.filter((m) => m !== moodId)
-      : [...currentMoods, moodId];
-    const newFilters = { ...filters, moods: newMoods };
-    onFilterChange(newFilters);
-  };
-
-  const handleEmotionToggle = (emotionId: string) => {
-    const currentEmotions = filters.emotions || [];
-    const newEmotions = currentEmotions.includes(emotionId)
-      ? currentEmotions.filter((e) => e !== emotionId)
-      : [...currentEmotions, emotionId];
-    onFilterChange({ ...filters, emotions: newEmotions });
-  };
-
-  const handleGameModeToggle = (gameModeId: string) => {
-    const currentGameModes = filters.gameModes || [];
-    const newGameModes = currentGameModes.includes(gameModeId)
-      ? currentGameModes.filter((g) => g !== gameModeId)
-      : [...currentGameModes, gameModeId];
-    const newFilters = { ...filters, gameModes: newGameModes };
-    onFilterChange(newFilters);
-  };
-
-  const handleGameEngineToggle = (gameEngineId: string) => {
-    const currentGameEngines = filters.gameEngines || [];
-    const newGameEngines = currentGameEngines.includes(gameEngineId)
-      ? currentGameEngines.filter((g) => g !== gameEngineId)
-      : [...currentGameEngines, gameEngineId];
-    const newFilters = { ...filters, gameEngines: newGameEngines };
-    onFilterChange(newFilters);
-  };
-
-  const handlePerspectiveToggle = (perspectiveId: string) => {
-    const currentPerspectives = filters.perspectives || [];
-    const newPerspectives = currentPerspectives.includes(perspectiveId)
-      ? currentPerspectives.filter((p) => p !== perspectiveId)
-      : [...currentPerspectives, perspectiveId];
-    const newFilters = { ...filters, perspectives: newPerspectives };
-    onFilterChange(newFilters);
-  };
-
-  const handleAgeRatingToggle = (ageRatingId: string) => {
-    const currentAgeRatings = filters.ageRatings || [];
-    const newAgeRatings = currentAgeRatings.includes(ageRatingId)
-      ? currentAgeRatings.filter((a) => a !== ageRatingId)
-      : [...currentAgeRatings, ageRatingId];
-    const newFilters = { ...filters, ageRatings: newAgeRatings };
-    onFilterChange(newFilters);
-  };
-
-  const handlePlatformToggle = (platformId: string) => {
-    const currentPlatforms = filters.platforms || [];
-    const newPlatforms = currentPlatforms.includes(platformId)
-      ? currentPlatforms.filter((p) => p !== platformId)
-      : [...currentPlatforms, platformId];
-    const newFilters = { ...filters, platforms: newPlatforms };
-    onFilterChange(newFilters);
-  };
+  const handleActorToggle = (id: number | string) => toggleIn('actors', id);
+  const handleDirectorToggle = (id: number | string) => toggleIn('directors', id);
+  const handleCompanyToggle = (id: number | string) => toggleIn('companies', id);
+  const handleThemeToggle = (id: string) => toggleIn('themes', id);
+  const handleMoodToggle = (id: string) => toggleIn('moods', id);
+  const handleEmotionToggle = (id: string) => toggleIn('emotions', id);
+  const handleGameModeToggle = (id: string) => toggleIn('gameModes', id);
+  const handleGameEngineToggle = (id: string) => toggleIn('gameEngines', id);
+  const handlePerspectiveToggle = (id: string) => toggleIn('perspectives', id);
+  const handleAgeRatingToggle = (id: string) => toggleIn('ageRatings', id);
+  const handlePlatformToggle = (id: string) => toggleIn('platforms', id);
 
   const selectAllGenres = () => {
     const allGenreIds = genres.map((g) => g.id.toString());
@@ -488,6 +430,7 @@ export function FilterSidebar({
       hideContinuing: 'passive',
       hideFavorites: 'passive',
       hideAbandoned: 'passive',
+      hideInAnyList: 'passive',
     };
     onFilterChange(clearedFilters);
   };
@@ -615,84 +558,25 @@ export function FilterSidebar({
     (isPublicationLanguageFiltered ? 1 : 0);
 
   // Clear individual filter functions
-  const clearGenres = () => {
-    const newFilters = { ...filters, genres: [] };
-    onFilterChange(newFilters);
-  };
+  const clearGenres = () => clearKey('genres');
+  const clearThemes = () => clearKey('themes');
+  const clearMoods = () => clearKey('moods');
+  const clearEmotions = () => clearKey('emotions');
+  const clearAgeRatings = () => clearKey('ageRatings');
+  const clearPlatforms = () => clearKey('platforms');
+  const clearActors = () => clearKey('actors');
+  const clearDirectors = () => clearKey('directors');
+  const clearCompanies = () => clearKey('companies');
+  const clearLanguage = () => clearKey('language');
+  const clearPublicationLanguage = () => clearKey('publicationLanguage');
+  const clearGameModes = () => clearKey('gameModes');
+  const clearGameEngines = () => clearKey('gameEngines');
+  const clearPerspectives = () => clearKey('perspectives');
 
-  const clearThemes = () => {
-    const newFilters = { ...filters, themes: [] };
-    onFilterChange(newFilters);
-  };
+  const clearRating = () => onFilterChange({ ...filters, rating: { min: 0, max: 10 } });
 
-  const clearMoods = () => {
-    const newFilters = { ...filters, moods: [] };
-    onFilterChange(newFilters);
-  };
-
-  const clearEmotions = () => {
-    onFilterChange({ ...filters, emotions: [] });
-  };
-
-  const clearAgeRatings = () => {
-    const newFilters = { ...filters, ageRatings: [] };
-    onFilterChange(newFilters);
-  };
-
-  const clearPlatforms = () => {
-    const newFilters = { ...filters, platforms: [] };
-    onFilterChange(newFilters);
-  };
-
-  const clearRating = () => {
-    const newFilters = { ...filters, rating: { min: 0, max: 10 } };
-    onFilterChange(newFilters);
-  };
-
-  const clearYear = () => {
-    const newFilters = { ...filters, year: { min: 1900, max: new Date().getFullYear() } };
-    onFilterChange(newFilters);
-  };
-
-  const clearActors = () => {
-    const newFilters = { ...filters, actors: [] };
-    onFilterChange(newFilters);
-  };
-
-  const clearDirectors = () => {
-    const newFilters = { ...filters, directors: [] };
-    onFilterChange(newFilters);
-  };
-
-  const clearCompanies = () => {
-    const newFilters = { ...filters, companies: [] };
-    onFilterChange(newFilters);
-  };
-
-  const clearLanguage = () => {
-    const newFilters = { ...filters, language: [] };
-    onFilterChange(newFilters);
-  };
-
-  const clearPublicationLanguage = () => {
-    const newFilters = { ...filters, publicationLanguage: [] };
-    onFilterChange(newFilters);
-  };
-
-  const clearGameModes = () => {
-    const newFilters = { ...filters, gameModes: [] };
-    onFilterChange(newFilters);
-  };
-
-  const clearGameEngines = () => {
-    const newFilters = { ...filters, gameEngines: [] };
-    onFilterChange(newFilters);
-  };
-
-  const clearPerspectives = () => {
-    const newFilters = { ...filters, perspectives: [] };
-    onFilterChange(newFilters);
-  };
+  const clearYear = () =>
+    onFilterChange({ ...filters, year: { min: 1900, max: new Date().getFullYear() } });
 
   const getNameById = (
     list: Array<{ id: number; name: string }>,
@@ -807,34 +691,23 @@ export function FilterSidebar({
   (filters.language || []).forEach((lang) => {
     activeFilterChips.push({
       key: `original-lang-${lang}`,
-      label: `${contentType === 'book' ? t('labels.originalLanguage') : t('labels.language')}: ${lang === OTHER_FILTER_ID ? t('other') : lang}`,
-      onRemove: () => {
-        const currentLanguages = filters.language || [];
-        const newFilters = { ...filters, language: currentLanguages.filter((l) => l !== lang) };
-        onFilterChange(newFilters);
-      },
+      label: `${contentType === 'book' ? t('labels.originalLanguage') : t('labels.language')}: ${lang === OTHER_FILTER_ID ? t('other') : formatLanguageName(lang, locale)}`,
+      onRemove: () => toggleIn('language', lang),
     });
   });
 
   (filters.publicationLanguage || []).forEach((lang) => {
     activeFilterChips.push({
       key: `publication-lang-${lang}`,
-      label: `${t('labels.publicationLanguage')}: ${lang === OTHER_FILTER_ID ? t('other') : lang}`,
-      onRemove: () => {
-        const currentLanguages = filters.publicationLanguage || [];
-        const newFilters = {
-          ...filters,
-          publicationLanguage: currentLanguages.filter((l) => l !== lang),
-        };
-        onFilterChange(newFilters);
-      },
+      label: `${t('labels.publicationLanguage')}: ${lang === OTHER_FILTER_ID ? t('other') : formatLanguageName(lang, locale)}`,
+      onRemove: () => toggleIn('publicationLanguage', lang),
     });
   });
 
   if (filters.hasAwards) {
     activeFilterChips.push({
       key: 'has-awards',
-      label: '🏆 Ödüllü İçerikler',
+      label: `🏆 ${translateUi('sadece_odulluler_0678c71')}`,
       onRemove: () => {
         const newFilters = { ...filters, hasAwards: undefined };
         onFilterChange(newFilters);
@@ -902,7 +775,7 @@ export function FilterSidebar({
         ) : (
           <div className="p-5 h-full overflow-y-auto w-80">
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between bg-zinc-950/95 px-5 py-4 backdrop-blur-xl border-b border-zinc-800/60">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-violet-500 rounded-lg flex items-center justify-center">
                   <Filter className="w-4 h-4 text-white" />
@@ -945,7 +818,7 @@ export function FilterSidebar({
                   <span className="font-bold text-violet-400">{activeFiltersCount}</span>{' '}
                   {t('activeFilters')}
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
                   {activeFilterChips.map((chip) => (
                     <span
                       key={chip.key}
@@ -1090,7 +963,7 @@ export function FilterSidebar({
                   isExpanded={isExpanded.duration}
                   title={durationTitle}
                   defaultMax={durationDefaultMax}
-                  emptyMaxLabel="Sınır yok"
+                  emptyMaxLabel={t('duration.noLimit')}
                   unitLabel={durationUnit}
                   onToggleSection={() => toggleSection('duration')}
                   onChange={handleDurationChange}
@@ -1191,14 +1064,7 @@ export function FilterSidebar({
                   selectedLanguages={filters.language || []}
                   isExpanded={isExpanded.language}
                   onToggleSection={() => toggleSection('language')}
-                  onToggleLanguage={(langName) => {
-                    const currentLanguages = filters.language || [];
-                    const newLanguages = currentLanguages.includes(langName)
-                      ? currentLanguages.filter((l) => l !== langName)
-                      : [...currentLanguages, langName];
-                    const newFilters = { ...filters, language: newLanguages };
-                    onFilterChange(newFilters);
-                  }}
+                  onToggleLanguage={(langName) => toggleIn('language', langName)}
                   onClear={clearLanguage}
                   filterCounts={filterCounts?.languages}
                   otherFilterId={OTHER_FILTER_ID}
@@ -1223,14 +1089,7 @@ export function FilterSidebar({
                     selectedLanguages={filters.publicationLanguage || []}
                     isExpanded={isExpanded.publicationLanguage}
                     onToggleSection={() => toggleSection('publicationLanguage')}
-                    onToggleLanguage={(langName) => {
-                      const currentLanguages = filters.publicationLanguage || [];
-                      const newLanguages = currentLanguages.includes(langName)
-                        ? currentLanguages.filter((l) => l !== langName)
-                        : [...currentLanguages, langName];
-                      const newFilters = { ...filters, publicationLanguage: newLanguages };
-                      onFilterChange(newFilters);
-                    }}
+                    onToggleLanguage={(langName) => toggleIn('publicationLanguage', langName)}
                     onClear={clearPublicationLanguage}
                     filterCounts={filterCounts?.publicationLanguages}
                     otherFilterId={OTHER_FILTER_ID}

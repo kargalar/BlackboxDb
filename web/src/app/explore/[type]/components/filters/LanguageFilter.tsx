@@ -1,4 +1,4 @@
-import { formatLanguageName } from '@/i18n/language-names';
+import { formatLanguageName, languageFlagCode } from '@/i18n/language-names';
 import { useLocale, useTranslations as useUiTranslations } from 'next-intl';
 import { Languages as LanguagesIcon, Loader2 } from 'lucide-react';
 import { FilterSection } from './FilterSection';
@@ -102,6 +102,17 @@ export function LanguageFilter({
                       className="w-4 h-4 rounded border-teal-500/50 bg-white/5 text-teal-500 focus:ring-teal-500/30 focus:ring-offset-0"
                     />
                     <span className="ml-2 text-sm text-white/70 group-hover:text-white transition-colors flex-1">
+                      {languageFlagCode(lang.name) && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          alt=""
+                          width={20}
+                          height={14}
+                          loading="lazy"
+                          src={`https://flagcdn.com/w40/${languageFlagCode(lang.name)}.png`}
+                          className="inline-block w-5 h-auto mr-2 rounded-sm align-middle"
+                        />
+                      )}
                       {formatLanguageName(lang.name, locale)}
                     </span>
                     {count > 0 && (

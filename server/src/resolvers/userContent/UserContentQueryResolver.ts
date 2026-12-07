@@ -3,6 +3,7 @@ import {
   Query,
   Arg,
   Ctx,
+  ID,
   Int,
   Float,
   Authorized,
@@ -30,6 +31,27 @@ import { convertContentForGraphQL } from "../content/ContentUtils";
 import { pairReviewsToLogs } from "../../lib/userContentReviewMatching";
 import { resolveAndCacheTmdbRating } from "../../lib/tmdbFetcher";
 import { logger } from "../../lib/logger";
+
+@ObjectType()
+class LogSuggestionUser {
+  @Field(() => ID)
+  id: string;
+
+  @Field(() => String)
+  username: string;
+
+  @Field(() => String, { nullable: true })
+  picturePath: string | null;
+}
+
+@ObjectType()
+class UserContentLogSuggestions {
+  @Field(() => [String])
+  tags: string[];
+
+  @Field(() => [LogSuggestionUser])
+  taggedUsers: LogSuggestionUser[];
+}
 
 @Resolver()
 export class UserContentQueryResolver {
@@ -353,6 +375,41 @@ export class UserContentQueryResolver {
       logger.error(`[allUserContentLogs] Error: `, error);
       throw new Error("Failed to fetch all user content logs");
     }
+  }
+
+  @Authorized()
+  @Query(() => UserContentLogSuggestions)
+  async userContentLogSuggestions(
+    @Ctx() { user, prisma }: GraphQLContext,
+  ): Promise<UserContentLogSuggestions> {
+    if (!user) return { tags: [], taggedUsers: [] };
+
+    const logs = await prisma.userContentLog.findMany({
+      where: {
+        userId: user.id,
+        OR: [
+          { tags: { isEmpty: false } },
+          { taggedUsers: { some: { isDeleted: false } } },
+        ],
+      },
+      select: {
+        tags: true,
+        content: { select: { isDeleted: true } },
+        taggedUsers: {
+          where: { isDeleted: false },
+          select: { id: true, username: true, picturePath: true },
+        },
+      },
+    });
+    const tags = new Set<string>();
+    const taggedUsers = new Map<string, LogSuggestionUser>();
+    for (const log of logs) {
+      for (const tag of log.tags) {
+        if (!log.content.isDeleted || tag.startsWith("with:")) tags.add(tag);
+      }
+      for (const person of log.taggedUsers) taggedUsers.set(person.id, person);
+    }
+    return { tags: [...tags].sort(), taggedUsers: [...taggedUsers.values()] };
   }
 
   private async getMergedActivityFeed(

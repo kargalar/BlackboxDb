@@ -4,13 +4,8 @@ import { Pencil, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { FormTagsInput } from '@/components/atoms/FormTagsInput';
 import { UserSearchInput } from '@/components/molecules/UserSearchInput';
-import {
-  getRecentTaggedUsers,
-  getRecentTags,
-  rememberTaggedUsers,
-  rememberTags,
-  type TaggedUserSuggestion,
-} from '@/lib/log-suggestions';
+import { getCustomTaggedUser, type TaggedUserSuggestion } from '@/lib/log-suggestions';
+import { useLogSuggestions } from '../../hooks/useLogSuggestions';
 
 const WITH_PREFIX = 'with:';
 
@@ -20,26 +15,17 @@ interface QuickTagsEditorProps {
   onSave: (tags: string[], taggedUserIds: string[]) => Promise<void>;
 }
 
-const buildCustomUsers = (tags: string[]): TaggedUserSuggestion[] =>
-  tags
-    .filter((tag) => tag.startsWith(WITH_PREFIX))
-    .map((tag) => ({
-      id: `custom-${tag.substring(WITH_PREFIX.length)}`,
-      username: tag.substring(WITH_PREFIX.length),
-      isCustom: true,
-    }));
-
 const QuickTagsEditor: React.FC<QuickTagsEditorProps> = ({ userTags, userTaggedUsers, onSave }) => {
   const t = useTranslations('AddLogDialog');
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [suggestedTags, setSuggestedTags] = useState<string[]>(getRecentTags);
-  const [previousUsers, setPreviousUsers] = useState<TaggedUserSuggestion[]>(getRecentTaggedUsers);
+  const { availableTags, previousTaggedUsers, rememberSuggestedTags, rememberSuggestedUsers } =
+    useLogSuggestions(isOpen);
 
   const plainTags = useMemo(() => userTags.filter((tag) => !tag.startsWith(WITH_PREFIX)), [userTags]);
   const selectedUsers = useMemo(
     () => [
       ...userTaggedUsers.filter((user) => typeof user === 'object' && user.id && user.username),
-      ...buildCustomUsers(userTags),
+      ...userTags.map(getCustomTaggedUser).filter((user) => user !== null),
     ],
     [userTags, userTaggedUsers]
   );
@@ -55,12 +41,12 @@ const QuickTagsEditor: React.FC<QuickTagsEditorProps> = ({ userTags, userTaggedU
       .split(',')
       .map((tag) => tag.trim())
       .filter(Boolean);
-    setSuggestedTags(rememberTags(tags));
+    rememberSuggestedTags(tags);
     void persist(tags, selectedUsers);
   };
 
   const handleUserAdd = (user: TaggedUserSuggestion): void => {
-    setPreviousUsers(rememberTaggedUsers([user]));
+    rememberSuggestedUsers([user]);
     void persist(plainTags, [...selectedUsers, user]);
   };
 
@@ -90,13 +76,13 @@ const QuickTagsEditor: React.FC<QuickTagsEditorProps> = ({ userTags, userTaggedU
             value={plainTags.join(', ')}
             onChange={handleTagsChange}
             placeholder={t('tagsPlaceholder')}
-            suggestedTags={suggestedTags}
+            suggestedTags={availableTags}
           />
           <div>
             <label className="mb-2 block text-sm font-medium text-neutral-400">{t('withWho')}</label>
             <UserSearchInput
               selectedUsers={selectedUsers}
-              previousTaggedUsers={previousUsers}
+              previousTaggedUsers={previousTaggedUsers}
               allowCustom={true}
               onUserAdd={handleUserAdd}
               onUserRemove={handleUserRemove}

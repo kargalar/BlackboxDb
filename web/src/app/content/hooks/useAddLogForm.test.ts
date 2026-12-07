@@ -3,10 +3,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getRecentTags, getRecentTaggedUsers } from '@/lib/log-suggestions';
+import { getUserContentLogSuggestions } from '@/services/userContentService';
 import { useAddLogForm } from './useAddLogForm';
 
 vi.mock('@/services/userContentService', () => ({
-  getAllUserContentLogs: vi.fn().mockResolvedValue({ data: [] }),
+  getUserContentLogSuggestions: vi.fn(),
 }));
 
 const options = {
@@ -22,6 +23,7 @@ describe('log suggestions', () => {
   beforeEach(() => {
     vi.stubGlobal('localStorage', jsdom.window.localStorage);
     window.localStorage.clear();
+    vi.mocked(getUserContentLogSuggestions).mockResolvedValue({ tags: [], taggedUsers: [] });
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -65,5 +67,31 @@ describe('log suggestions', () => {
     window.localStorage.setItem('bb_recent_with_who', JSON.stringify([null, {}, { username: 3 }]));
     expect(getRecentTags()).toEqual([]);
     expect(getRecentTaggedUsers()).toEqual([]);
+  });
+
+  it('moves cached person suggestions to Who when the log history identifies them', async () => {
+    window.localStorage.setItem(
+      'bb_recent_tags',
+      JSON.stringify([' BEYZA ', 'legacy:recommender:zeynel', 'Cinema'])
+    );
+    vi.mocked(getUserContentLogSuggestions).mockResolvedValue({
+      tags: ['with:Beyza', 'with:Zeynel', 'beyza', 'legacy:recommender:Kitapyurdu Sesli'],
+      taggedUsers: [],
+    });
+
+    const { result } = renderHook(() => useAddLogForm(options));
+
+    await waitFor(() => {
+      expect(result.current.availableTags).toEqual(['Kitapyurdu Sesli', 'Cinema']);
+      expect(result.current.previousTaggedUsers.map(({ username }) => username)).toEqual([
+        'Beyza',
+        'Zeynel',
+      ]);
+    });
+    expect(getRecentTags()).toEqual(['Kitapyurdu Sesli', 'Cinema']);
+    expect(JSON.parse(window.localStorage.getItem('bb_recent_tags') ?? '[]')).toEqual([
+      'Kitapyurdu Sesli',
+      'Cinema',
+    ]);
   });
 });

@@ -170,6 +170,19 @@ export const GET_ALL_USER_CONTENT_LOGS = gql`
   }
 `;
 
+export const GET_USER_CONTENT_LOG_SUGGESTIONS = gql`
+  query GetUserContentLogSuggestions {
+    userContentLogSuggestions {
+      tags
+      taggedUsers {
+        id
+        username
+        picturePath
+      }
+    }
+  }
+`;
+
 export const GET_ACTIVITY_FEED = gql`
   query GetActivityFeed($userId: String, $limit: Int) {
     activityFeed(userId: $userId, limit: $limit) {

@@ -21,3 +21,17 @@ export function formatLanguageName(value: string, locale: string) {
     type: 'language', fallback: 'none',
   }).of(code) ?? value;
 }
+
+const languageCountries: Record<string, string> = {
+  en: 'gb', hi: 'in', pa: 'in', ja: 'jp', es: 'es', fr: 'fr', cmn: 'cn', zh: 'cn', tr: 'tr', de: 'de',
+  sv: 'se', it: 'it', ru: 'ru', az: 'az', da: 'dk', fi: 'fi', fa: 'ir', ar: 'sa', el: 'gr', yue: 'hk',
+  he: 'il', bg: 'bg', th: 'th', pl: 'pl', tl: 'ph', hu: 'hu', ko: 'kr', pt: 'pt', nl: 'nl', bn: 'bd',
+  is: 'is', no: 'no', uk: 'ua', cs: 'cz', ur: 'pk', vi: 'vn', ku: 'iq', ta: 'in', ro: 'ro', hr: 'hr',
+  ml: 'in', sr: 'rs', ga: 'ie', id: 'id', sq: 'al', sk: 'sk', cy: 'gb-wls',
+};
+
+export function languageFlagCode(value: string): string | null {
+  const key = value.trim().toLowerCase();
+  const code = catalogCodes[key] ?? key;
+  return languageCountries[code] ?? null;
+}

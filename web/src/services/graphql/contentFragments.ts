@@ -194,6 +194,7 @@ export const CONTENT_DETAIL_FIELDS = gql`
         id
         name
         profileUrl
+        spotifyArtistUrl
       }
       role
       character
@@ -230,6 +231,7 @@ export const CONTENT_DETAIL_FIELDS = gql`
         headquarters
         logoUrl
         website
+        spotifyArtistUrl
         foundingYear
       }
     }

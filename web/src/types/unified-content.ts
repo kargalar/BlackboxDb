@@ -16,6 +16,7 @@ export interface Person {
   deathDate?: string; // ISO date string
   gender?: 'male' | 'female' | 'other' | 'unknown';
   profileUrl?: string; // Full CDN URL
+  spotifyArtistUrl?: string | null;
   placeOfBirth?: string;
   createdAt: string;
   updatedAt: string;
@@ -28,6 +29,7 @@ export interface Company {
   headquarters?: string;
   logoUrl?: string; // Full CDN URL
   website?: string;
+  spotifyArtistUrl?: string | null;
   foundingYear?: number;
   createdAt: string;
   updatedAt: string;

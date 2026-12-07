@@ -83,6 +83,7 @@ export const GET_PERSON = gql`
   query GetPerson($id: String!) {
     person(id: $id) {
       ...PersonBasicFields
+      spotifyArtistUrl
       roles
       roleCount
       isFavorite
@@ -230,6 +231,7 @@ export interface PersonData {
   deathDate?: string;
   gender?: string;
   profileUrl?: string;
+  spotifyArtistUrl?: string | null;
   placeOfBirth?: string;
   roles?: string[];
   roleCount?: number;

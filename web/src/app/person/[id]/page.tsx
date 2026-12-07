@@ -23,7 +23,7 @@ import {
   PersonData as PersonEditData,
 } from '@/components/molecules/NewPersonDialog';
 import ReportModal from '@/components/organisms/ReportModal';
-import { Flag } from 'lucide-react';
+import { ExternalLink, Flag } from 'lucide-react';
 import InteractivePoster from '@/components/organisms/InteractivePoster';
 import { getPosterRating } from '@/lib/poster-rating';
 import {
@@ -678,6 +678,17 @@ export default function PersonPage() {
                   <p className="text-gray-300 leading-relaxed mb-4 text-sm line-clamp-4">
                     {person.biography}
                   </p>
+                )}
+
+                {person.spotifyArtistUrl && (
+                  <a
+                    href={person.spotifyArtistUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-300 hover:underline"
+                  >
+                    Spotify <ExternalLink size={14} aria-hidden="true" />
+                  </a>
                 )}
 
                 {/* Meta Info */}

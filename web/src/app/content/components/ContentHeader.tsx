@@ -10,7 +10,7 @@ import UserContentActions from './UserContentActions';
 import EmotionReactions from '@/components/organisms/EmotionReactions';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CalendarDays, Clapperboard, Dice5, List, ListMusic, Users } from 'lucide-react';
+import { CalendarDays, Clapperboard, Dice5, ExternalLink, List, ListMusic, Users } from 'lucide-react';
 import type { UnifiedContent, ContentPerson } from '@/types/unified-content';
 import ContentAlternativeImages from '@/app/content/components/ContentAlternativeImages';
 import ContentFranchise from '@/app/content/components/ContentFranchise';
@@ -227,6 +227,15 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
 
   const isConcert = type === 'concert';
   const isTheater = type === 'theater';
+  const spotifyArtists = new Map<string, string>();
+  if (isConcert) {
+    for (const { person } of content?.people ?? []) {
+      if (person.spotifyArtistUrl) spotifyArtists.set(person.spotifyArtistUrl, person.name);
+    }
+    for (const { company } of content?.companies ?? []) {
+      if (company?.spotifyArtistUrl) spotifyArtists.set(company.spotifyArtistUrl, company.name);
+    }
+  }
   const hasCast =
     (type === 'movie' || type === 'tv' || isConcert || isTheater) && cast && cast.length > 0;
   const hasSetlist = isConcert && (content?.setlist?.length ?? 0) > 0;
@@ -682,6 +691,23 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
 
             {/* Description */}
             {description && <ContentDescription key={content?.id} description={description} />}
+
+            {spotifyArtists.size > 0 && (
+              <section aria-label="Spotify" className="mb-6 flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium text-gray-300">Spotify</span>
+                {Array.from(spotifyArtists, ([url, name]) => (
+                  <a
+                    key={url}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 px-3 py-1 text-sm text-emerald-300 hover:bg-emerald-500/15"
+                  >
+                    {name} <ExternalLink size={12} aria-hidden="true" />
+                  </a>
+                ))}
+              </section>
+            )}
 
             {activeTab && (
               <div className="content-detail-tabs-card glass-card mb-6">
