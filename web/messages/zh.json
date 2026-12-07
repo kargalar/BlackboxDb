@@ -2652,7 +2652,9 @@
         "publicationLanguage": "出版语言",
         "rating": "评级",
         "year": "年份",
-        "performer": "表演者"
+        "performer": "表演者",
+        "userTag": "我的标签",
+        "userTaggedPerson": "标记的人"
       },
       "duration": {
         "avgGame": "平均持续时间（分钟）",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "搜索原始语言...",
         "language": "搜索语言...",
-        "publicationLanguage": "搜索出版语言..."
+        "publicationLanguage": "搜索出版语言...",
+        "userTag": "搜索我的标签...",
+        "userTaggedPerson": "搜索标记的人..."
       },
       "otherLabels": {
         "noOriginalLanguage": "其他（无原始语言）",
         "noLanguage": "其他（无语言）",
         "noPublicationLanguage": "其他（无出版语言）"
+      },
+      "empty": {
+        "userTags": "您尚未添加任何标签",
+        "userTaggedPeople": "您尚未标记任何人",
+        "noResults": "没有匹配的结果"
       }
     },
     "SortingBar": {

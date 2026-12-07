@@ -68,6 +68,18 @@ function buildServerFilters(
     if (emotions.length > 0) serverFilters.emotions = emotions;
   }
 
+  // Personal user tags
+  if (filters.userTags && filters.userTags.length > 0) {
+    const userTags = filters.userTags.filter((t) => t.trim().length > 0);
+    if (userTags.length > 0) serverFilters.userTags = userTags;
+  }
+
+  // Personal tagged people
+  if (filters.userTaggedPeople && filters.userTaggedPeople.length > 0) {
+    const userTaggedPeople = filters.userTaggedPeople.filter((p) => p.trim().length > 0);
+    if (userTaggedPeople.length > 0) serverFilters.userTaggedPeople = userTaggedPeople;
+  }
+
   // Age Rating IDs
   if (filters.ageRatings && filters.ageRatings.length > 0) {
     if (filters.ageRatings.includes(OTHER_FILTER_ID)) emptyFilters.add('ageRating');

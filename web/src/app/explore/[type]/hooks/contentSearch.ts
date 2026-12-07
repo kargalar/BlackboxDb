@@ -13,6 +13,8 @@ export interface ServerFilters {
   themeIds?: number[];
   moodIds?: number[];
   emotions?: string[];
+  userTags?: string[];
+  userTaggedPeople?: string[];
   ageRatingIds?: number[];
   platformIds?: number[];
   actorIds?: string[];
@@ -48,6 +50,8 @@ export interface FilterCounts {
   themes: Record<string, number>;
   moods: Record<string, number>;
   emotions?: Record<string, number>;
+  userTags?: Record<string, number>;
+  userTaggedPeople?: Record<string, number>;
   ageRatings: Record<string, number>;
   languages: Record<string, number>;
   publicationLanguages: Record<string, number>;
@@ -152,6 +156,8 @@ export async function searchContent(
           $themeIds: [Int!]
           $moodIds: [Int!]
           $emotions: [String!]
+          $userTags: [String!]
+          $userTaggedPeople: [String!]
           $ageRatingIds: [Int!]
           $platformIds: [Int!]
           $actorIds: [String!]
@@ -188,6 +194,8 @@ export async function searchContent(
             themeIds: $themeIds
             moodIds: $moodIds
             emotions: $emotions
+            userTags: $userTags
+            userTaggedPeople: $userTaggedPeople
             ageRatingIds: $ageRatingIds
             platformIds: $platformIds
             actorIds: $actorIds
@@ -233,6 +241,10 @@ export async function searchContent(
         ...(filters?.themeIds?.length ? { themeIds: filters.themeIds } : {}),
         ...(filters?.moodIds?.length ? { moodIds: filters.moodIds } : {}),
         ...(filters?.emotions?.length ? { emotions: filters.emotions } : {}),
+        ...(filters?.userTags?.length ? { userTags: filters.userTags } : {}),
+        ...(filters?.userTaggedPeople?.length
+          ? { userTaggedPeople: filters.userTaggedPeople }
+          : {}),
         ...(filters?.ageRatingIds?.length ? { ageRatingIds: filters.ageRatingIds } : {}),
         ...(filters?.platformIds !== undefined ? { platformIds: filters.platformIds } : {}),
         ...(filters?.actorIds?.length ? { actorIds: filters.actorIds } : {}),
@@ -318,6 +330,8 @@ export async function getPopularContent(
           $themeIds: [Int!]
           $moodIds: [Int!]
           $emotions: [String!]
+          $userTags: [String!]
+          $userTaggedPeople: [String!]
           $ageRatingIds: [Int!]
           $platformIds: [Int!]
           $actorIds: [String!]
@@ -352,6 +366,8 @@ export async function getPopularContent(
             themeIds: $themeIds
             moodIds: $moodIds
             emotions: $emotions
+            userTags: $userTags
+            userTaggedPeople: $userTaggedPeople
             ageRatingIds: $ageRatingIds
             platformIds: $platformIds
             actorIds: $actorIds
@@ -395,6 +411,10 @@ export async function getPopularContent(
         ...(filters?.themeIds?.length ? { themeIds: filters.themeIds } : {}),
         ...(filters?.moodIds?.length ? { moodIds: filters.moodIds } : {}),
         ...(filters?.emotions?.length ? { emotions: filters.emotions } : {}),
+        ...(filters?.userTags?.length ? { userTags: filters.userTags } : {}),
+        ...(filters?.userTaggedPeople?.length
+          ? { userTaggedPeople: filters.userTaggedPeople }
+          : {}),
         ...(filters?.ageRatingIds?.length ? { ageRatingIds: filters.ageRatingIds } : {}),
         ...(filters?.platformIds !== undefined ? { platformIds: filters.platformIds } : {}),
         ...(filters?.actorIds?.length ? { actorIds: filters.actorIds } : {}),
@@ -470,6 +490,8 @@ export async function getFilterCounts(contentTypeId: number): Promise<FilterCoun
             themes
             moods
             emotions
+            userTags
+            userTaggedPeople
             ageRatings
             languages
             publicationLanguages

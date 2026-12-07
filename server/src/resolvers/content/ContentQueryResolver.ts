@@ -457,6 +457,10 @@ export class ContentQueryResolver {
     perspectiveIds: number[] | undefined,
     @Arg("emotions", () => [String], { nullable: true })
     emotions: string[] | undefined,
+    @Arg("userTags", () => [String], { nullable: true })
+    userTags: string[] | undefined,
+    @Arg("userTaggedPeople", () => [String], { nullable: true })
+    userTaggedPeople: string[] | undefined,
     @Arg("emptyFilters", () => [String], { nullable: true })
     emptyFilters: string[] | undefined,
     @Ctx() { prisma, user }: GraphQLContext,
@@ -729,6 +733,69 @@ export class ContentQueryResolver {
             });
           }
 
+          const cleanUserTags = (userTags || []).filter(
+            (tag) => tag.trim().length > 0,
+          );
+          if (cleanUserTags.length > 0) {
+            andConditions.push({
+              userContentLogs: {
+                some: { userId, tags: { hasSome: cleanUserTags } },
+              },
+            });
+          }
+
+          if (userTaggedPeople?.length) {
+            const uuidRegex =
+              /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+            const registeredUserIds: string[] = [];
+            const customWithTags: string[] = [];
+
+            for (const entry of userTaggedPeople) {
+              if (entry.startsWith("user:")) {
+                const candidateId = entry.slice(5);
+                if (uuidRegex.test(candidateId)) {
+                  registeredUserIds.push(candidateId);
+                }
+              } else if (entry.startsWith("with:") && entry.slice(5).trim().length > 0) {
+                customWithTags.push(entry);
+              }
+            }
+
+            if (registeredUserIds.length > 0 && customWithTags.length > 0) {
+              andConditions.push({
+                userContentLogs: {
+                  some: {
+                    userId,
+                    OR: [
+                      { taggedUsers: { some: { id: { in: registeredUserIds } } } },
+                      { tags: { hasSome: customWithTags } },
+                    ],
+                  },
+                },
+              });
+            } else if (registeredUserIds.length > 0) {
+              andConditions.push({
+                userContentLogs: {
+                  some: {
+                    userId,
+                    taggedUsers: { some: { id: { in: registeredUserIds } } },
+                  },
+                },
+              });
+            } else if (customWithTags.length > 0) {
+              andConditions.push({
+                userContentLogs: {
+                  some: {
+                    userId,
+                    tags: { hasSome: customWithTags },
+                  },
+                },
+              });
+            } else {
+              andConditions.push({ id: { in: [] } });
+            }
+          }
+
           if (andConditions.length > 0) {
             where.AND = [...(where.AND || []), ...andConditions];
             logger.info(
@@ -747,7 +814,9 @@ export class ContentQueryResolver {
           hideAbandoned === "show" ||
           hideAbandoned === "hide" ||
           hideInAnyList === "show" ||
-          hideInAnyList === "hide"
+          hideInAnyList === "hide" ||
+          Boolean(userTags?.length) ||
+          Boolean(userTaggedPeople?.length)
         ) {
           logger.warn(
             "[searchContent] User-state filters requested but no authenticated user found",

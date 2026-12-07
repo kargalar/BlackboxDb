@@ -2652,7 +2652,9 @@
         "publicationLanguage": "Publication Language",
         "rating": "Rating",
         "year": "Year",
-        "performer": "Performer"
+        "performer": "Performer",
+        "userTag": "My Tags",
+        "userTaggedPerson": "Tagged People"
       },
       "duration": {
         "avgGame": "Average duration (min)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "Search original language...",
         "language": "Search language...",
-        "publicationLanguage": "Search publication language..."
+        "publicationLanguage": "Search publication language...",
+        "userTag": "Search my tags...",
+        "userTaggedPerson": "Search tagged people..."
       },
       "otherLabels": {
         "noOriginalLanguage": "Other (No Original Language)",
         "noLanguage": "Other (No Language)",
         "noPublicationLanguage": "Other (No Publication Language)"
+      },
+      "empty": {
+        "userTags": "You haven't added any tags yet",
+        "userTaggedPeople": "You haven't tagged any people yet",
+        "noResults": "No matching results"
       }
     },
     "SortingBar": {

@@ -2652,7 +2652,9 @@
         "publicationLanguage": "لغة النشر",
         "rating": "التقييم",
         "year": "السنة",
-        "performer": "الفنان"
+        "performer": "الفنان",
+        "userTag": "الوسوم بتاعتي",
+        "userTaggedPerson": "الناس اللي عملتلهم تاج"
       },
       "duration": {
         "avgGame": "متوسط المدة (min)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "ابحث عن اللغة الأصلية.",
         "language": "لغة البحث...",
-        "publicationLanguage": "البحث عن لغة النشر..."
+        "publicationLanguage": "البحث عن لغة النشر...",
+        "userTag": "دوّر في وسومي...",
+        "userTaggedPerson": "دوّر في الناس اللي عملتلهم تاج..."
       },
       "otherLabels": {
         "noOriginalLanguage": "غير اللغة الأصلية.",
         "noLanguage": "غير اللغة (No Language)",
         "noPublicationLanguage": "غير ذلك (لغة النشر)"
+      },
+      "empty": {
+        "userTags": "لسه ماضفتش أي وسوم",
+        "userTaggedPeople": "لسه ماعملتش تاج لحد",
+        "noResults": "مفيش نتايج مطابقة"
       }
     },
     "SortingBar": {

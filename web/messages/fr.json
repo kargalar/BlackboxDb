@@ -2652,7 +2652,9 @@
         "publicationLanguage": "Langue de publication",
         "rating": "Note",
         "year": "Année",
-        "performer": "Artiste"
+        "performer": "Artiste",
+        "userTag": "Mes tags",
+        "userTaggedPerson": "Personnes taguées"
       },
       "duration": {
         "avgGame": "Durée moyenne (min)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "Rechercher la langue d'origine...",
         "language": "Langue de recherche...",
-        "publicationLanguage": "Rechercher la langue de publication..."
+        "publicationLanguage": "Rechercher la langue de publication...",
+        "userTag": "Rechercher dans mes tags...",
+        "userTaggedPerson": "Rechercher des personnes taguées..."
       },
       "otherLabels": {
         "noOriginalLanguage": "Autre (pas de langue originale)",
         "noLanguage": "Autre (pas de langue)",
         "noPublicationLanguage": "Autre (pas de langue de publication)"
+      },
+      "empty": {
+        "userTags": "Vous n'avez pas encore ajouté de tags",
+        "userTaggedPeople": "Vous n'avez encore tagué personne",
+        "noResults": "Aucun résultat correspondant"
       }
     },
     "SortingBar": {

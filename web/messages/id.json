@@ -2652,7 +2652,9 @@
         "publicationLanguage": "Bahasa Publikasi",
         "rating": "Peringkat",
         "year": "Tahun",
-        "performer": "Penampil"
+        "performer": "Penampil",
+        "userTag": "Tag Saya",
+        "userTaggedPerson": "Orang yang Ditandai"
       },
       "duration": {
         "avgGame": "Durasi rata-rata (menit)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "Cari bahasa asli...",
         "language": "Bahasa pencarian...",
-        "publicationLanguage": "Cari bahasa publikasi..."
+        "publicationLanguage": "Cari bahasa publikasi...",
+        "userTag": "Cari tag saya...",
+        "userTaggedPerson": "Cari orang yang ditandai..."
       },
       "otherLabels": {
         "noOriginalLanguage": "Lainnya (Tanpa Bahasa Asli)",
         "noLanguage": "Lainnya (Tanpa Bahasa)",
         "noPublicationLanguage": "Lainnya (Tanpa Bahasa Publikasi)"
+      },
+      "empty": {
+        "userTags": "Anda belum menambahkan tag apa pun",
+        "userTaggedPeople": "Anda belum menandai siapa pun",
+        "noResults": "Tidak ada hasil yang cocok"
       }
     },
     "SortingBar": {

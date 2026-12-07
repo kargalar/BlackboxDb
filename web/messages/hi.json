@@ -2652,7 +2652,9 @@
         "publicationLanguage": "प्रकाशन भाषा",
         "rating": "रेटिंग",
         "year": "वर्ष",
-        "performer": "कलाकार"
+        "performer": "कलाकार",
+        "userTag": "मेरे टैग",
+        "userTaggedPerson": "टैग किए गए लोग"
       },
       "duration": {
         "avgGame": "औसत अवधि (न्यूनतम)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "मूल भाषा खोजें...",
         "language": "भाषा खोजें...",
-        "publicationLanguage": "प्रकाशन भाषा खोजें..."
+        "publicationLanguage": "प्रकाशन भाषा खोजें...",
+        "userTag": "मेरे टैग खोजें...",
+        "userTaggedPerson": "टैग किए गए लोगों को खोजें..."
       },
       "otherLabels": {
         "noOriginalLanguage": "अन्य (कोई मूल भाषा नहीं)",
         "noLanguage": "अन्य (कोई भाषा नहीं)",
         "noPublicationLanguage": "अन्य (कोई प्रकाशन भाषा नहीं)"
+      },
+      "empty": {
+        "userTags": "आपने अभी तक कोई टैग नहीं जोड़ा है",
+        "userTaggedPeople": "आपने अभी तक किसी को टैग नहीं किया है",
+        "noResults": "कोई मिलान परिणाम नहीं"
       }
     },
     "SortingBar": {

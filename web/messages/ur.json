@@ -2652,7 +2652,9 @@
         "publicationLanguage": "اشاعت کی زبان",
         "rating": "درجہ بندی",
         "year": "سال",
-        "performer": "فنکار"
+        "performer": "فنکار",
+        "userTag": "میرے ٹیگز",
+        "userTaggedPerson": "ٹیگ کیے گئے افراد"
       },
       "duration": {
         "avgGame": "اوسط دورانیہ (منٹ)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "اصل زبان تلاش کریں...",
         "language": "زبان تلاش کریں...",
-        "publicationLanguage": "اشاعت کی زبان تلاش کریں..."
+        "publicationLanguage": "اشاعت کی زبان تلاش کریں...",
+        "userTag": "میرے ٹیگز تلاش کریں...",
+        "userTaggedPerson": "ٹیگ کیے گئے افراد تلاش کریں..."
       },
       "otherLabels": {
         "noOriginalLanguage": "دیگر (کوئی اصل زبان نہیں)",
         "noLanguage": "دیگر (کوئی زبان نہیں)",
         "noPublicationLanguage": "دیگر (کوئی اشاعت کی زبان نہیں)"
+      },
+      "empty": {
+        "userTags": "آپ نے ابھی تک کوئی ٹیگ شامل نہیں کیا",
+        "userTaggedPeople": "آپ نے ابھی تک کسی شخص کو ٹیگ نہیں کیا",
+        "noResults": "کوئی مماثل نتیجہ نہیں ملا"
       }
     },
     "SortingBar": {

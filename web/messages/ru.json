@@ -2652,7 +2652,9 @@
         "publicationLanguage": "Язык публикации",
         "rating": "Рейтинг",
         "year": "Год",
-        "performer": "Исполнитель"
+        "performer": "Исполнитель",
+        "userTag": "Мои теги",
+        "userTaggedPerson": "Отмеченные люди"
       },
       "duration": {
         "avgGame": "Средняя продолжительность (мин)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "Искать исходный язык...",
         "language": "Язык поиска...",
-        "publicationLanguage": "Искать язык публикации..."
+        "publicationLanguage": "Искать язык публикации...",
+        "userTag": "Поиск по моим тегам...",
+        "userTaggedPerson": "Поиск отмеченных людей..."
       },
       "otherLabels": {
         "noOriginalLanguage": "Другое (без языка оригинала)",
         "noLanguage": "Другое (без языка)",
         "noPublicationLanguage": "Другое (без языка публикации)"
+      },
+      "empty": {
+        "userTags": "Вы ещё не добавили теги",
+        "userTaggedPeople": "Вы ещё никого не отметили",
+        "noResults": "Совпадений не найдено"
       }
     },
     "SortingBar": {

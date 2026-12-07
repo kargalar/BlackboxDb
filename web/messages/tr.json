@@ -2652,7 +2652,9 @@
         "publicationLanguage": "Yayın dili",
         "rating": "Puan",
         "year": "Yıl",
-        "performer": "Sanatçı"
+        "performer": "Sanatçı",
+        "userTag": "Etiketlerim",
+        "userTaggedPerson": "Kişi Etiketlerim"
       },
       "duration": {
         "avgGame": "Ortalama oyun süresi (dk)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "Orijinal dil ara...",
         "language": "Dil ara...",
-        "publicationLanguage": "Yayın dili ara..."
+        "publicationLanguage": "Yayın dili ara...",
+        "userTag": "Etiketlerimde ara...",
+        "userTaggedPerson": "Kişi etiketlerinde ara..."
       },
       "otherLabels": {
         "noOriginalLanguage": "Diğer (Orijinal dili yok)",
         "noLanguage": "Diğer (Dili yok)",
         "noPublicationLanguage": "Diğer (Yayın dili yok)"
+      },
+      "empty": {
+        "userTags": "Henüz etiket eklemediniz",
+        "userTaggedPeople": "Henüz kişi etiketi eklemediniz",
+        "noResults": "Eşleşen sonuç bulunamadı"
       }
     },
     "SortingBar": {

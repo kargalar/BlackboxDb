@@ -2652,7 +2652,9 @@
         "publicationLanguage": "publication Language",
         "rating": "Name",
         "year": "Year",
-        "performer": "Performer"
+        "performer": "Performer",
+        "userTag": "My Tags",
+        "userTaggedPerson": "People Wey I Tag"
       },
       "duration": {
         "avgGame": "Normal duration (min)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "Search original language...",
         "language": "Search language...",
-        "publicationLanguage": "Search publication language"
+        "publicationLanguage": "Search publication language",
+        "userTag": "Find my tags...",
+        "userTaggedPerson": "Find people wey I tag..."
       },
       "otherLabels": {
         "noOriginalLanguage": "Oda (No Original Language)",
         "noLanguage": "Oda (No Language)",
         "noPublicationLanguage": "Oda (No publication Language)"
+      },
+      "empty": {
+        "userTags": "You never add any tag yet",
+        "userTaggedPeople": "You never tag anybody yet",
+        "noResults": "Nothing match am"
       }
     },
     "SortingBar": {

@@ -2652,7 +2652,9 @@
         "publicationLanguage": "出版言語",
         "rating": "評価",
         "year": "年",
-        "performer": "出演者"
+        "performer": "出演者",
+        "userTag": "マイタグ",
+        "userTaggedPerson": "タグ付けした人"
       },
       "duration": {
         "avgGame": "平均継続時間 (分)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "元の言語を検索...",
         "language": "言語を検索...",
-        "publicationLanguage": "出版言語を検索..."
+        "publicationLanguage": "出版言語を検索...",
+        "userTag": "マイタグを検索...",
+        "userTaggedPerson": "タグ付けした人を検索..."
       },
       "otherLabels": {
         "noOriginalLanguage": "その他（原語なし）",
         "noLanguage": "その他（言語なし）",
         "noPublicationLanguage": "その他 (出版言語なし)"
+      },
+      "empty": {
+        "userTags": "まだタグが追加されていません",
+        "userTaggedPeople": "まだ誰もタグ付けされていません",
+        "noResults": "一致する結果がありません"
       }
     },
     "SortingBar": {

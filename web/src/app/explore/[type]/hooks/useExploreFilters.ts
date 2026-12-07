@@ -22,6 +22,8 @@ export function useExploreFilters(contentType: string, contentTypeId: number) {
       themes: params.getAll('theme'),
       moods: params.getAll('mood'),
       emotions: params.getAll('emotion'),
+      userTags: params.getAll('userTag'),
+      userTaggedPeople: params.getAll('taggedPerson'),
       ageRatings: params.getAll('ageRating'),
       platforms: params.getAll('platform'),
       actors: params.getAll('actor'),
@@ -95,7 +97,7 @@ export function useExploreFilters(contentType: string, contentTypeId: number) {
       }
     };
     loadFilterCounts();
-  }, [contentType, contentTypeId]);
+  }, [contentType, contentTypeId, user?.id]);
 
   const handleFilterChange = (newFilters: FilterState) => {
     const params = new URLSearchParams(window.location.search);
@@ -106,6 +108,8 @@ export function useExploreFilters(contentType: string, contentTypeId: number) {
       'theme',
       'mood',
       'emotion',
+      'userTag',
+      'taggedPerson',
       'ageRating',
       'platform',
       'actor',
@@ -140,6 +144,8 @@ export function useExploreFilters(contentType: string, contentTypeId: number) {
     newFilters.themes?.forEach((v) => params.append('theme', v));
     newFilters.moods?.forEach((v) => params.append('mood', v));
     newFilters.emotions?.forEach((v) => params.append('emotion', v));
+    newFilters.userTags?.forEach((v) => params.append('userTag', v));
+    newFilters.userTaggedPeople?.forEach((v) => params.append('taggedPerson', v));
     newFilters.ageRatings?.forEach((v) => params.append('ageRating', v));
     newFilters.platforms?.forEach((v) => params.append('platform', v));
     newFilters.actors?.forEach((v) => params.append('actor', String(v)));

@@ -26,8 +26,16 @@ import { GenreFilter } from './filters/GenreFilter';
 import { ThemeFilter } from './filters/ThemeFilter';
 import { MoodFilter } from './filters/MoodFilter';
 import { EmotionFilter } from './filters/EmotionFilter';
+import { UserTagFilter } from './filters/UserTagFilter';
+import {
+  UserTaggedPersonFilter,
+  formatTaggedPersonLabel,
+  type TaggedUserInfo,
+} from './filters/UserTaggedPersonFilter';
 import { AgeRatingFilter } from './filters/AgeRatingFilter';
 import { CONTENT_EMOTIONS } from '@/services/graphql/emotions';
+import { useAuth } from '@/contexts/AuthContext';
+import { getUserContentLogSuggestions } from '@/services/userContentService';
 import { PlatformFilter } from './filters/PlatformFilter';
 import { RatingFilter } from './filters/RatingFilter';
 import { YearFilter } from './filters/YearFilter';
@@ -65,6 +73,8 @@ export interface FilterCounts {
   themes: Record<string, number>;
   moods: Record<string, number>;
   emotions?: Record<string, number>;
+  userTags?: Record<string, number>;
+  userTaggedPeople?: Record<string, number>;
   ageRatings: Record<string, number>;
   languages: Record<string, number>;
   publicationLanguages: Record<string, number>;
@@ -92,6 +102,8 @@ export interface FilterState {
   themes?: string[];
   moods?: string[];
   emotions?: string[];
+  userTags?: string[];
+  userTaggedPeople?: string[];
   ageRatings?: string[];
   platforms?: string[];
   rating: { min: number | ''; max: number | '' };
@@ -116,7 +128,8 @@ export interface FilterState {
 }
 
 type ListFilterKey =
-  | 'genres' | 'themes' | 'moods' | 'emotions' | 'ageRatings' | 'platforms'
+  | 'genres' | 'themes' | 'moods' | 'emotions' | 'userTags' | 'userTaggedPeople'
+  | 'ageRatings' | 'platforms'
   | 'actors' | 'directors' | 'companies' | 'gameModes' | 'gameEngines'
   | 'perspectives' | 'language' | 'publicationLanguage';
 
@@ -145,12 +158,16 @@ export function FilterSidebar({
   const [transitionsEnabled, setTransitionsEnabled] = useState(false);
   const t = useTranslations('Explore.FilterSidebar');
   const tEmotions = useTranslations('EmotionReactions');
+  const { user } = useAuth();
+  const [taggedUsersMap, setTaggedUsersMap] = useState<Record<string, TaggedUserInfo>>({});
 
   const [isExpanded, setIsExpanded] = useState({
     genre: true,
     themes: false,
     moods: false,
     emotions: true,
+    userTags: false,
+    userTaggedPeople: false,
     ageRatings: false,
     platforms: false,
     rating: true,
@@ -339,6 +356,37 @@ export function FilterSidebar({
     };
   }, [contentTypeId, contentType]);
 
+  useEffect(() => {
+    if (!user?.id) {
+      setTaggedUsersMap({});
+      return;
+    }
+
+    let cancelled = false;
+    getUserContentLogSuggestions()
+      .then((suggestions) => {
+        if (cancelled || !suggestions?.taggedUsers) return;
+        const map: Record<string, TaggedUserInfo> = {};
+        for (const taggedUser of suggestions.taggedUsers) {
+          if (taggedUser?.id && taggedUser?.username) {
+            map[taggedUser.id] = {
+              id: taggedUser.id,
+              username: taggedUser.username,
+              picturePath: taggedUser.picturePath,
+            };
+          }
+        }
+        setTaggedUsersMap(map);
+      })
+      .catch(() => {
+        // Keep empty map if suggestions fail to load.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
   const toggleIn = (key: ListFilterKey, value: string | number) => {
     const current = (filters[key] ?? []) as Array<string | number>;
     const next = current.includes(value)
@@ -371,6 +419,8 @@ export function FilterSidebar({
   const handleThemeToggle = (id: string) => toggleIn('themes', id);
   const handleMoodToggle = (id: string) => toggleIn('moods', id);
   const handleEmotionToggle = (id: string) => toggleIn('emotions', id);
+  const handleUserTagToggle = (tag: string) => toggleIn('userTags', tag);
+  const handleUserTaggedPersonToggle = (personKey: string) => toggleIn('userTaggedPeople', personKey);
   const handleGameModeToggle = (id: string) => toggleIn('gameModes', id);
   const handleGameEngineToggle = (id: string) => toggleIn('gameEngines', id);
   const handlePerspectiveToggle = (id: string) => toggleIn('perspectives', id);
@@ -411,6 +461,8 @@ export function FilterSidebar({
       themes: [],
       moods: [],
       emotions: [],
+      userTags: [],
+      userTaggedPeople: [],
       ageRatings: [],
       platforms: [],
       rating: { min: 0, max: 10 },
@@ -543,6 +595,8 @@ export function FilterSidebar({
     (filters.themes?.length || 0) +
     (filters.moods?.length || 0) +
     (filters.emotions?.length || 0) +
+    (filters.userTags?.length || 0) +
+    (filters.userTaggedPeople?.length || 0) +
     (filters.ageRatings?.length || 0) +
     (filters.platforms?.length || 0) +
     (filters.actors?.length || 0) +
@@ -562,6 +616,8 @@ export function FilterSidebar({
   const clearThemes = () => clearKey('themes');
   const clearMoods = () => clearKey('moods');
   const clearEmotions = () => clearKey('emotions');
+  const clearUserTags = () => clearKey('userTags');
+  const clearUserTaggedPeople = () => clearKey('userTaggedPeople');
   const clearAgeRatings = () => clearKey('ageRatings');
   const clearPlatforms = () => clearKey('platforms');
   const clearActors = () => clearKey('actors');
@@ -621,6 +677,22 @@ export function FilterSidebar({
       key: `emotion-${id}`,
       label: `${t('labels.emotion')}: ${emotionLabel}`,
       onRemove: () => handleEmotionToggle(id),
+    });
+  });
+
+  (filters.userTags || []).forEach((tag) => {
+    activeFilterChips.push({
+      key: `userTag-${tag}`,
+      label: `${t('labels.userTag')}: ${tag}`,
+      onRemove: () => handleUserTagToggle(tag),
+    });
+  });
+
+  (filters.userTaggedPeople || []).forEach((personKey) => {
+    activeFilterChips.push({
+      key: `userTaggedPerson-${personKey}`,
+      label: `${t('labels.userTaggedPerson')}: ${formatTaggedPersonLabel(personKey, taggedUsersMap)}`,
+      onRemove: () => handleUserTaggedPersonToggle(personKey),
     });
   });
 
@@ -891,6 +963,29 @@ export function FilterSidebar({
                   onClear={clearEmotions}
                   filterCounts={filterCounts?.emotions}
                 />
+
+                {user && (
+                  <>
+                    <UserTagFilter
+                      selectedTags={filters.userTags || []}
+                      isExpanded={isExpanded.userTags}
+                      onToggleSection={() => toggleSection('userTags')}
+                      onToggleTag={handleUserTagToggle}
+                      onClear={clearUserTags}
+                      filterCounts={filterCounts?.userTags}
+                    />
+
+                    <UserTaggedPersonFilter
+                      selectedPeople={filters.userTaggedPeople || []}
+                      taggedUsersMap={taggedUsersMap}
+                      isExpanded={isExpanded.userTaggedPeople}
+                      onToggleSection={() => toggleSection('userTaggedPeople')}
+                      onTogglePerson={handleUserTaggedPersonToggle}
+                      onClear={clearUserTaggedPeople}
+                      filterCounts={filterCounts?.userTaggedPeople}
+                    />
+                  </>
+                )}
 
                 <AgeRatingFilter
                   ageRatings={ageRatings}

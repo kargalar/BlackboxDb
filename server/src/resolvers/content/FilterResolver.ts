@@ -56,6 +56,12 @@ export class FilterCountsResult {
 
   @Field(() => GraphQLJSONObject, { nullable: true })
   emotions?: Record<string, number>;
+
+  @Field(() => GraphQLJSONObject, { nullable: true })
+  userTags?: Record<string, number>;
+
+  @Field(() => GraphQLJSONObject, { nullable: true })
+  userTaggedPeople?: Record<string, number>;
 }
 
 @Resolver()
@@ -64,7 +70,7 @@ export class FilterResolver {
   async getFilterCounts(
     @Arg("contentTypeId", () => Int, { nullable: true })
     contentTypeId: number | undefined,
-    @Ctx() { prisma }: GraphQLContext,
+    @Ctx() { prisma, user }: GraphQLContext,
   ): Promise<FilterCountsResult> {
     try {
       logger.info(
@@ -94,6 +100,8 @@ export class FilterResolver {
         gameEngines: {},
         perspectives: {},
         emotions: {},
+        userTags: {},
+        userTaggedPeople: {},
       };
 
       // 1. Genres
@@ -418,6 +426,73 @@ export class FilterResolver {
       if (counts.emotions) {
         for (const ec of emotionCounts) {
           counts.emotions[ec.emotion] = ec.count;
+        }
+      }
+
+      // 12. Personal User Tags & Tagged People (distinct contentId counts per authenticated user)
+      if (user?.id) {
+        const userLogs = await prisma.userContentLog.findMany({
+          where: {
+            userId: user.id,
+            content: contentWhere,
+            OR: [
+              { tags: { isEmpty: false } },
+              { taggedUsers: { some: { isDeleted: false } } },
+            ],
+          },
+          select: {
+            contentId: true,
+            tags: true,
+            taggedUsers: {
+              where: { isDeleted: false },
+              select: { id: true },
+            },
+          },
+        });
+
+        const tagContentMap = new Map<string, Set<string>>();
+        const personContentMap = new Map<string, Set<string>>();
+
+        const addToContentMap = (
+          map: Map<string, Set<string>>,
+          key: string,
+          contentId: string,
+        ) => {
+          let set = map.get(key);
+          if (!set) {
+            set = new Set<string>();
+            map.set(key, set);
+          }
+          set.add(contentId);
+        };
+
+        for (const log of userLogs) {
+          for (const rawTag of log.tags) {
+            if (rawTag.startsWith("with:")) {
+              if (rawTag.slice(5).trim().length > 0) {
+                addToContentMap(personContentMap, rawTag, log.contentId);
+              }
+            } else if (
+              rawTag.trim().length > 0 &&
+              !rawTag.startsWith("legacy:")
+            ) {
+              addToContentMap(tagContentMap, rawTag, log.contentId);
+            }
+          }
+          for (const taggedUser of log.taggedUsers) {
+            addToContentMap(
+              personContentMap,
+              `user:${taggedUser.id}`,
+              log.contentId,
+            );
+          }
+        }
+
+        for (const [tag, contentIds] of tagContentMap.entries()) {
+          counts.userTags![tag] = contentIds.size;
+        }
+        for (const [personKey, contentIds] of personContentMap.entries()) {
+          counts.userTaggedPeople![personKey] = contentIds.size;
         }
       }
 

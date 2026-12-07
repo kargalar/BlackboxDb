@@ -2652,7 +2652,9 @@
         "publicationLanguage": "প্রকাশনার ভাষা",
         "rating": "রেটিং",
         "year": "বছর",
-        "performer": "শিল্পী"
+        "performer": "শিল্পী",
+        "userTag": "আমার ট্যাগ",
+        "userTaggedPerson": "ট্যাগ করা মানুষ"
       },
       "duration": {
         "avgGame": "গড় সময়কাল (মিনিট)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "আসল ভাষা খুঁজুন...",
         "language": "ভাষা অনুসন্ধান করুন...",
-        "publicationLanguage": "প্রকাশনার ভাষা খুঁজুন..."
+        "publicationLanguage": "প্রকাশনার ভাষা খুঁজুন...",
+        "userTag": "আমার ট্যাগ খুঁজুন...",
+        "userTaggedPerson": "ট্যাগ করা মানুষ খুঁজুন..."
       },
       "otherLabels": {
         "noOriginalLanguage": "অন্যান্য (কোন মূল ভাষা নেই)",
         "noLanguage": "অন্যান্য (কোন ভাষা নেই)",
         "noPublicationLanguage": "অন্যান্য (কোন প্রকাশনার ভাষা নেই)"
+      },
+      "empty": {
+        "userTags": "আপনি এখনো কোনো ট্যাগ যোগ করেননি",
+        "userTaggedPeople": "আপনি এখনো কাউকে ট্যাগ করেননি",
+        "noResults": "কোনো মিল খুঁজে পাওয়া যায়নি"
       }
     },
     "SortingBar": {

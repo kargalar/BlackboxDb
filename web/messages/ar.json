@@ -2652,7 +2652,9 @@
         "publicationLanguage": "لغة النشر",
         "rating": "التقييم",
         "year": "سنة",
-        "performer": "الفنان"
+        "performer": "الفنان",
+        "userTag": "وسومي",
+        "userTaggedPerson": "الأشخاص المُشار إليهم"
       },
       "duration": {
         "avgGame": "متوسط المدة (دقيقة)",
@@ -2677,12 +2679,19 @@
       "placeholders": {
         "originalLanguage": "البحث باللغة الأصلية...",
         "language": "لغة البحث...",
-        "publicationLanguage": "بحث في لغة النشر..."
+        "publicationLanguage": "بحث في لغة النشر...",
+        "userTag": "ابحث في وسومي...",
+        "userTaggedPerson": "ابحث عن الأشخاص المُشار إليهم..."
       },
       "otherLabels": {
         "noOriginalLanguage": "أخرى (لا توجد لغة أصلية)",
         "noLanguage": "أخرى (بدون لغة)",
         "noPublicationLanguage": "أخرى (لا توجد لغة نشر)"
+      },
+      "empty": {
+        "userTags": "لم تضف أي وسوم بعد",
+        "userTaggedPeople": "لم تشر إلى أي أشخاص بعد",
+        "noResults": "لا توجد نتائج مطابقة"
       }
     },
     "SortingBar": {
