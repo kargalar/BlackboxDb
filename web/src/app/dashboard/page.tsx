@@ -80,6 +80,19 @@ export default function DashboardPage() {
         <p className="text-white/50 text-lg">{t('header.subtitle')}</p>
       </div>
 
+      <div className="dashboard-section dashboard-friends-activity-section">
+        <FriendsActivitySection
+          activities={friendsActivities}
+          loading={friendsLoading}
+          error={friendsError}
+          onRefresh={friendsRefresh}
+          {...handlers}
+          itemStates={friendsItemStates}
+          preferredContentTypes={preferredContentTypes}
+          splitByContentType={splitHomePopularSections}
+        />
+      </div>
+
       <DashboardHero
         fallbackContents={{
           1: trendingMovies[0],
@@ -188,19 +201,6 @@ export default function DashboardPage() {
               {...handlers}
             />
           )}
-
-          <div className="dashboard-section dashboard-friends-activity-section">
-            <FriendsActivitySection
-              activities={friendsActivities}
-              loading={friendsLoading}
-              error={friendsError}
-              onRefresh={friendsRefresh}
-              {...handlers}
-              itemStates={friendsItemStates}
-              preferredContentTypes={preferredContentTypes}
-              splitByContentType={splitHomePopularSections}
-            />
-          </div>
 
           <div className="dashboard-section dashboard-popular-reviews-section">
             <PopularReviewsSection

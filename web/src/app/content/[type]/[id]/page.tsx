@@ -888,6 +888,7 @@ export default function ContentDetailPage() {
       await rateContent(id, rating, getUserBookPublicationId());
       await refreshUserLog();
       await refreshStats();
+      window.dispatchEvent(new Event('refetchComments'));
     } catch (e) {
       console.error('❌ Error rating content:', e);
     }
@@ -983,6 +984,12 @@ export default function ContentDetailPage() {
     );
   }
 
+  const albumYear = (
+    content.musicAlbum?.catalog?.originalReleaseDate ??
+    content.musicAlbum?.reference?.releaseYear ??
+    content.musicAlbum?.catalog?.releaseDate
+  )?.slice(0, 4);
+
   return (
     <div className="content-page content-redesign">
       <div className="content-hero-shell relative w-full">
@@ -990,8 +997,12 @@ export default function ContentDetailPage() {
           content={content}
           type={type}
           title={content.title || ''}
-          imageUrl={content.posterUrl || ''}
+          imageUrl={content.posterUrl || content.musicAlbum?.catalog?.coverUrl || ''}
           backdropUrl={content.backdropUrl || ''}
+          onImagesChanged={async () => {
+            const { data } = await getContentById(id);
+            if (data) setContent((current) => current?.id === data.id ? data : current);
+          }}
           description={content.description || ''}
           year={(() => {
             if (type === 'tv') {
@@ -1002,7 +1013,7 @@ export default function ContentDetailPage() {
               }
               return first || '';
             }
-            return content.releaseDate?.substring(0, 4) || '';
+            return albumYear || content.releaseDate?.slice(0, 4) || '';
           })()}
           genres={content.genres || []}
           cast={
@@ -1135,7 +1146,7 @@ export default function ContentDetailPage() {
           toggleAbandoned={handleToggleAbandonedWrapper}
           id={id}
           getTitle={() => content.title || ''}
-          getImageUrl={() => content.posterUrl || ''}
+          getImageUrl={() => content.posterUrl || content.musicAlbum?.catalog?.coverUrl || ''}
           getBackdropUrl={() => content.backdropUrl || ''}
           getDescription={() => content.description || ''}
           getYear={() => {
@@ -1147,7 +1158,7 @@ export default function ContentDetailPage() {
               }
               return first || '';
             }
-            return content.releaseDate?.substring(0, 4) || '';
+            return albumYear || content.releaseDate?.slice(0, 4) || '';
           }}
           getGenres={() => content.genres || []}
           getDirector={() =>

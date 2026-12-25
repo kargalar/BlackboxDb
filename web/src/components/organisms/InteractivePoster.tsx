@@ -13,7 +13,7 @@ import MovieCard from '@/components/organisms/MovieCard';
 import TvCard from '@/components/organisms/TvCard';
 import BookCard from '@/components/organisms/BookCard';
 import GameCard from '@/components/organisms/GameCard';
-import EventCard from '@/components/organisms/EventCard';
+import ReleaseCard from '@/components/organisms/ReleaseCard';
 
 // Types for different content
 type ContentType = 'movie' | 'tv' | 'game' | 'book' | 'board-game' | 'concert' | 'theater' | string;
@@ -40,6 +40,7 @@ interface BaseContent extends PosterRatingData {
   artist?: string;
   label?: string | null;
   venueName?: string | null;
+  musicAlbum?: { artist: string } | null;
   venueCity?: string | null;
 }
 
@@ -299,8 +300,9 @@ export default function InteractivePoster({
     }
 
     case 'concert':
-    case 'theater': {
-      const eventContent = {
+    case 'theater':
+    case 'music': {
+      const release = {
         ratingDistribution: content.ratingDistribution,
         tmdbRating: content.tmdbRating,
         id: String(content.id),
@@ -310,11 +312,12 @@ export default function InteractivePoster({
         releaseDate: content.releaseDate || content.release_date,
         venueName: content.venueName,
         venueCity: content.venueCity,
+        artist: content.musicAlbum?.artist,
       };
 
       return (
-        <EventCard
-          event={eventContent}
+        <ReleaseCard
+          item={release}
           contentType={contentType}
           size={size}
           subtitleOverride={subtitleOverride}

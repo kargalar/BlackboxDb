@@ -756,17 +756,41 @@ export async function linkCompanies(
     logoUrl?: string;
     website?: string;
     foundingYear?: number;
+    tmdbId?: number;
+    igdbId?: number;
   }>,
 ) {
   for (const c of companies) {
     // Validate that the companyRole exists (auto-create if missing)
     const validRoleId = await ensureCompanyRole(prisma, c.companyRoleId);
 
+    const validTmdbId =
+      typeof c.tmdbId === "number" && Number.isFinite(c.tmdbId) && c.tmdbId > 0
+        ? Math.trunc(c.tmdbId)
+        : null;
+    const validIgdbId =
+      typeof c.igdbId === "number" && Number.isFinite(c.igdbId) && c.igdbId > 0
+        ? Math.trunc(c.igdbId)
+        : null;
+
     let company = c.id
       ? await prisma.company.findUnique({ where: { id: c.id } })
-      : await prisma.company.findFirst({
-          where: { name: { equals: c.name, mode: "insensitive" } },
-        });
+      : null;
+    if (!company && validTmdbId) {
+      company = await prisma.company.findFirst({
+        where: { tmdbId: validTmdbId },
+      });
+    }
+    if (!company && validIgdbId) {
+      company = await prisma.company.findFirst({
+        where: { igdbId: validIgdbId },
+      });
+    }
+    if (!company) {
+      company = await prisma.company.findFirst({
+        where: { name: { equals: c.name, mode: "insensitive" } },
+      });
+    }
     if (!company) {
       const companySlug = await generateCompanySlug(prisma, c.name);
       const companyLogoUrl = c.logoUrl
@@ -782,22 +806,31 @@ export async function linkCompanies(
           website: c.website,
           foundingYear: c.foundingYear,
           defaultRoleIds: [validRoleId],
+          ...(validTmdbId ? { tmdbId: validTmdbId } : {}),
+          ...(validIgdbId ? { igdbId: validIgdbId } : {}),
         },
       });
       logger.info(
         `[linkCompanies] Created company "${company.name}" (id=${company.id}) with roleId=${validRoleId}`,
       );
     } else {
-      // Auto-assign role to company's defaultRoleIds if not already present
+      // Auto-assign role and backfill external IDs if missing
       const currentRoles: number[] = company.defaultRoleIds || [];
+      const updateData: Record<string, any> = {};
       if (!currentRoles.includes(validRoleId)) {
+        updateData.defaultRoleIds = [...currentRoles, validRoleId];
+      }
+      if (validTmdbId && !company.tmdbId) {
+        updateData.tmdbId = validTmdbId;
+      }
+      if (validIgdbId && !company.igdbId) {
+        updateData.igdbId = validIgdbId;
+      }
+      if (Object.keys(updateData).length > 0) {
         await prisma.company.update({
           where: { id: company.id },
-          data: { defaultRoleIds: [...currentRoles, validRoleId] },
+          data: updateData,
         });
-        logger.info(
-          `[linkCompanies] Added roleId ${validRoleId} to company "${company.name}" (id: ${company.id})`,
-        );
       }
     }
     await prisma.contentCompany.upsert({
@@ -884,14 +917,23 @@ export async function processCast(
       const profilePathOrUrl = actor.profileUrl || actor.profilePath;
 
       const personKey = actor.name.toLowerCase();
-      let person = people.get(personKey) ?? await prisma.person.findFirst({
-        where: { name: { equals: actor.name, mode: "insensitive" } },
-      });
+      const validTmdbPersonId =
+        tmdbPersonId && Number.isFinite(tmdbPersonId) && tmdbPersonId > 0
+          ? Math.trunc(tmdbPersonId)
+          : null;
+      let person =
+        (validTmdbPersonId
+          ? await prisma.person.findFirst({ where: { tmdbId: validTmdbPersonId } })
+          : null) ??
+        people.get(personKey) ??
+        (await prisma.person.findFirst({
+          where: { name: { equals: actor.name, mode: "insensitive" } },
+        }));
 
       if (!person) {
-        if (tmdbPersonId && Number.isFinite(tmdbPersonId)) {
+        if (validTmdbPersonId) {
           try {
-            const details = await fetchTmdbPersonDetails(tmdbPersonId);
+            const details = await fetchTmdbPersonDetails(validTmdbPersonId);
             const personSlug = await generatePersonSlug(
               prisma,
               details.name || actor.name,
@@ -900,6 +942,7 @@ export async function processCast(
               data: {
                 id: personSlug,
                 name: details.name || actor.name,
+                tmdbId: validTmdbPersonId,
                 profileUrl: details.profilePath || profilePathOrUrl || null,
                 gender:
                   details.gender === 1
@@ -920,6 +963,7 @@ export async function processCast(
               data: {
                 id: personSlug,
                 name: actor.name,
+                tmdbId: validTmdbPersonId,
                 profileUrl: profilePathOrUrl || null,
                 biography: actor.biography || null,
                 birthDate: actor.birthDate ? new Date(actor.birthDate) : null,
@@ -940,12 +984,17 @@ export async function processCast(
             },
           });
         }
-      } else if (!person.profileUrl && profilePathOrUrl) {
-        person = await prisma.person.update({
-          where: { id: person.id },
-          data: { profileUrl: profilePathOrUrl },
-        });
-        if (people.get(personKey)) people.set(personKey, person);
+      } else {
+        const updateData: Record<string, any> = {};
+        if (!person.profileUrl && profilePathOrUrl) updateData.profileUrl = profilePathOrUrl;
+        if (validTmdbPersonId && !person.tmdbId) updateData.tmdbId = validTmdbPersonId;
+        if (Object.keys(updateData).length > 0) {
+          person = await prisma.person.update({
+            where: { id: person.id },
+            data: updateData,
+          });
+          if (people.get(personKey)) people.set(personKey, person);
+        }
       }
       // Ensure character length does not exceed 255 (Prisma schema limit)
       let characterName = actor.character || null;
@@ -1038,14 +1087,23 @@ export async function processCrew(
       const profilePathOrUrl = member.profileUrl || member.profilePath;
 
       const personKey = member.name.toLowerCase();
-      let person = people.get(personKey) ?? await prisma.person.findFirst({
-        where: { name: { equals: member.name, mode: "insensitive" } },
-      });
+      const validTmdbPersonId =
+        tmdbPersonId && Number.isFinite(tmdbPersonId) && tmdbPersonId > 0
+          ? Math.trunc(tmdbPersonId)
+          : null;
+      let person =
+        (validTmdbPersonId
+          ? await prisma.person.findFirst({ where: { tmdbId: validTmdbPersonId } })
+          : null) ??
+        people.get(personKey) ??
+        (await prisma.person.findFirst({
+          where: { name: { equals: member.name, mode: "insensitive" } },
+        }));
 
       if (!person) {
-        if (tmdbPersonId && Number.isFinite(tmdbPersonId)) {
+        if (validTmdbPersonId) {
           try {
-            const details = await fetchTmdbPersonDetails(tmdbPersonId);
+            const details = await fetchTmdbPersonDetails(validTmdbPersonId);
             const personSlug = await generatePersonSlug(
               prisma,
               details.name || member.name,
@@ -1054,6 +1112,7 @@ export async function processCrew(
               data: {
                 id: personSlug,
                 name: details.name || member.name,
+                tmdbId: validTmdbPersonId,
                 profileUrl: details.profilePath || profilePathOrUrl || null,
                 gender:
                   details.gender === 1
@@ -1074,6 +1133,7 @@ export async function processCrew(
               data: {
                 id: personSlug,
                 name: member.name,
+                tmdbId: validTmdbPersonId,
                 profileUrl: profilePathOrUrl || null,
                 biography: member.biography || null,
                 birthDate: member.birthDate ? new Date(member.birthDate) : null,
@@ -1101,6 +1161,7 @@ export async function processCrew(
         if (!person.birthDate && member.birthDate) updateData.birthDate = new Date(member.birthDate);
         if (!person.deathDate && member.deathDate) updateData.deathDate = new Date(member.deathDate);
         if (!(person as any).placeOfBirth && member.placeOfBirth) updateData.placeOfBirth = member.placeOfBirth;
+        if (validTmdbPersonId && !person.tmdbId) updateData.tmdbId = validTmdbPersonId;
 
         if (Object.keys(updateData).length > 0) {
           person = await prisma.person.update({
@@ -2133,10 +2194,11 @@ export async function fetchAdminContent(prisma: any, id: string) {
   if (!content) throw new Error(`Content not found: ${id}`);
 
   const posterUrl =
-    content.images?.find((img: any) => img.type === "poster")?.filePath || null;
+    content.images?.find((img: any) => img.id === content.posterImageId)?.filePath ??
+    content.images?.find((img: any) => img.type === "poster")?.filePath ?? null;
   const backdropUrl =
-    content.images?.find((img: any) => img.type === "backdrop")?.filePath ||
-    null;
+    content.images?.find((img: any) => img.id === content.backdropImageId)?.filePath ??
+    content.images?.find((img: any) => img.type === "backdrop")?.filePath ?? null;
   const primaryBookPublication = (content as any).bookPublications?.[0] || null;
 
   const cast = (content.people as any[])

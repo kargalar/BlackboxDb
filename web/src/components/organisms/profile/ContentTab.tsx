@@ -21,6 +21,7 @@ import { ProfileSortingBar, type ProfileSortOption } from './components/ProfileS
 import { useProfileContentSearch } from './hooks/useProfileContentSearch';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
 import { useTranslations } from 'next-intl';
+import type { CatalogContentType } from '@/types/unified-content';
 
 interface ContentItem {
   id: number;
@@ -54,7 +55,7 @@ interface ItemState {
 
 interface ContentTabProps {
   content: ContentItem[];
-  contentType: 'movie' | 'tv' | 'game' | 'book';
+  contentType: CatalogContentType;
   onContentUpdate?: (contentId: number, updates: any) => void;
 }
 
@@ -64,7 +65,7 @@ const ContentTab: React.FC<ContentTabProps> = ({ content, contentType, onContent
   const t = useTranslations('ProfileContentTab');
   console.log(`📋 [ContentTab] Rendered - Type: ${contentType}, Items: ${content.length}`);
 
-  const [itemStates, setItemStates] = useState<Record<number, ItemState>>({});
+  const [itemStates, setItemStates] = useState<Record<string, ItemState>>({});
 
   // Pagination
   const ITEMS_PER_PAGE = 30;
@@ -124,37 +125,6 @@ const ContentTab: React.FC<ContentTabProps> = ({ content, contentType, onContent
     setItemStates(initialItemStates);
   }, [initialItemStates]);
 
-  // Load item states for logged-in user from backend
-  useEffect(() => {
-    const fetchUserItemStates = async () => {
-      if (!user || content.length === 0) return;
-
-      try {
-        const contentIds = content.map((item) => item.id.toString());
-        const { data: logs } = await getUserContentLogs(contentIds);
-
-        if (logs) {
-          setItemStates((prev) => {
-            const nextStates = { ...prev };
-            logs.forEach((log: any) => {
-              nextStates[Number(log.contentId)] = {
-                isConsumed: log.isConsumed || false,
-                isFavorite: log.isFavorite || false,
-                isConsumeLater: log.isConsumeLater || false,
-                isContinuing: log.isContinuing || false,
-              };
-            });
-            return nextStates;
-          });
-        }
-      } catch (error) {
-        console.error('Error fetching user item states:', error);
-      }
-    };
-
-    fetchUserItemStates();
-  }, [user, content]);
-
   // Use the profile content search hook with all content (HideToggles handle status filtering)
   const filteredAndSortedContent = useProfileContentSearch(content, filters, sortBy, sortOrder);
 
@@ -164,6 +134,34 @@ const ContentTab: React.FC<ContentTabProps> = ({ content, contentType, onContent
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
     return filteredAndSortedContent.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredAndSortedContent, currentPage]);
+
+  const viewerId = user?.id;
+  const visibleContentIds = useMemo(
+    () => paginatedContent.map((item) => String(item.id)),
+    [paginatedContent]
+  );
+  useEffect(() => {
+    if (!viewerId || visibleContentIds.length === 0) return;
+    let cancelled = false;
+    void getUserContentLogs(visibleContentIds).then(({ data: logs }) => {
+      if (cancelled || !logs) return;
+      setItemStates((previous) => {
+        const next = { ...previous };
+        for (const log of logs) {
+          next[log.contentId] = {
+            isConsumed: Boolean(log.isConsumed),
+            isFavorite: Boolean(log.isFavorite),
+            isConsumeLater: Boolean(log.isConsumeLater),
+            isContinuing: Boolean(log.isContinuing),
+          };
+        }
+        return next;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewerId, visibleContentIds]);
 
   // Reset to page 1 when filters/sort change
   useEffect(() => {
@@ -189,7 +187,7 @@ const ContentTab: React.FC<ContentTabProps> = ({ content, contentType, onContent
       if (result.success) {
         toast.success(newConsumedState ? t('toast.statusAdded') : t('toast.statusRemoved'));
         if (onContentUpdate) {
-          onContentUpdate(item.id, { is_consumed: newConsumedState });
+          onContentUpdate(item.id, { isConsumed: newConsumedState, is_consumed: newConsumedState });
         }
       } else {
         toast.error(t('toast.statusError'));
@@ -223,7 +221,7 @@ const ContentTab: React.FC<ContentTabProps> = ({ content, contentType, onContent
       if (result.isFavorite !== undefined) {
         toast.success(newFavoriteState ? t('toast.favoriteAdded') : t('toast.favoriteRemoved'));
         if (onContentUpdate) {
-          onContentUpdate(item.id, { is_favorite: newFavoriteState });
+          onContentUpdate(item.id, { isFavorite: newFavoriteState, is_favorite: newFavoriteState });
         }
       } else {
         toast.error(t('toast.favoriteError'));
@@ -259,7 +257,10 @@ const ContentTab: React.FC<ContentTabProps> = ({ content, contentType, onContent
           newConsumeLaterState ? t('toast.watchlistAdded') : t('toast.watchlistRemoved')
         );
         if (onContentUpdate) {
-          onContentUpdate(item.id, { is_consume_later: newConsumeLaterState });
+          onContentUpdate(item.id, {
+            isConsumeLater: newConsumeLaterState,
+            is_consume_later: newConsumeLaterState,
+          });
         }
       } else {
         toast.error(t('toast.watchlistError'));
@@ -295,7 +296,10 @@ const ContentTab: React.FC<ContentTabProps> = ({ content, contentType, onContent
           newContinuingState ? t('toast.continuingAdded') : t('toast.continuingRemoved')
         );
         if (onContentUpdate) {
-          onContentUpdate(item.id, { is_continuing: newContinuingState });
+          onContentUpdate(item.id, {
+            isContinuing: newContinuingState,
+            is_continuing: newContinuingState,
+          });
         }
       } else {
         toast.error(t('toast.continuingError'));
@@ -331,7 +335,7 @@ const ContentTab: React.FC<ContentTabProps> = ({ content, contentType, onContent
   // Removed early return for empty content - now shows tabs even when empty
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col">
+    <div className="min-h-screen bg-[var(--surface-page)] text-white flex flex-col">
       {/* Sorting Bar */}
       <ProfileSortingBar
         onSortChange={handleSortChange}
@@ -351,86 +355,84 @@ const ContentTab: React.FC<ContentTabProps> = ({ content, contentType, onContent
         }}
       />
 
-      {/* Main Content Area: Grid + Sidebar */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Content Grid Area */}
-        <div className="flex-1 overflow-y-auto px-6 py-6">
-          <div className="max-w-[1600px] mx-auto">
-            {/* Results info */}
-            <div className="mb-4">
-              <p className="text-sm text-gray-400">
-                {t('pagination.showing', {
-                  count: filteredAndSortedContent.length,
-                  total: content.length,
-                })}
-                {totalPages > 1 &&
-                  t('pagination.page', { current: currentPage, pages: totalPages })}
-              </p>
-            </div>
-
-            {/* Content Grid */}
-            {paginatedContent.length > 0 ? (
-              <div className={`grid ${gridClassName} gap-2`}>
-                {paginatedContent.map((item) => {
-                  const state = itemStates[item.id] || {
-                    isConsumed: false,
-                    isFavorite: false,
-                    isConsumeLater: false,
-                    isContinuing: false,
-                  };
-                  const rating = item.user_rating ?? null;
-
-                  return (
-                    <InteractivePoster
-                      key={item.id}
-                      content={item}
-                      contentType={contentType}
-                      isConsumed={
-                        (item.isContinuing ?? item.is_continuing)
-                          ? false
-                          : Boolean(
-                              item.isConsumed ?? item.is_consumed ?? (item.user_rating ?? 0) > 0
-                            )
-                      }
-                      isFavorite={Boolean(item.isFavorite ?? item.is_favorite)}
-                      isConsumeLater={Boolean(item.isConsumeLater ?? item.is_consume_later)}
-                      isContinuing={Boolean(item.isContinuing ?? item.is_continuing)}
-                      viewerIsConsumed={state.isConsumed}
-                      viewerIsFavorite={state.isFavorite}
-                      viewerIsConsumeLater={state.isConsumeLater}
-                      viewerIsContinuing={state.isContinuing}
-                      rating={rating}
-                      onWatch={() => handleWatch(item)}
-                      onToggleFavorite={() => handleFavoriteToggle(item)}
-                      onToggleWatchlist={() => handleWatchlistToggle(item)}
-                      onToggleContinuing={() => handleToggleContinuing(item)}
-                      onAddToList={() => handleAddToList(item)}
-                      hasReview={Boolean((item as any).hasReview)}
-                      showActions={true}
-                      context="profile"
-                    />
-                  );
-                })}
-              </div>
-            ) : (
-              <div className={`grid ${gridClassName} gap-2`}>{/* Empty grid */}</div>
-            )}
-
-            {/* Pagination Controls */}
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={(page) => setCurrentPage(page)}
-            />
-          </div>
-        </div>
-
-        {/* Filter Sidebar */}
+      {/* Main Content Area: Centered Grid + Floating Left Sidebar */}
+      <div className="relative flex-1 w-full py-4 pb-8">
+        {/* Left Filter Sidebar */}
         <FilterSidebar
           contentType={contentType}
           filters={filters}
           onFilterChange={handleFilterChange}
         />
+
+        {/* Content Grid Area (Centered independently of filter panel) */}
+        <div className="w-full max-w-[1600px] mx-auto px-3 py-4 sm:px-6 lg:py-2">
+          {/* Results info */}
+          <div className="mb-4">
+            <p className="text-sm text-zinc-400">
+              {t('pagination.showing', {
+                count: filteredAndSortedContent.length,
+                total: content.length,
+              })}
+              {totalPages > 1 &&
+                t('pagination.page', { current: currentPage, pages: totalPages })}
+            </p>
+          </div>
+
+          {/* Content Grid */}
+          {paginatedContent.length > 0 ? (
+            <div className={`grid ${gridClassName} gap-2`}>
+              {paginatedContent.map((item) => {
+                const state = itemStates[item.id] || {
+                  isConsumed: false,
+                  isFavorite: false,
+                  isConsumeLater: false,
+                  isContinuing: false,
+                };
+                const rating = item.user_rating ?? null;
+
+                return (
+                  <InteractivePoster
+                    key={item.id}
+                    content={item}
+                    contentType={contentType}
+                    isConsumed={
+                      (item.isContinuing ?? item.is_continuing)
+                        ? false
+                        : Boolean(
+                            item.isConsumed ?? item.is_consumed ?? (item.user_rating ?? 0) > 0
+                          )
+                    }
+                    isFavorite={Boolean(item.isFavorite ?? item.is_favorite)}
+                    isConsumeLater={Boolean(item.isConsumeLater ?? item.is_consume_later)}
+                    isContinuing={Boolean(item.isContinuing ?? item.is_continuing)}
+                    viewerIsConsumed={state.isConsumed}
+                    viewerIsFavorite={state.isFavorite}
+                    viewerIsConsumeLater={state.isConsumeLater}
+                    viewerIsContinuing={state.isContinuing}
+                    rating={rating}
+                    onWatch={() => handleWatch(item)}
+                    onToggleFavorite={() => handleFavoriteToggle(item)}
+                    onToggleWatchlist={() => handleWatchlistToggle(item)}
+                    onToggleContinuing={() => handleToggleContinuing(item)}
+                    onAddToList={() => handleAddToList(item)}
+                    hasReview={Boolean((item as any).hasReview)}
+                    showActions={true}
+                    context="profile"
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <div className={`grid ${gridClassName} gap-2`}>{/* Empty grid */}</div>
+          )}
+
+          {/* Pagination Controls */}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) => setCurrentPage(page)}
+          />
+        </div>
       </div>
 
       {/* Add to List Modal */}

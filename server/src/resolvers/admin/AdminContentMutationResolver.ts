@@ -2,6 +2,7 @@ import { fillContentTranslations, saveContentTranslations, type LocalizedContent
 import { Prisma } from "@prisma/client";
 import { normalizeContentReleases } from "../../lib/contentReleases";
 import { normalizeConcertSetlist } from "../../lib/concertSetlist";
+import { MUSIC_CONTENT_TYPE_ID, normalizeMusicAlbum } from "../../lib/musicAlbum";
 import { Resolver, Mutation, Arg, Ctx, Authorized, Int } from "type-graphql";
 import { GraphQLContext } from "../../context";
 import { requireAdmin, requireAdminOrModerator } from "../../lib/authGuard";
@@ -15,6 +16,10 @@ import { generateContentSlug } from "../../lib/slugUtils";
 import { reconcileSimilarityNodeForFranchiseUpgrade } from "../../lib/similarContentHelper";
 import { AdminContent, CreateContentInput, UpdateContentInput } from "../../types/admin";
 import { prepareContentMedia } from "./prepareContentMedia";
+import {
+  enqueueContentExpansion,
+  triggerBackgroundCatalogExpansion,
+} from "../../services/CatalogExpansionService";
 import {
   linkGenres,
   linkLookups,
@@ -60,6 +65,8 @@ const contentAuditSelect = {
   tourName: true,
   concertType: true,
   setlist: true,
+  musicAlbum: true,
+  musicChartRank: true,
   actCount: true,
   intermissionCount: true,
   stageFormat: true,
@@ -610,10 +617,28 @@ export class AdminContentMutationResolver {
     await assertExternalIdIsUnique(context.prisma, input);
     const id = await generateContentSlug(context.prisma, input.title, input.releaseDate);
     const preparedInput = await prepareContentMedia(context.prisma, id, input, false);
-    return context.prisma.$transaction(
+    const created = await context.prisma.$transaction(
       async (tx) => this.createContentInTransaction(id, preparedInput, { ...context, prisma: tx as any }),
       { timeout: CONTENT_MUTATION_TRANSACTION_TIMEOUT_MS },
     );
+
+    void enqueueContentExpansion(
+      context.prisma,
+      {
+        id: created.id,
+        title: created.title,
+        contentTypeId: created.contentTypeId,
+        tmdbId: created.tmdbId,
+        igdbId: created.igdbId,
+      },
+      100,
+    )
+      .then(() => triggerBackgroundCatalogExpansion(context.prisma))
+      .catch((err) =>
+        logger.error(`[createContent] Failed to enqueue catalog expansion:`, err),
+      );
+
+    return created;
   }
 
   private async createContentInTransaction(
@@ -627,6 +652,9 @@ export class AdminContentMutationResolver {
 
     try {
       validatePerformanceCounts(input);
+      const musicAlbum = input.contentTypeId === MUSIC_CONTENT_TYPE_ID
+        ? normalizeMusicAlbum(input.musicAlbum)
+        : undefined;
       const shouldNormalizeCredits = input.contentTypeId !== 4;
       const normalizedCast = shouldNormalizeCredits
         ? await normalizeCastJsonForSave(prisma, input.cast)
@@ -672,6 +700,7 @@ export class AdminContentMutationResolver {
           setlist: input.setlist
             ? (normalizeConcertSetlist(input.setlist, true) as unknown as Prisma.InputJsonValue)
             : undefined,
+          musicAlbum,
           actCount: input.actCount ?? null,
           intermissionCount: input.intermissionCount ?? null,
           stageFormat: input.stageFormat?.trim() || null,
@@ -905,6 +934,7 @@ export class AdminContentMutationResolver {
 
       const effectiveContentTypeId =
         input.contentTypeId ?? existingContent?.contentTypeId ?? 1;
+      const contentTypeChanged = effectiveContentTypeId !== existingContent.contentTypeId;
       const relationChangedFields = getRelationChangedFields(input, effectiveContentTypeId);
       const relationBefore = relationChangedFields.length > 0
         ? await getContentRelationAuditSnapshot(prisma, id, relationChangedFields)
@@ -1035,6 +1065,20 @@ export class AdminContentMutationResolver {
       setNullableNumber(contentData, input, "venueCapacity");
       if (hasField(input, "tourName")) contentData.tourName = input.tourName?.trim() || null;
       if (hasField(input, "concertType")) contentData.concertType = input.concertType?.trim() || null;
+      if (effectiveContentTypeId === MUSIC_CONTENT_TYPE_ID) {
+        if (contentTypeChanged || hasField(input, "musicAlbum")) {
+          if (rollbackHistoryId) {
+            contentData.musicAlbum = input.musicAlbum as unknown as Prisma.InputJsonObject ?? Prisma.DbNull;
+          } else {
+            const album = normalizeMusicAlbum(input.musicAlbum, existingContent.musicAlbum);
+            contentData.musicAlbum = album;
+            if (!album.chart && existingContent.musicChartRank !== null) contentData.musicChartRank = null;
+          }
+        }
+      } else if (contentTypeChanged && existingContent.musicAlbum) {
+        contentData.musicAlbum = Prisma.DbNull;
+        contentData.musicChartRank = null;
+      }
       if (hasField(input, "setlist")) {
         const normalizedSetlist = input.setlist
           ? normalizeConcertSetlist(input.setlist, true)
@@ -1375,7 +1419,7 @@ export class AdminContentMutationResolver {
       }
 
       const input: Record<string, any> = {};
-      const directFields = new Set(["status", "isEnabledForQuiz", "runtime", "averageDuration"]);
+      const directFields = new Set(["status", "isEnabledForQuiz", "runtime", "averageDuration", "musicChartRank"]);
       for (const field of history.changedFields) {
         if (directFields.has(field) || field === "images") continue;
         const value = before[field];

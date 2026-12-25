@@ -39,10 +39,12 @@ interface SortingBarProps {
   onHideChange: (key: keyof HideOptions, value: FilterMode) => void;
   showCustomSort?: boolean;
   lengthSortLabel?: string;
+  showMusicChart?: boolean;
 }
 
 export type SortOption =
   | 'popularity'
+  | 'musicChart'
   | 'rating'
   | 'title'
   | 'releaseDate'
@@ -64,6 +66,7 @@ export function SortingBar({
   onHideChange,
   showCustomSort = false,
   lengthSortLabel,
+  showMusicChart = false,
 }: SortingBarProps) {
   const { isPrivileged } = useAuth();
   const isMounted = useSyncExternalStore(
@@ -77,6 +80,7 @@ export function SortingBar({
   const showUserDateSort = hasActiveShowFilter || currentSort === 'userDate';
 
   const sortOptions: { value: SortOption; label: string; icon: React.ElementType }[] = [
+    ...(showMusicChart ? [{ value: 'musicChart' as const, label: 'ChartMasters', icon: TrendingUp }] : []),
     ...(showCustomSort
       ? [{ value: 'custom' as SortOption, label: t('options.custom'), icon: LayoutGrid }]
       : []),

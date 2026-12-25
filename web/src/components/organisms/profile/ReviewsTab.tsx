@@ -17,7 +17,14 @@ import ReviewSortingBar, {
   type ReviewSortField,
   type ReviewSortOrder,
 } from './components/ReviewSortingBar';
-import { getProfileContentRoute, getProfileContentTypeLabel } from './profileContentUtils';
+import {
+  getProfileContentRoute,
+  getProfileContentTypeLabel,
+  resolveProfileContentTypeSlug,
+} from './profileContentUtils';
+import ProfileContentTypeFilter, {
+  type ProfileContentTypeFilterValue,
+} from './components/ProfileContentTypeFilter';
 import { gql } from '@apollo/client';
 import { apolloClient } from '@/lib/apollo-client';
 import { MoreVertical, Edit2, Trash2, Flag } from 'lucide-react';
@@ -135,6 +142,8 @@ export default function ReviewsTab({ userId, username }: ReviewsTabProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [sortBy, setSortBy] = useState<ReviewSortField>('date');
   const [sortOrder, setSortOrder] = useState<ReviewSortOrder>('none');
+  const [selectedContentType, setSelectedContentType] =
+    useState<ProfileContentTypeFilterValue>('all');
   const t = useTranslations('ProfileReviewsTab');
 
   // Action states
@@ -147,8 +156,41 @@ export default function ReviewsTab({ userId, username }: ReviewsTabProps) {
   const [revealedSpoilerIds, setRevealedSpoilerIds] = useState<Set<number>>(new Set());
   const [reportingComment, setReportingComment] = useState<Discussion | null>(null);
 
+  const contentTypeCounts = useMemo(() => {
+    const counts: Partial<Record<ProfileContentTypeFilterValue, number>> = {
+      all: comments.length,
+    };
+    for (const comment of comments) {
+      const slug = resolveProfileContentTypeSlug({
+        slug: comment.content?.contentType?.slug,
+        name: comment.content?.contentType?.name,
+        id: comment.content?.contentType?.id,
+        contentId: comment.content?.id,
+      });
+      if (slug) {
+        counts[slug] = (counts[slug] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }, [comments]);
+
+  const filteredComments = useMemo(() => {
+    if (selectedContentType === 'all') {
+      return comments;
+    }
+    return comments.filter((comment) => {
+      const slug = resolveProfileContentTypeSlug({
+        slug: comment.content?.contentType?.slug,
+        name: comment.content?.contentType?.name,
+        id: comment.content?.contentType?.id,
+        contentId: comment.content?.id,
+      });
+      return slug === selectedContentType;
+    });
+  }, [comments, selectedContentType]);
+
   const sortedComments = useMemo(() => {
-    const nextComments = [...comments];
+    const nextComments = [...filteredComments];
 
     if (sortOrder === 'none') {
       return nextComments;
@@ -167,7 +209,7 @@ export default function ReviewsTab({ userId, username }: ReviewsTabProps) {
     });
 
     return nextComments;
-  }, [comments, sortBy, sortOrder]);
+  }, [filteredComments, sortBy, sortOrder]);
 
   const totalPages = Math.ceil(sortedComments.length / REVIEWS_PER_PAGE);
   const paginatedComments = useMemo(() => {
@@ -177,8 +219,12 @@ export default function ReviewsTab({ userId, username }: ReviewsTabProps) {
   }, [currentPage, sortedComments]);
 
   useEffect(() => {
+    setSelectedContentType('all');
+  }, [userId]);
+
+  useEffect(() => {
     setCurrentPage(1);
-  }, [sortBy, sortOrder, userId]);
+  }, [sortBy, sortOrder, selectedContentType, userId]);
 
   useEffect(() => {
     if (totalPages > 0 && currentPage > totalPages) {
@@ -411,9 +457,9 @@ export default function ReviewsTab({ userId, username }: ReviewsTabProps) {
   return (
     <div className="space-y-4">
       {/* Stats */}
-      <div className="flex flex-col gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 mb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm text-gray-400">
-          <span className="text-white font-semibold">{comments.length}</span> {t('comments')}
+          <span className="text-white font-semibold">{filteredComments.length}</span> {t('comments')}
           {totalPages > 1 && (
             <span className="ml-2 text-gray-500">
               • {t('pageInfo', { current: currentPage, total: totalPages })}
@@ -427,7 +473,21 @@ export default function ReviewsTab({ userId, username }: ReviewsTabProps) {
         />
       </div>
 
+      {/* Content type filter */}
+      <div className="mb-6">
+        <ProfileContentTypeFilter
+          selectedType={selectedContentType}
+          onChange={setSelectedContentType}
+          counts={contentTypeCounts}
+        />
+      </div>
+
       {/* Comments list */}
+      {paginatedComments.length === 0 ? (
+        <div className="text-center text-gray-400 py-8">
+          <p>{t('emptyState')}</p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {paginatedComments.map((comment) => {
           const hasContent = comment.content && comment.content.id;
@@ -760,6 +820,7 @@ export default function ReviewsTab({ userId, username }: ReviewsTabProps) {
           );
         })}
       </div>
+      )}
 
       <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
 

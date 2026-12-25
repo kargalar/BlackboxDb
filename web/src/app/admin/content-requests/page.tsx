@@ -60,6 +60,7 @@ export default function AdminContentRequestsPage() {
   const [loading, setLoading] = useState(true);
 
   const t = useTranslations('AdminContentRequestsPage');
+  const tMusic = useTranslations('Music');
   const locale = useLocale();
 
   const loadNewContent = useCallback(async () => {
@@ -243,6 +244,8 @@ export default function AdminContentRequestsPage() {
         return t('types.game');
       case 4:
         return t('types.book');
+      case 5:
+        return tMusic('category');
       default:
         return t('types.unknown');
     }
@@ -258,6 +261,8 @@ export default function AdminContentRequestsPage() {
         return '🎮';
       case 4:
         return '📚';
+      case 5:
+        return '💿';
       default:
         return '📄';
     }

@@ -689,6 +689,15 @@
       "clearRating": "درجہ بندی صاف کرنے میں ناکام",
       "rate": "درجہ بندی کرنے میں ناکام",
       "readFormat": "پڑھنے کی شکل کو اپ ڈیٹ کرنے میں ناکام"
+    },
+    "quickTags": {
+      "addButton": "ٹیگز شامل کریں",
+      "editButton": "ٹیگز ترمیم کریں",
+      "dialogTitle": "ٹیگز اور افراد",
+      "dialogSubtitle": "ذاتی ٹیگز شامل کریں یا بتائیں آپ نے یہ کس کے ساتھ سنا یا دیکھا۔",
+      "close": "بند کریں",
+      "summary": "{tagCount} ٹیگز · {userCount} افراد",
+      "saveFailed": "ٹیگز محفوظ کرنے میں ناکامی"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "ٹی وی شوز",
     "Games": "گیمز",
     "Books": "کتابیں",
+    "BoardGames": "بورڈ گیمز",
     "Music": "موسیقی",
+    "Concerts": "کنسرٹس",
+    "Theater": "تھیٹر",
     "Stats": "اعدادوشمار",
     "Lists": "فہرستیں",
     "Reviews": "جائزے",
@@ -1211,7 +1223,11 @@
       "usernameLength": "صارف کا نام کم از کم 3 حروف کا ہونا چاہیے۔",
       "updateError": "پروفائل اپ ڈیٹ کرنے میں ناکام۔",
       "unexpected": "ایک غیر متوقع خرابی پیش آگئی۔"
-    }
+    },
+    "recentSectionsTitle": "حالیہ سرگرمی کے حصے",
+    "recentSectionsHelper": "منتخب کریں کہ آپ کے پروفائل ہوم ٹیب پر کون سی اقسام دکھائی دیں۔",
+    "recentVisible": "ظاہر",
+    "recentHidden": "پوشیدہ"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "کوئی تبدیلی نہیں کی گئی۔",
       "featuredSaved": "نمایاں مواد محفوظ ہو گیا۔",
       "featuredSaveError": "نمایاں مواد محفوظ نہیں کیا جا سکا"
+    },
+    "boardGame": {
+      "title": "حالیہ بورڈ گیمز",
+      "empty": "ابھی تک کوئی بورڈ گیم نہیں کھیلی گئی۔",
+      "explore": "بورڈ گیمز دیکھیں"
+    },
+    "concert": {
+      "title": "حالیہ کنسرٹس",
+      "empty": "ابھی تک کسی کنسرٹ میں شرکت نہیں کی۔",
+      "explore": "کنسرٹس دیکھیں"
+    },
+    "theater": {
+      "title": "حالیہ تھیٹر",
+      "empty": "ابھی تک کوئی تھیٹر ڈراما نہیں دیکھا گیا۔",
+      "explore": "تھیٹر دیکھیں"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "سال",
         "performer": "فنکار",
         "userTag": "میرے ٹیگز",
-        "userTaggedPerson": "ٹیگ کیے گئے افراد"
+        "userTaggedPerson": "ٹیگ کیے گئے افراد",
+        "gameEngine": "گیم انجن"
       },
       "duration": {
         "avgGame": "اوسط دورانیہ (منٹ)",
@@ -2692,6 +2724,20 @@
         "userTags": "آپ نے ابھی تک کوئی ٹیگ شامل نہیں کیا",
         "userTaggedPeople": "آپ نے ابھی تک کسی شخص کو ٹیگ نہیں کیا",
         "noResults": "کوئی مماثل نتیجہ نہیں ملا"
+      },
+      "all": "سب",
+      "showFilters": "فلٹرز دکھائیں",
+      "hideFilters": "فلٹرز چھپائیں",
+      "minPlaceholder": "کم از کم",
+      "maxPlaceholder": "زیادہ سے زیادہ",
+      "startYearPlaceholder": "شروع",
+      "endYearPlaceholder": "اختتام",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "2010 کی دہائی",
+        "range2000s": "2000 کی دہائی",
+        "before2000": "2000 سے پہلے"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "کھلاڑی کا نام درج کریں۔",
     "yapim_ekibi_7087fb3": "👥 پروڈکشن ٹیم",
     "kisi_adini_girin_d06df34": "رابطہ کا نام درج کریں۔",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "تصویر کا سائز 5MB سے کم ہونا چاہیے۔",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "تصویر کا سائز 1GB سے کم ہونا چاہیے۔",
     "gorsel_yukleniyor_3d98135": "تصویر لوڈ ہو رہی ہے...",
     "gorsel_basariyla_yuklendi_108e82f": "تصویر کامیابی کے ساتھ اپ لوڈ کر دی گئی ہے۔",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "تصویر لوڈ کرتے وقت ایک خرابی پیش آگئی۔",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "اقتباس کا منظر بصری (اختیاری)",
     "atif_gorseli_751bc7d": "حوالہ تصویر",
     "gorsel_sec_surukle_9fceffa": "تصویر کو منتخب کریں / گھسیٹیں۔",
-    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (زیادہ سے زیادہ 5MB)",
+    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (زیادہ سے زیادہ 1GB)",
     "atifi_kaldir_088a40b": "انتساب کو ہٹا دیں۔",
     "orijinal_baslik_402b5ea": "اصل عنوان",
     "baslik_5fef031": "عنوان",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "پیش نظارہ",
     "hizala_28e63ee": "سیدھ میں لانا",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "گھسیٹیں اور چھوڑیں یا منتخب کرنے کے لیے کلک کریں۔",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • زیادہ سے زیادہ 10MB",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • زیادہ سے زیادہ 1GB",
+    "screenshot_upload_formats": "PNG, JPG, WebP • زیادہ سے زیادہ {maxSizeGb}GB • آپ متعدد فائلیں منتخب کر سکتے ہیں۔",
     "mevcut_gorsel_a9ee28a": "✅ دستیاب تصویر",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "آپ کو پہلے اس شخص کا نام لکھنا چاہیے!",
     "tmdb_den_araniyor_738b7a3": "TMDB سے تلاش کر رہا ہے...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "آپ اس کے مواد کو کس فہرست میں شامل کرنا چاہتے ہیں؟",
     "ekli_2a2df47": "منسلک",
     "resimleri_e7f6249": "تصاویر",
-    "max_10mb_1abde06": "زیادہ سے زیادہ 10MB •",
+    "max_10mb_1abde06": "زیادہ سے زیادہ 1GB •",
     "secili_f684e9a": "منتخب کردہ:",
     "turunde_e5b8351": "قسم میں",
     "senin_859936d": "آپ کا:",
@@ -4221,6 +4268,76 @@
       "experimental": "Experimental",
       "children": "Children's Theater",
       "other": "Other"
+    }
+  },
+  "Music": {
+    "category": "موسیقی",
+    "albums": "البمز",
+    "description": "موسیقی کے البمز، ٹریک لسٹ اور درجہ بندی دیکھیں۔",
+    "albumDetails": "البم کی تفصیلات",
+    "artist": "فنکار",
+    "albumLink": "Spotify البم لنک",
+    "tracks": "ٹریکس",
+    "trackTitle": "ٹریک کا عنوان",
+    "trackLink": "Spotify ٹریک لنک",
+    "addTrack": "ٹریک شامل کریں",
+    "removeTrack": "ٹریک ہٹائیں",
+    "moveUp": "اوپر لے جائیں",
+    "moveDown": "نیچے لے جائیں",
+    "artistRequired": "فنکار کا نام ضروری ہے",
+    "albumLinkRequired": "درست Spotify البم لنک ضروری ہے",
+    "trackRequired": "کم از کم ایک ٹریک ضروری ہے",
+    "invalidTrack": "ہر ٹریک کا عنوان اور درست Spotify لنک ہونا ضروری ہے",
+    "listened": "سنا گیا",
+    "markListened": "سنا ہوا نشان زد کریں",
+    "listenLater": "بعد میں سنیں",
+    "playerTitle": "{title} کے لیے Spotify پلیئر",
+    "openSpotify": "Spotify میں کھولیں",
+    "save": "Spotify میں محفوظ کریں",
+    "saving": "محفوظ ہو رہا ہے...",
+    "saved": "Spotify میں محفوظ ہو گیا",
+    "saveFailed": "Spotify میں محفوظ نہیں ہو سکا",
+    "spotifySaveHint": "اس البم کو اپنی لائبریری میں محفوظ کرنے کے لیے Spotify مربوط کریں۔",
+    "catalog": {
+      "overviewIdentity": "{artist} کا {title}۔",
+      "overviewGenres": "اصناف: {genres}۔",
+      "genre": "صنف",
+      "trackCount": "ٹریکس",
+      "streams": "{count, number} اسٹریمز",
+      "releaseDate": "تاریخِ اشاعت",
+      "originalReleaseDate": "اصل تاریخِ اشاعت",
+      "format": "فارمیٹ",
+      "edition": "ایڈیشن",
+      "media": "میڈیا",
+      "catalogNumbers": "کیٹلاگ نمبرز",
+      "barcode": "بارکوڈ",
+      "country": "ملک",
+      "alternateEdition": "دکھائی گئی تفصیلات کسی متبادل ایڈیشن کی ہو سکتی ہیں۔",
+      "label": "لیبل",
+      "disc": "ڈسک {number}",
+      "findSpotify": "Spotify پر تلاش کریں",
+      "albumPlayer": "البم پلیئر"
+    },
+    "feedback": {
+      "lyricsTitle": "گانے کے بول",
+      "commentsTab": "ٹریک تبصرے",
+      "loginToRate": "ٹریکس کی درجہ بندی کے لیے سائن ان کریں۔",
+      "loginToComment": "ٹریکس پر تبصرہ کرنے کے لیے سائن ان کریں۔",
+      "ratingFailed": "ٹریک کی درجہ بندی محفوظ نہیں ہو سکی۔",
+      "commentFailed": "تبصرہ محفوظ نہیں ہو سکا۔",
+      "loadFailed": "ٹریک کی معلومات لوڈ نہیں ہو سکیں۔",
+      "ratingCount": "{count, number} ریٹنگز",
+      "rateTrack": "{title} کو ریٹ کریں",
+      "writeComment": "اس ٹریک کے بارے میں تبصرہ لکھیں",
+      "editComment": "تبصرہ ترمیم کریں",
+      "postComment": "تبصرہ شائع کریں",
+      "saveComment": "تبصرہ محفوظ کریں",
+      "cancel": "منسوخ کریں",
+      "deleteComment": "حذف کریں",
+      "confirmDelete": "حذف کی تصدیق کریں",
+      "loadingComments": "تبصرے لوڈ ہو رہے ہیں...",
+      "noComments": "ابھی کوئی تبصرہ نہیں۔",
+      "moreComments": "مزید تبصرے لوڈ کریں"
     }
   }
 }

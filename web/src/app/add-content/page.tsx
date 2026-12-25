@@ -48,6 +48,7 @@ function AddContentPageInner() {
 
   const { handleSubmit } = useAddContentSubmit({
     formData,
+    setFormData,
     pendingPoster,
     pendingBackdrop,
     resetForm,
@@ -140,9 +141,7 @@ function AddContentPageInner() {
           <div className="glass-card border border-gray-700 rounded-2xl p-6 space-y-6">
             <ContentTypeSelector formData={formData} setFormData={setFormData} errors={errors} bulkMode />
             {formData.contentTypeId &&
-              formData.contentTypeSlug !== 'board-game' &&
-              formData.contentTypeSlug !== 'concert' &&
-              formData.contentTypeSlug !== 'theater' && (
+              !['board-game', 'concert', 'theater', 'music'].includes(formData.contentTypeSlug) && (
                 <BulkAddInterface contentTypeId={formData.contentTypeId} />
               )}
           </div>

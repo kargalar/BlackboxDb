@@ -1,6 +1,7 @@
 import type { ContentTranslation } from '@/types/content-translation';
 import type { ContentRelease } from '@/lib/contentReleases';
 import type { ConcertSetlistItem } from '@/lib/concertSetlist';
+import type { MusicAlbum } from '@/lib/musicAlbum';
 import { Screenshot } from '@/components/molecules/ScreenshotUpload';
 
 // --- Shared item interfaces ---
@@ -184,6 +185,7 @@ export interface AddContentFormData {
   tourName: string;
   concertType: string;
   setlist: ConcertSetlistItem[];
+  musicAlbum: MusicAlbum;
   organizerCompanies?: CompanyItem[];
 
   // Theater-specific
@@ -284,6 +286,7 @@ export const INITIAL_FORM_DATA: AddContentFormData = {
   tourName: '',
   concertType: '',
   setlist: [],
+  musicAlbum: { artist: '', spotifyUrl: '', tracks: [] },
   organizerCompanies: [],
   actCount: '',
   intermissionCount: '',

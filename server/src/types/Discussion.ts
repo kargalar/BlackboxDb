@@ -51,7 +51,10 @@ export class Discussion {
   userVote?: number; // 1, -1, or null
 
   @Field(() => Float, { nullable: true })
-  authorPlaytimeMinutes?: number | null; // Author's playtime for this content (games)
+  authorPlaytimeMinutes?: number | null; // Author's playtime when the game review was posted
+
+  @Field(() => Float, { nullable: true })
+  authorTotalPlaytimeMinutes?: number | null; // Author's current total playtime for the reviewed game
 
   @Field(() => Float, { nullable: true })
   authorRating?: number | null; // Author's rating for this content

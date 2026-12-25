@@ -16,6 +16,7 @@ import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@as-integrations/express4";
 import { buildSchema } from "type-graphql";
 import { graphqlUploadExpress } from "graphql-upload-minimal";
+import { MAX_SCREENSHOT_FILE_SIZE } from "./lib/localScreenshot";
 import fs from "fs";
 import path from "path";
 import jwt from "jsonwebtoken";
@@ -25,6 +26,7 @@ import { createAdminBackupRouter } from "./routes/adminBackup";
 
 // Resolvers
 import { UserResolver } from "./resolvers/UserResolver";
+import { ProfileResolver } from "./resolvers/ProfileResolver";
 import { AuthResolver } from "./resolvers/AuthResolver";
 import { ContentQueryResolver } from "./resolvers/content/ContentQueryResolver";
 import { FilterResolver } from "./resolvers/content/FilterResolver";
@@ -62,6 +64,8 @@ import { UserContentLogFieldsResolver } from "./resolvers/userContent/UserConten
 import { UserContentStatsResolver, TagStatNameResolver } from "./resolvers/userContent/UserContentStatsResolver";
 import { LookupResolver } from "./resolvers/LookupResolver";
 import { ContentTypeResolver } from "./resolvers/ContentTypeResolver";
+import { MusicAlbumFieldResolver } from "./resolvers/content/MusicAlbumFieldResolver";
+import { MusicTrackFeedbackResolver } from "./resolvers/content/MusicTrackFeedbackResolver";
 import { ImportQueryResolver } from "./resolvers/import/ImportQueryResolver";
 import { ImportMutationResolver } from "./resolvers/import/ImportMutationResolver";
 import { ContributionResolver } from "./resolvers/ContributionResolver";
@@ -98,7 +102,7 @@ import {
 } from "./lib/authCookies";
 
 const PORT = process.env.PORT || 4000;
-const MAX_GRAPHQL_JSON_BODY_SIZE = "50mb";
+const MAX_GRAPHQL_JSON_BODY_SIZE = "2gb";
 
 function validateProductionEnvironment(): void {
   if (process.env.NODE_ENV !== "production") return;
@@ -206,7 +210,9 @@ async function bootstrap() {
   // GraphQL Upload middleware - MUST be before Apollo middleware
   app.use(
     "/graphql",
-    graphqlUploadExpress({ maxFileSize: 10000000, maxFiles: 10 }),
+    // Busboy marks streams at the parser limit as truncated. The resolver accepts
+    // exactly MAX_SCREENSHOT_FILE_SIZE and rejects the extra byte.
+    graphqlUploadExpress({ maxFileSize: MAX_SCREENSHOT_FILE_SIZE + 1, maxFiles: 10 }),
   );
 
   app.post("/auth/logout", (_req, res) => {
@@ -242,6 +248,7 @@ async function bootstrap() {
       ExpansionResolver,
       CompanyResolver,
       UserContentQueryResolver,
+      ProfileResolver,
       UserContentMutationResolver,
       UserContentLogFieldsResolver,
       UserContentStatsResolver,
@@ -258,6 +265,8 @@ async function bootstrap() {
       ImportMutationResolver,
       ReportResolver,
       ContentFieldResolver,
+      MusicAlbumFieldResolver,
+      MusicTrackFeedbackResolver,
       ExpansionTextResolver,
       QuizOptionTextResolver,
       QuizContentTextResolver,

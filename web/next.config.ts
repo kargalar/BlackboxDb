@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'image.tmdb.org' },
       { protocol: 'https', hostname: 'images.igdb.com' },
+      { protocol: 'https', hostname: 'i.scdn.co', pathname: '/image/**' },
+      { protocol: 'https', hostname: 'is1-ssl.mzstatic.com', pathname: '/image/thumb/**' },
       { protocol: 'https', hostname: 'res.cloudinary.com' },
       { protocol: 'https', hostname: 'books.googleusercontent.com' },
       { protocol: 'https', hostname: 'covers.openlibrary.org' },

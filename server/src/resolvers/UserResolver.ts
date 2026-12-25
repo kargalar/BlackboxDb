@@ -105,6 +105,8 @@ export class UserResolver {
     location: string | undefined,
     @Arg("website", () => String, { nullable: true })
     website: string | undefined,
+    @Arg("hiddenProfileRecentTypes", () => [String], { nullable: true })
+    hiddenProfileRecentTypes: string[] | undefined,
     @Ctx() { user, prisma }: GraphQLContext,
   ): Promise<AppUser> {
     if (!user) throw new Error("Not authenticated");
@@ -116,6 +118,17 @@ export class UserResolver {
       }
     }
 
+    const sanitizedHiddenTypes =
+      hiddenProfileRecentTypes !== undefined
+        ? Array.from(
+            new Set(
+              hiddenProfileRecentTypes
+                .map((slug) => slug.trim().toLowerCase())
+                .filter(Boolean),
+            ),
+          )
+        : undefined;
+
     const updatedUser = await prisma.appUser.update({
       where: { id: user.id },
       data: {
@@ -124,6 +137,7 @@ export class UserResolver {
         picturePath: picturePath !== undefined ? picturePath : undefined,
         location: location !== undefined ? location : undefined,
         website: website !== undefined ? website : undefined,
+        hiddenProfileRecentTypes: sanitizedHiddenTypes,
       },
     });
 

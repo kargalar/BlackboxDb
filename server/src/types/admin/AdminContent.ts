@@ -1,6 +1,7 @@
 import { ContentTranslationText } from "../ContentTranslation";
 import { ContentRelease } from "../ContentRelease";
 import { ConcertSetlistItem } from "../ConcertSetlist";
+import { MusicAlbum } from "../MusicAlbum";
 import { ObjectType, Field, Int } from "type-graphql";
 import { BookPublication, Content } from "../Content";
 import { ContentCitation } from "../ContentCitation";
@@ -89,6 +90,9 @@ export class AdminContent {
 
   @Field(() => [ConcertSetlistItem], { nullable: true })
   setlist?: ConcertSetlistItem[] | null;
+
+  @Field(() => MusicAlbum, { nullable: true })
+  musicAlbum?: MusicAlbum | null;
 
   @Field(() => Int, { nullable: true })
   actCount?: number;

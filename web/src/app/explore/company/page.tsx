@@ -140,18 +140,18 @@ function CompanyExplorePageInner() {
   const activeFilters = getActiveFilters();
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col">
+    <div className="min-h-screen bg-[var(--surface-page)] text-white flex flex-col">
       {/* Header */}
-      <div className="border-b border-gray-800 px-6 py-6">
+      <div className="px-4 py-4 sm:px-6">
         <div className="max-w-[1920px] mx-auto">
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-3">
-              <span className="text-4xl text-indigo-500">
-                <BuildingIcon className="w-8 h-8" />
+              <span className="text-zinc-300">
+                <BuildingIcon className="w-7 h-7" />
               </span>
-              <h1 className="text-3xl font-bold">{t('title')}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
               {!loading && (
-                <span className="text-sm text-gray-400 ml-1">
+                <span className="text-sm text-zinc-400 ml-1">
                   ({items.length} {t('results')})
                 </span>
               )}
@@ -163,86 +163,84 @@ function CompanyExplorePageInner() {
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Content Grid Area */}
-        <div className="flex-1 overflow-y-auto px-6 py-6">
-          <div className="max-w-[1920px] mx-auto">
-            <div className="mb-6 flex w-full justify-center">
-              <div className="max-w-full">
-                <CompanySortingBar
-                  currentSort={sortBy}
-                  currentOrder={sortOrder}
-                  onSortChange={(sort, order) => {
-                    updateSort(sort, order);
-                  }}
-                />
-              </div>
-            </div>
-
-            {activeFilters.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 mb-6 p-4 bg-gray-900/50 rounded-xl border border-gray-800/50">
-                <span className="text-sm text-gray-400 mr-2">{t('activeFilters')}</span>
-                {activeFilters.map((filter) => (
-                  <span
-                    key={filter.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-500 border border-indigo-500/20"
-                  >
-                    {filter.label}
-                    <button
-                      onClick={() => removeFilter(filter.id)}
-                      className="hover:bg-indigo-500/20 p-0.5 rounded-full transition-colors"
-                      aria-label={t('removeFilter', { filter: filter.label })}
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                ))}
-                <button
-                  onClick={clearAllFilters}
-                  className="text-xs text-gray-400 hover:text-white ml-2 underline decoration-gray-600 underline-offset-4 transition-colors"
-                >
-                  {t('clearAll')}
-                </button>
-              </div>
-            )}
-
-            {loading ? (
-              <div className={`grid ${preferences.gridClassName} gap-6`}>
-                {[...Array(Math.max(1, itemsPerPage))].map((_, i) => (
-                  <div key={i} className="animate-pulse">
-                    <div className="bg-gray-800 aspect-square rounded-lg mb-2"></div>
-                    <div className="bg-gray-800 h-4 w-3/4 rounded mb-1"></div>
-                    <div className="bg-gray-800 h-3 w-1/2 rounded"></div>
-                  </div>
-                ))}
-              </div>
-            ) : items.length > 0 ? (
-              <>
-                <div className={`grid ${preferences.gridClassName} gap-6`}>
-                  {items.map((company) => (
-                    <CompanyCard key={company.id} company={company} />
-                  ))}
-                </div>
-
-                <div className="mt-8 mb-4 border-t border-gray-800 pt-8">
-                  <Pagination currentPage={page} totalPages={totalPages} />
-                </div>
-              </>
-            ) : (
-              <div className="text-center py-20">
-                <div className="w-20 h-20 bg-indigo-500/10 text-indigo-500 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <BuildingIcon className="w-10 h-10" />
-                </div>
-                <h2 className="text-2xl font-bold text-white mb-2">{t('notFound')}</h2>
-                <p className="text-gray-400 max-w-md mx-auto">{t('notFoundDesc')}</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Filter Sidebar */}
+      {/* Main Content: Centered Grid + Floating Left Sidebar */}
+      <div className="relative flex-1 w-full pb-8">
+        {/* Left Filter Sidebar */}
         <CompanyFilterSidebar filters={filters} onFilterChange={updateFilters} />
+
+        {/* Content Grid Area (Centered independently of filter panel) */}
+        <div className="w-full max-w-[1600px] mx-auto px-3 py-4 sm:px-6 lg:py-2">
+          <div className="mb-5 flex w-full justify-center">
+            <div className="max-w-full">
+              <CompanySortingBar
+                currentSort={sortBy}
+                currentOrder={sortOrder}
+                onSortChange={(sort, order) => {
+                  updateSort(sort, order);
+                }}
+              />
+            </div>
+          </div>
+
+          {activeFilters.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 mb-5 px-3.5 py-2.5 bg-white/[0.03] rounded-xl border border-white/[0.07]">
+              <span className="text-xs text-zinc-400 mr-1">{t('activeFilters')}</span>
+              {activeFilters.map((filter) => (
+                <span
+                  key={filter.id}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white/10 text-zinc-100"
+                >
+                  {filter.label}
+                  <button
+                    onClick={() => removeFilter(filter.id)}
+                    className="hover:bg-white/15 p-0.5 rounded transition-colors"
+                    aria-label={t('removeFilter', { filter: filter.label })}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+              <button
+                onClick={clearAllFilters}
+                className="text-xs text-rose-400 hover:text-rose-300 ml-2 transition-colors"
+              >
+                {t('clearAll')}
+              </button>
+            </div>
+          )}
+
+          {loading ? (
+            <div className={`grid ${preferences.gridClassName} gap-6`}>
+              {[...Array(Math.max(1, itemsPerPage))].map((_, i) => (
+                <div key={i} className="animate-pulse">
+                  <div className="bg-zinc-900 aspect-square rounded-lg mb-2"></div>
+                  <div className="bg-zinc-900 h-4 w-3/4 rounded mb-1"></div>
+                  <div className="bg-zinc-900 h-3 w-1/2 rounded"></div>
+                </div>
+              ))}
+            </div>
+          ) : items.length > 0 ? (
+            <>
+              <div className={`grid ${preferences.gridClassName} gap-6`}>
+                {items.map((company) => (
+                  <CompanyCard key={company.id} company={company} />
+                ))}
+              </div>
+
+              <div className="mt-8 mb-4 border-t border-white/[0.06] pt-8">
+                <Pagination currentPage={page} totalPages={totalPages} />
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-20">
+              <div className="w-16 h-16 bg-white/5 text-zinc-400 rounded-full flex items-center justify-center mx-auto mb-5">
+                <BuildingIcon className="w-8 h-8" />
+              </div>
+              <h2 className="text-xl font-semibold text-white mb-2">{t('notFound')}</h2>
+              <p className="text-sm text-zinc-400 max-w-md mx-auto">{t('notFoundDesc')}</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

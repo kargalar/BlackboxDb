@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import english from '../../../../../messages/en.json';
 import turkish from '../../../../../messages/tr.json';
 import { StatsHeatmapSection } from './StatsHeatmapSection';
@@ -33,4 +33,20 @@ describe.each([
     expect(screen.getAllByText(month)).toHaveLength(monthLabelCount);
     if (variant === 'detailed') expect(screen.getByText(streak)).toBeInTheDocument();
   });
+});
+
+it('uses the daily totals and keeps the compact calendar day selectable', () => {
+  const onSelectDay = vi.fn();
+  render(
+    <NextIntlClientProvider locale="en" messages={english} timeZone="UTC">
+      <StatsHeatmapSection
+        variant="compact"
+        dayCounts={[{ day: '2024-11-10', count: 5 }]}
+        onSelectDay={onSelectDay}
+      />
+    </NextIntlClientProvider>
+  );
+
+  fireEvent.click(screen.getByTitle(/^2024-11-10: 5\b/));
+  expect(onSelectDay).toHaveBeenCalledWith('2024-11-10');
 });

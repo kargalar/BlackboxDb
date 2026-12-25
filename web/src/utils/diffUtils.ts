@@ -233,6 +233,7 @@ export const TAB_GROUPS: Record<string, string[]> = {
     'numberOfEpisodes',
     'averageDuration',
     'additionalRatingCategories',
+    'musicAlbum',
   ],
   // Legacy combined group (kept for backward compat)
   media: [

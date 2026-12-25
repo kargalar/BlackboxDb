@@ -5,6 +5,12 @@
 
 import { gql } from '@apollo/client';
 
+export const UPLOAD_SCREENSHOT = gql`
+  mutation UploadScreenshot($file: Upload!, $uploadId: String!) {
+    uploadScreenshot(file: $file, uploadId: $uploadId)
+  }
+`;
+
 // ==========================================
 // PROFILE PICTURE UPLOAD
 // ==========================================

@@ -25,6 +25,9 @@ import { ContentEventSummary } from './ContentEventSummary';
 import { ContentSetlistTab } from './ContentSetlistTab';
 import { ContentReleaseTab } from './ContentReleaseTab';
 import { ContentProductionTab } from './ContentProductionTab';
+import { ContentAlbumDetails, ContentAlbumProduction, ContentAlbumReleases } from './ContentAlbumMetadata';
+import { ContentAlbumTracks } from './ContentAlbumTracks';
+import { albumRuntime } from '@/lib/musicAlbum';
 import ContentActionsMenu from '@/components/organisms/content/ContentActionsMenu';
 import AgeRatingBadge from '@/components/atoms/AgeRatingBadge';
 import toast from 'react-hot-toast';
@@ -63,6 +66,7 @@ interface ContentHeaderProps {
   title: string;
   imageUrl: string;
   backdropUrl: string;
+  onImagesChanged?: () => void;
   description: string;
   year: string;
   genres: any[];
@@ -137,6 +141,7 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   title,
   imageUrl,
   backdropUrl,
+  onImagesChanged,
   description,
   year,
   genres,
@@ -210,6 +215,7 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   const t = useTranslations('ContentHeader');
   const tBoardGames = useTranslations('BoardGames');
   const tConcerts = useTranslations('Concerts');
+  const tMusic = useTranslations('Music');
   console.log('🎬 ContentHeader render ediliyor');
 
   // Helper function for case-insensitive role comparison
@@ -241,18 +247,25 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   const hasSetlist = isConcert && (content?.setlist?.length ?? 0) > 0;
   const eventCompanies =
     content?.companies?.filter((c) => [7, 8, 9].includes(c.companyRoleId)) ?? [];
+  const album = type === 'music' ? content?.musicAlbum : null;
+  const runtime = album ? albumRuntime(album) ?? content?.runtime : type === 'movie' ? content?.runtime : null;
+  const hasAlbumProduction = Boolean(
+    album?.catalog?.label || album?.catalog?.credits?.length || album?.catalog?.copyrights.length
+  );
 
   const hasProduction =
+    hasAlbumProduction ||
     (crew && crew.length > 0) ||
     eventCompanies.length > 0 ||
     (getProductionCompanies && getProductionCompanies().length > 0) ||
     (getCreators && getCreators().length > 0) ||
     (getProductionCountries && getProductionCountries().length > 0);
 
-  const hasReleases = ['movie', 'tv', 'game', 'book', 'board-game', 'concert', 'theater'].includes(type);
+  const hasReleases = ['movie', 'tv', 'game', 'book', 'board-game', 'concert', 'theater', 'music'].includes(type);
   const boardGame = content?.contentType?.slug === 'board-game' ? content : null;
 
   const hasDetail = !!(
+    album ||
     (boardGame && (getPublishers().length || boardGame.infoLink || boardGame.previewLink || boardGame.boardGameGeek)) ||
     ((isConcert || isTheater) &&
       (content?.venueName ||
@@ -315,28 +328,10 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
     { id: 'production', label: t('tabs.production'), enabled: hasProduction },
   ];
   const visibleTabs = tabs.filter(({ enabled }) => enabled);
-  const getDefaultTab = (): ContentInformationTab | undefined => {
-    if (type === 'movie' || type === 'tv' || isTheater) {
-      if (hasCast) return 'cast';
-      if (hasDetail) return 'detail';
-      if (hasProduction) return 'production';
-    } else if (isConcert) {
-      if (hasSetlist) return 'setlist';
-      if (hasCast) return 'cast';
-      if (hasDetail) return 'detail';
-      if (hasProduction) return 'production';
-    } else {
-      if (hasDetail) return 'detail';
-      if (hasProduction) return 'production';
-      if (hasCast) return 'cast';
-    }
-    return boardGame ? 'how-to-play' : visibleTabs[0]?.id;
-  };
-
   const [selectedTab, setActiveTab] = React.useState<ContentInformationTab>();
   const activeTab = visibleTabs.some(({ id }) => id === selectedTab)
     ? selectedTab
-    : getDefaultTab();
+    : undefined;
   const [isPosterModalOpen, setIsPosterModalOpen] = React.useState(false);
   const [failedPosterUrl, setFailedPosterUrl] = React.useState<string>();
   const posterUrl = imageUrl === failedPosterUrl ? null : imageUrl;
@@ -390,7 +385,8 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                   src={posterUrl}
                   alt={title}
                   width={300}
-                  height={450}
+                  height={type === 'music' ? 300 : 450}
+                  unoptimized={type === 'music'}
                   className="rounded-2xl shadow-2xl transition-transform duration-300 group-hover:scale-[1.02]"
                   priority
                   onError={handlePosterError}
@@ -404,9 +400,9 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                 ) : null}
               </div>
             ) : (
-              <div className="w-72 h-96 bg-white/10 rounded-2xl flex items-center justify-center">
+              <div className={`w-72 ${type === 'music' ? 'aspect-square' : 'h-96'} bg-white/10 rounded-2xl flex items-center justify-center`}>
                 <span className="text-white/40 text-4xl">
-                  {isConcert ? '🎤' : isTheater ? '🎭' : '🎬'}
+                  {type === 'music' ? '💿' : isConcert ? '🎤' : isTheater ? '🎭' : '🎬'}
                 </span>
               </div>
             )}
@@ -444,8 +440,9 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                     </span>
                   )}
                 </h1>
-                {(year || (content?.originalTitle && content.originalTitle !== title)) && (
+                {(album?.artist || year || (content?.originalTitle && content.originalTitle !== title)) && (
                   <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-white/65">
+                    {album?.artist && <span className="font-medium text-white/85">{album.artist}</span>}
                     {year && <span>{year}</span>}
                     {content?.originalTitle && content.originalTitle !== title && (
                       <span title={t('originalTitle')}>{content.originalTitle}</span>
@@ -457,7 +454,7 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                   <ContentEventSummary content={content} type={type} />
                 )}
               </div>
-              <ContentActionsMenu contentId={id} contentTitle={title} contentType={type} />
+              <ContentActionsMenu contentId={id} contentTitle={title} contentType={type} onImagesChanged={onImagesChanged} />
             </div>
 
             <div className="content-detail-meta-row flex flex-wrap items-center gap-2 mb-4">
@@ -580,9 +577,9 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
               )}
 
               {/* Duration/Runtime */}
-              {type === 'movie' && content?.runtime && (
+              {!!runtime && (
                 <span className="text-base font-semibold text-white">
-                  {formatRuntime(content.runtime)}
+                  {formatRuntime(runtime)}
                 </span>
               )}
 
@@ -709,29 +706,37 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
               </section>
             )}
 
-            {activeTab && (
-              <div className="content-detail-tabs-card glass-card mb-6">
-                <div className="content-detail-tabs flex flex-wrap">
-                  {visibleTabs.map(({ id: tab, label }) => {
-                    const Icon = informationTabIcons[tab];
-                    return (
-                      <button
-                        key={tab}
-                        type="button"
-                        aria-pressed={activeTab === tab}
-                        aria-controls="content-information-panel"
-                        onClick={() => setActiveTab(tab)}
-                        className="content-detail-tab inline-flex cursor-pointer items-center gap-2 px-2.5 py-3 text-sm font-semibold sm:px-4"
-                      >
-                        <Icon className="h-5 w-5 shrink-0 text-violet-300" aria-hidden="true" />
-                        {label}
-                      </button>
-                    );
-                  })}
+            <div className="content-detail-tabs-card glass-card mb-6">
+              <div className="content-detail-tabs flex flex-wrap items-center">
+                {visibleTabs.map(({ id: tab, label }) => {
+                  const Icon = informationTabIcons[tab];
+                  const isActive = activeTab === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      aria-pressed={isActive}
+                      aria-expanded={isActive}
+                      aria-controls={isActive ? 'content-information-panel' : undefined}
+                      onClick={() => setActiveTab((current) => (current === tab ? undefined : tab))}
+                      className="content-detail-tab inline-flex cursor-pointer items-center gap-2 px-2.5 py-3 text-sm font-semibold sm:px-4"
+                    >
+                      <Icon className="h-5 w-5 shrink-0 text-violet-300" aria-hidden="true" />
+                      {label}
+                    </button>
+                  );
+                })}
+                <div className={`${visibleTabs.length > 0 ? 'ml-auto' : ''} flex items-center px-2.5 py-1.5 sm:px-4`}>
+                  <EmotionReactions contentId={id} />
                 </div>
+              </div>
 
+              {activeTab && (
                 <div id="content-information-panel" className="p-4">
-                  {activeTab === 'detail' && (
+                  {activeTab === 'detail' && (album ? (
+                    <ContentAlbumDetails key={id} album={album} contentId={id} title={title}
+                      rank={content?.musicChartRank} hasDescription={Boolean(description)} />
+                  ) : (
                     <ContentDetailTab
                       content={content}
                       type={type}
@@ -745,9 +750,12 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                       formatCurrency={formatCurrency}
                       getLanguageName={getLanguageName}
                     />
-                  )}
+                  ))}
 
-                  {activeTab === 'releases' && <ContentReleaseTab contentId={id} />}
+                  {activeTab === 'releases' && (album
+                    ? <ContentAlbumReleases album={album} contentId={id} />
+                    : <ContentReleaseTab contentId={id} />)}
+
 
                   {activeTab === 'how-to-play' && boardGame && (
                     <ContentBoardGameGuide content={boardGame} />
@@ -759,7 +767,9 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
 
                   {activeTab === 'cast' && <ContentCastTab cast={cast} hasRole={hasRole} />}
 
-                  {activeTab === 'production' && (
+                  {activeTab === 'production' && (album && hasAlbumProduction ? (
+                    <ContentAlbumProduction album={album} />
+                  ) : (
                     <ContentProductionTab
                       type={type}
                       crew={crew}
@@ -768,9 +778,22 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                       getCreators={getCreators || (() => [])}
                       getProductionCountries={getProductionCountries || (() => [])}
                     />
-                  )}
+                  ))}
                 </div>
-              </div>
+              )}
+            </div>
+
+            {album && (
+              <section
+                id="album-tracks"
+                aria-labelledby="album-tracks-title"
+                className="glass-card mb-6 scroll-mt-20 p-4"
+              >
+                <h2 id="album-tracks-title" className="mb-3 text-lg font-semibold text-white">
+                  {tMusic('tracks')}
+                </h2>
+                <ContentAlbumTracks key={`${id}:${user?.id ?? ''}`} album={album} contentId={id} />
+              </section>
             )}
 
             {/* Videos Section */}
@@ -818,10 +841,6 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                   </div>
                 </div>
               )}
-
-            <div className="mb-6">
-              <EmotionReactions contentId={id} />
-            </div>
 
             {/* Mobilde altta, büyük ekranlarda sağ sütunda gösterilecek */}
             <div className="mt-6 2xl:hidden">
@@ -938,7 +957,8 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
               src={posterUrl}
               alt={title}
               width={600}
-              height={900}
+              unoptimized={type === 'music'}
+              height={type === 'music' ? 600 : 900}
               className="max-h-[85vh] w-auto rounded-2xl shadow-2xl object-contain"
               priority
               onError={() => setIsPosterModalOpen(false)}

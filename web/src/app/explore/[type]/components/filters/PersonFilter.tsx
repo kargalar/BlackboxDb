@@ -172,13 +172,10 @@ export function PersonFilter({
   return (
     <FilterSection
       title={title}
-      icon={<Icon className={`w-4 h-4 ${colorClass}`} />}
       isExpanded={isExpanded}
       onToggle={onToggleSection}
       activeCount={selectedPersons.length}
-      totalCount={filterCounts ? Object.keys(filterCounts).length : initialPersons.length + 1}
       onClear={onClear}
-      colorClass={colorClass}
     >
       {/* Search field */}
       <input
@@ -186,17 +183,17 @@ export function PersonFilter({
         value={searchTerm}
         onChange={(e) => handleSearchChange(e.target.value)}
         placeholder={translateUi("value1_ara_ff6dced", { value1: String(isActor ? 'Oyuncu' : 'Yönetmen') })}
-        className="w-full px-2 py-1.5 text-xs bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:border-white/20"
+        className="filter-search-input w-full px-2.5 py-1.5 text-xs placeholder:text-zinc-500"
       />
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent space-y-1.5"
+        className="max-h-48 overflow-y-auto filter-scrollbar space-y-1 pr-0.5"
       >
         {isSearching && displayPersons.length === 0 ? (
           <div className="flex items-center justify-center py-3">
-            <Loader2 className="w-4 h-4 animate-spin text-white/40" />
-            <span className="ml-2 text-xs text-white/40">{translateUi("araniyor_1f83d73")}</span>
+            <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
+            <span className="ml-2 text-xs text-zinc-400">{translateUi("araniyor_1f83d73")}</span>
           </div>
         ) : displayPersons.length > 0 ? (
           <>
@@ -207,19 +204,19 @@ export function PersonFilter({
                 return (
                   <label
                     key={person.id}
-                    className="flex items-center cursor-pointer group p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+                    className="flex items-center cursor-pointer group px-1 py-1 rounded-md hover:bg-white/[0.04] transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={selectedPersons.includes(person.id)}
                       onChange={() => onTogglePerson(person.id)}
-                      className={`w-4 h-4 rounded ${borderClass} bg-white/5 ${textClass} ${focusClass} focus:ring-offset-0`}
+                      className="filter-checkbox"
                     />
-                    <span className="ml-2 text-sm text-white/70 group-hover:text-white transition-colors truncate flex-1">
+                    <span className="ml-2.5 text-[13px] text-zinc-300 group-hover:text-white transition-colors truncate flex-1">
                       {person.name}
                     </span>
                     {count > 0 && (
-                      <span className="text-xs text-white/30 bg-white/5 px-1.5 py-0.5 rounded-full ml-1">
+                      <span className="text-[11px] text-zinc-500 tabular-nums ml-1.5">
                         {count}
                       </span>
                     )}
@@ -228,35 +225,36 @@ export function PersonFilter({
               })}
             {isLoadingMore && (
               <div className="flex items-center justify-center py-2">
-                <Loader2 className="w-3 h-3 animate-spin text-white/30" />
-                <span className="ml-1 text-xs text-white/30">{translateUi("yukleniyor_317109f")}</span>
+                <Loader2 className="w-3 h-3 animate-spin text-zinc-400" />
+                <span className="ml-1 text-xs text-zinc-400">{translateUi("yukleniyor_317109f")}</span>
               </div>
             )}
             {hasMore && !isLoadingMore && (
               <button
+                type="button"
                 onClick={loadMore}
-                className={`w-full text-center text-xs ${colorClass} ${hoverClass} py-1.5 ${bgHoverClass} rounded transition-colors`}
+                className="w-full text-left text-xs text-rose-400 hover:text-rose-300 py-1 px-1 transition-colors"
               >
                 {translateUi("daha_fazla_yukle_d36c840")}
               </button>
             )}
           </>
         ) : (
-          <p className="text-sm text-white/30 py-2">{isActor ? translateUi("oyuncu_57674cb") : translateUi("yonetmen_7c52188")} {" " + translateUi("bulunamadi_f5d205c")}</p>
+          <p className="text-xs text-zinc-500 py-2">{isActor ? translateUi("oyuncu_57674cb") : translateUi("yonetmen_7c52188")} {" " + translateUi("bulunamadi_f5d205c")}</p>
         )}
       </div>
-      <label className="flex items-center cursor-pointer group p-1.5 rounded-lg hover:bg-white/5 transition-colors border-t border-white/5 pt-2 mt-1">
+      <label className="flex items-center cursor-pointer group px-1 py-1.5 rounded-md hover:bg-white/[0.04] transition-colors border-t border-white/[0.06] pt-2 mt-1">
         <input
           type="checkbox"
           checked={selectedPersons.includes(otherFilterId)}
           onChange={() => onTogglePerson(otherFilterId)}
-          className={`w-4 h-4 rounded ${borderClass} bg-white/5 ${textClass} ${focusClass} focus:ring-offset-0`}
+          className="filter-checkbox"
         />
-        <span className="ml-2 text-sm text-white/50 group-hover:text-white/70 transition-colors italic flex-1">
+        <span className="ml-2.5 text-xs text-zinc-400 group-hover:text-zinc-200 transition-colors italic flex-1">
           {translateUi("diger_6c35af7")}{isActor ? translateUi("oyuncu_7b7f8fc") : translateUi("yonetmen_8925363")} {" " + translateUi("belirtilmemis_1038056")}
         </span>
         {(filterCounts?.[otherFilterId] || 0) > 0 && (
-          <span className="text-xs text-white/30 bg-white/5 px-1.5 py-0.5 rounded-full ml-1">
+          <span className="text-[11px] text-zinc-500 tabular-nums ml-1.5">
             {filterCounts?.[otherFilterId]}
           </span>
         )}

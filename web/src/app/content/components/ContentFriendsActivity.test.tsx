@@ -135,12 +135,13 @@ describe('ContentFriendsActivity', () => {
     expect(screen.getByText('status.favorite')).toBeInTheDocument();
     expect(screen.getByText('status.consumed')).toBeInTheDocument();
 
-    const ratingBadge = screen.getByLabelText('ratingLabel:{"rating":"9"}');
-    expect(ratingBadge).toHaveTextContent('9');
-    expect(ratingBadge).not.toHaveTextContent('/10');
+    const ratingBadges = screen.getAllByLabelText('ratingLabel:{"rating":"9"}');
+    expect(ratingBadges).toHaveLength(2);
+    expect(ratingBadges[0]).toHaveTextContent('9');
+    expect(ratingBadges[0]).not.toHaveTextContent('/10');
   });
 
-  it('shows 8 compact items initially with inline toggle inside the list and expands/collapses', async () => {
+  it('shows 8 friend cards initially in the grid and expands/collapses via the footer toggle', async () => {
     mockUseAuth.mockReturnValue({ user: { id: 'viewer-1' } });
     const friends = Array.from({ length: 10 }, (_, index) => createFriendActivity(index + 1));
     mockQuery.mockResolvedValue({
@@ -153,22 +154,21 @@ describe('ContentFriendsActivity', () => {
     const list = container.querySelector('ul');
     expect(list).toBeInTheDocument();
     expect(screen.getAllByRole('link')).toHaveLength(8);
-    expect(list?.children).toHaveLength(9);
-    expect(list?.lastElementChild).toContainElement(toggleButton);
+    expect(list?.children).toHaveLength(8);
     expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
     expect(toggleButton).toHaveTextContent('showMore:{"count":2}');
 
     fireEvent.click(toggleButton);
 
     expect(screen.getAllByRole('link')).toHaveLength(10);
-    expect(list?.children).toHaveLength(11);
+    expect(list?.children).toHaveLength(10);
     expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
     expect(toggleButton).toHaveTextContent('showLess');
 
     fireEvent.click(toggleButton);
 
     expect(screen.getAllByRole('link')).toHaveLength(8);
-    expect(list?.children).toHaveLength(9);
+    expect(list?.children).toHaveLength(8);
     expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
     expect(toggleButton).toHaveTextContent('showMore:{"count":2}');
   });

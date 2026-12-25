@@ -56,7 +56,7 @@ export function useExploreFilters(contentType: string, contentTypeId: number) {
     };
   }, [searchParamsString]);
 
-  const sortBy = (searchParams.get('sortBy') as SortOption) || 'popularity';
+  const sortBy = (searchParams.get('sortBy') as SortOption) || (contentType === 'music' ? 'musicChart' : 'popularity');
   const sortOrder =
     (searchParams.get('sortOrder') as 'asc' | 'desc' | 'none') || (queryParam ? 'none' : 'desc');
 

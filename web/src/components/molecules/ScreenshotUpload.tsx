@@ -6,7 +6,11 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Image from 'next/image';
 import { X, Upload, Eye, EyeOff, AlertTriangle, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { validateImageFile } from '@/lib/image-validation';
+import {
+  DEFAULT_MAX_IMAGE_FILE_SIZE_GB,
+  DEFAULT_MAX_IMAGE_FILE_SIZE_MB,
+  validateImageFile,
+} from '@/lib/image-validation';
 import ImageCropModal from './ImageCropModal';
 import ScreenshotLightbox from './ScreenshotLightbox';
 
@@ -17,6 +21,7 @@ export interface Screenshot {
   base64?: string; // Yeni eklenmiş dosyalar için
   file?: File; // <--- OOM hatasını önlemek için eklendi (base64 yerine saklanacak)
   fileName?: string; // Yeni eklenmiş dosyalar için
+  uploadId?: string;
   difficulty: number;
   order: number;
   description?: string;
@@ -39,6 +44,8 @@ interface ScreenshotUploadProps {
   onMoveScreenshotHere?: (screenshot: Screenshot, targetIndex?: number) => void;
 }
 
+const MAX_SCREENSHOT_FILE_SIZE_GB = DEFAULT_MAX_IMAGE_FILE_SIZE_GB;
+const MAX_SCREENSHOT_FILE_SIZE_MB = DEFAULT_MAX_IMAGE_FILE_SIZE_MB;
 const DIFFICULTY_LABELS = ['Çok Kolay', 'Kolay', 'Orta', 'Zor', 'Çok Zor'];
 const SHORT_DIFFICULTY_LABELS = ['ÇK', 'Kolay', 'Orta', 'Zor', 'ÇZ'];
 const DIFFICULTY_COLORS = [
@@ -118,6 +125,7 @@ export default function ScreenshotUpload({
         imageUrl: croppedBase64,
         base64: croppedBase64,
         fileName: currentFile?.name,
+        uploadId: crypto.randomUUID(),
         difficulty: 3,
         order: screenshots.length + 1,
         isEnabledForQuiz: false,
@@ -158,7 +166,7 @@ export default function ScreenshotUpload({
         const file = files[i];
 
         // Validate using the validation utility
-        const validation = validateImageFile(file);
+        const validation = validateImageFile(file, MAX_SCREENSHOT_FILE_SIZE_MB);
         if (!validation.valid) {
           toast.error(`${file.name}: ${validation.error}`);
           continue;
@@ -288,8 +296,9 @@ export default function ScreenshotUpload({
         const objectUrl = URL.createObjectURL(file);
         newScreenshots.push({
           imageUrl: objectUrl,
-          file: file, // Orijinal dosyayı sakla, yükleme sırasında base64'e çevrilecek
+          file,
           fileName: file.name,
+          uploadId: crypto.randomUUID(),
           difficulty: 3,
           order: screenshots.length + newScreenshots.length + 1,
           isEnabledForQuiz: false,
@@ -586,7 +595,7 @@ export default function ScreenshotUpload({
             {translateUi("ekran_goruntulerini_surukleyip_birakin_veya_tiklayarak_73fc902")}
           </p>
           <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
-            {translateUi("png_jpg_webp_max_10mb_birden_f34ed4b")}
+            {translateUi('screenshot_upload_formats', { maxSizeGb: MAX_SCREENSHOT_FILE_SIZE_GB })}
           </p>
         </div>
       )}

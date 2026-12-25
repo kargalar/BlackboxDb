@@ -26,6 +26,7 @@ import {
   dedupeLatestLogsByContent,
   dedupeLatestLogsByUserAndContent,
   calculateContentRatingStats,
+  getUserTotalPlaytime,
 } from "../../services/UserContentService";
 import { convertContentForGraphQL } from "../content/ContentUtils";
 import { pairReviewsToLogs } from "../../lib/userContentReviewMatching";
@@ -169,15 +170,7 @@ export class UserContentQueryResolver {
   ): Promise<number> {
     if (!user) return 0;
     try {
-      const result = await prisma.userContentLog.aggregate({
-        where: {
-          userId: user.id,
-          contentId,
-          playtimeMinutes: { not: null },
-        },
-        _sum: { playtimeMinutes: true },
-      });
-      return result._sum.playtimeMinutes ?? 0;
+      return await getUserTotalPlaytime(prisma, user.id, contentId);
     } catch (error) {
       logger.error(`[userTotalPlaytimeForContent] Error: `, error);
       return 0;
@@ -713,10 +706,15 @@ export class UserContentQueryResolver {
           userId,
           content: {
             isDeleted: false,
-            contentType: { name: contentType.toUpperCase() },
+            contentType: {
+              OR: [
+                { name: contentType.toUpperCase() },
+                { slug: contentType.toLowerCase() },
+              ],
+            },
           },
         }),
-        orderBy: { date: "desc" },
+        orderBy: [{ date: "desc" }, { updatedAt: "desc" }, { id: "desc" }],
         include: {
           content: {
             include: {
@@ -798,7 +796,12 @@ export class UserContentQueryResolver {
           userId,
           content: {
             isDeleted: false,
-            contentType: { name: contentType.toUpperCase() },
+            contentType: {
+              OR: [
+                { name: contentType.toUpperCase() },
+                { slug: contentType.toLowerCase() },
+              ],
+            },
           },
         }),
         orderBy: [{ date: "desc" }, { updatedAt: "desc" }],
@@ -883,7 +886,12 @@ export class UserContentQueryResolver {
           userId,
           content: {
             isDeleted: false,
-            contentType: { name: contentType.toUpperCase() },
+            contentType: {
+              OR: [
+                { name: contentType.toUpperCase() },
+                { slug: contentType.toLowerCase() },
+              ],
+            },
           },
         },
         orderBy: { displayOrder: "asc" },

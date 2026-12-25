@@ -1,8 +1,9 @@
 import { ApolloClient, ApolloLink } from '@apollo/client';
-import { onError } from '@apollo/client/link/error';
+import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors';
+import { ErrorLink } from '@apollo/client/link/error';
 import { setContext } from '@apollo/client/link/context';
 import UploadHttpLink from 'apollo-upload-client/UploadHttpLink.mjs';
-import { Observable } from '@apollo/client';
+import { from, switchMap, throwError } from 'rxjs';
 import { createAppCache } from './apollo-cache';
 
 const GRAPHQL_ENDPOINT = process.env.NEXT_PUBLIC_GRAPHQL_URL || 'http://localhost:4000/graphql';
@@ -101,6 +102,7 @@ class TokenManager {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
+        signal: AbortSignal.timeout(15_000),
         body: JSON.stringify({
           query: `
             mutation RefreshToken($refreshToken: String) {
@@ -140,13 +142,15 @@ class TokenManager {
         return 'cookie';
       }
 
-      // Refresh başarısız — token'ları temizle
-      this.clearTokens();
-      this._emitAuthFailed();
+      if (
+        response.status === 401 ||
+        result.errors?.some((error: { message: string }) => error.message === 'Invalid refresh token')
+      ) {
+        this.clearTokens();
+        this._emitAuthFailed();
+      }
       return null;
     } catch {
-      this.clearTokens();
-      this._emitAuthFailed();
       return null;
     }
   }
@@ -198,91 +202,23 @@ const authLink = setContext(async (_, { headers }) => {
   };
 });
 
-// Error link — UNAUTHENTICATED hatasında otomatik token refresh + retry
-const errorLink = onError(({ graphQLErrors, networkError, operation, forward }: any) => {
-  if (graphQLErrors) {
-    for (const err of graphQLErrors) {
-      const isAuthError =
-        err.extensions?.code === 'UNAUTHENTICATED' ||
-        err.extensions?.code === 'FORBIDDEN' ||
-        err.message?.includes('jwt expired') ||
-        err.message?.includes('jwt malformed') ||
-        err.message?.includes('invalid token') ||
-        err.message?.includes('Access denied');
+const errorLink = new ErrorLink(({ error, operation, forward }) => {
+  const needsRefresh =
+    (CombinedGraphQLErrors.is(error) &&
+      error.errors.some((item) => item.extensions?.code === 'UNAUTHENTICATED')) ||
+    (ServerError.is(error) && error.statusCode === 401);
+  if (!needsRefresh) return;
 
-      if (isAuthError) {
-        // Token refresh dene ve isteği yeniden gönder
-        return new Observable((observer) => {
-          let subscriber: any = null;
+  return from(tokenManager.refreshTokens()).pipe(
+    switchMap((token) => {
+      if (!token) return throwError(() => error);
 
-          tokenManager
-            .refreshTokens()
-            .then((newToken) => {
-              if (newToken) {
-                // Yeni token ile isteği tekrar gönder
-                const oldHeaders = operation.getContext().headers || {};
-                const { authorization: _authorization, ...headersWithoutAuth } = oldHeaders;
-                operation.setContext({
-                  headers:
-                    newToken === 'cookie'
-                      ? headersWithoutAuth
-                      : { ...headersWithoutAuth, authorization: `Bearer ${newToken}` },
-                  fetchOptions: { credentials: 'include' },
-                });
-                subscriber = forward(operation).subscribe(observer);
-              } else {
-                // Refresh başarısız — hatayı ilet
-                observer.error(err);
-              }
-            })
-            .catch((error) => {
-              observer.error(error);
-            });
-
-          return () => {
-            if (subscriber) {
-              subscriber.unsubscribe();
-            }
-          };
-        });
-      }
-    }
-  }
-
-  // 401 Network error — token refresh dene
-  if (networkError && 'statusCode' in networkError && (networkError as any).statusCode === 401) {
-    return new Observable((observer) => {
-      let subscriber: any = null;
-
-      tokenManager
-        .refreshTokens()
-        .then((newToken) => {
-          if (newToken) {
-            const oldHeaders = operation.getContext().headers || {};
-            const { authorization: _authorization, ...headersWithoutAuth } = oldHeaders;
-            operation.setContext({
-              headers:
-                newToken === 'cookie'
-                  ? headersWithoutAuth
-                  : { ...headersWithoutAuth, authorization: `Bearer ${newToken}` },
-              fetchOptions: { credentials: 'include' },
-            });
-            subscriber = forward(operation).subscribe(observer);
-          } else {
-            observer.error(networkError);
-          }
-        })
-        .catch((error) => {
-          observer.error(error);
-        });
-
-      return () => {
-        if (subscriber) {
-          subscriber.unsubscribe();
-        }
-      };
-    });
-  }
+      const headers = { ...operation.getContext().headers };
+      delete headers.authorization;
+      operation.setContext({ headers });
+      return forward(operation);
+    })
+  );
 });
 
 // ============================================================

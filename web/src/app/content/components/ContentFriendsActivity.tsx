@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Check, ChevronDown, ChevronUp, CircleSlash, Heart, Play, Star, Users } from 'lucide-react';
@@ -35,7 +35,18 @@ function FriendsPanel({ friends }: { friends: FriendActivity[] }) {
   const listId = useId();
   const [expanded, setExpanded] = useState(false);
   const [now] = useState(() => new Date());
+
   const visibleFriends = expanded ? friends : friends.slice(0, INITIAL_VISIBLE_FRIENDS);
+
+  const { averageRating, favoriteCount } = useMemo(() => {
+    const rated = friends.filter((f): f is FriendActivity & { rating: number } => f.rating != null);
+    const avg =
+      rated.length > 0
+        ? rated.reduce((sum, item) => sum + item.rating, 0) / rated.length
+        : null;
+    const favs = friends.filter((f) => f.isFavorite).length;
+    return { averageRating: avg, favoriteCount: favs };
+  }, [friends]);
 
   const formatActivityDate = (value: string) => {
     const date = new Date(value);
@@ -44,78 +55,117 @@ function FriendsPanel({ friends }: { friends: FriendActivity[] }) {
 
   return (
     <section aria-labelledby={headingId}>
-      <div className="content-friends-panel rounded-xl px-3.5 py-3 sm:px-4">
-        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <Users size={15} className="shrink-0 text-neutral-400" aria-hidden="true" />
-            <h3 id={headingId} className="text-xs font-semibold text-neutral-100 sm:text-sm">
-              {t('title')}
-            </h3>
+      <div className="content-friends-panel overflow-hidden rounded-2xl border border-white/[0.08] p-4 sm:p-5">
+        {/* Header */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-neutral-200">
+              <Users size={17} aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h3 id={headingId} className="truncate text-sm font-semibold tracking-tight text-white sm:text-base">
+                {t('title')}
+              </h3>
+              <p className="text-xs text-neutral-400">
+                {t('friendCount', { count: friends.length })}
+              </p>
+            </div>
           </div>
-          <span className="text-[11px] text-neutral-400">
-            {t('friendCount', { count: friends.length })}
-          </span>
+
+          <div className="flex items-center gap-2">
+            {favoriteCount > 0 && (
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-300"
+                title={t('status.favorite')}
+              >
+                <Heart size={12} fill="currentColor" aria-hidden="true" />
+                <span className="tabular-nums">{favoriteCount}</span>
+              </span>
+            )}
+            {averageRating != null && (
+              <span
+                className="content-friend-rating inline-flex items-center gap-1.5 rounded-full border border-amber-400/20 px-2.5 py-1 text-xs font-semibold tabular-nums"
+                aria-label={t('ratingLabel', { rating: formatRating(averageRating) })}
+                title={t('ratingLabel', { rating: formatRating(averageRating) })}
+              >
+                <Star size={12} fill="currentColor" aria-hidden="true" />
+                <span>{formatRating(averageRating)}</span>
+              </span>
+            )}
+          </div>
         </div>
 
-        <ul id={listId} className="flex flex-wrap items-stretch gap-1.5">
+        {/* Friends Grid */}
+        <ul
+          id={listId}
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        >
           {visibleFriends.map((friend) => {
             const status = STATUS_OPTIONS.find((option) => friend[option.field]);
             return (
-              <li key={friend.userId} className="max-w-full">
+              <li key={friend.userId} className="min-w-0">
                 <Link
                   href={`/profile/${encodeURIComponent(friend.user.username)}`}
-                  className="content-friend-row group flex h-full max-w-full items-center gap-2 rounded-lg px-2 py-1.5 transition-colors"
+                  className="content-friend-card group flex h-full items-center gap-3 rounded-xl border border-white/[0.07] px-3 py-2.5 transition-all duration-150 hover:border-white/20"
                 >
-                  <span className="content-friend-avatar relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-semibold text-neutral-300">
-                    {friend.user.picturePath ? (
-                      <Image
-                        src={friend.user.picturePath}
-                        alt=""
-                        fill
-                        sizes="28px"
-                        className="object-cover"
-                      />
-                    ) : (
-                      friend.user.username.charAt(0).toUpperCase()
-                    )}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex min-w-0 items-center gap-1 leading-tight">
-                      <span
-                        className="max-w-[8.5rem] truncate text-xs font-medium text-neutral-200 group-hover:text-white sm:max-w-[10.5rem]"
-                        title={friend.user.username}
-                      >
-                        {friend.user.username}
-                      </span>
-                      {friend.isFavorite && (
-                        <span className="shrink-0 text-rose-400" title={t('status.favorite')}>
-                          <Heart size={10} fill="currentColor" aria-hidden="true" />
-                          <span className="sr-only">{t('status.favorite')}</span>
-                        </span>
+                  {/* Avatar + Favorite Badge */}
+                  <div className="relative shrink-0">
+                    <span className="content-friend-avatar relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full text-sm font-semibold text-neutral-200 ring-1 ring-white/10 transition-all group-hover:ring-white/30">
+                      {friend.user.picturePath ? (
+                        <Image
+                          src={friend.user.picturePath}
+                          alt=""
+                          fill
+                          sizes="44px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        friend.user.username.charAt(0).toUpperCase()
                       )}
-                    </div>
-                    <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10px] leading-tight">
+                    </span>
+                    {friend.isFavorite && (
+                      <span
+                        className="absolute -bottom-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-rose-500 text-white ring-2 ring-neutral-950"
+                        title={t('status.favorite')}
+                      >
+                        <Heart size={9} fill="currentColor" aria-hidden="true" />
+                        <span className="sr-only">{t('status.favorite')}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Name, Status & Relative Time */}
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className="truncate text-sm font-semibold text-neutral-100 transition-colors group-hover:text-white"
+                      title={friend.user.username}
+                    >
+                      {friend.user.username}
+                    </p>
+                    <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] leading-none">
                       {status && (
                         <span
-                          className="content-friend-status inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap"
+                          className="content-friend-status inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 font-medium whitespace-nowrap"
                           data-status={status.key}
                         >
                           <status.Icon size={10} aria-hidden="true" />
                           <span>{t(`status.${status.key}`)}</span>
                         </span>
                       )}
-                      <span className="hidden truncate whitespace-nowrap text-neutral-500 sm:inline">
+                      <span className="truncate whitespace-nowrap text-neutral-500">
                         {formatActivityDate(friend.updatedAt)}
                       </span>
                     </div>
                   </div>
+
+                  {/* Rating */}
                   {friend.rating != null && (
                     <span
-                      className="content-friend-rating inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums leading-none"
+                      className="content-friend-rating inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold tabular-nums leading-none"
                       aria-label={t('ratingLabel', { rating: formatRating(friend.rating) })}
                       title={t('ratingLabel', { rating: formatRating(friend.rating) })}
                     >
-                      <Star size={10} fill="currentColor" aria-hidden="true" />
+                      <Star size={11} fill="currentColor" aria-hidden="true" />
                       <span>{formatRating(friend.rating)}</span>
                     </span>
                   )}
@@ -123,27 +173,29 @@ function FriendsPanel({ friends }: { friends: FriendActivity[] }) {
               </li>
             );
           })}
-          {friends.length > INITIAL_VISIBLE_FRIENDS && (
-            <li className="flex">
-              <button
-                type="button"
-                aria-expanded={expanded}
-                aria-controls={listId}
-                onClick={() => setExpanded((value) => !value)}
-                className="content-friends-toggle inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-neutral-400 transition-colors hover:text-neutral-100"
-              >
-                {expanded
-                  ? t('showLess')
-                  : t('showMore', { count: friends.length - INITIAL_VISIBLE_FRIENDS })}
-                {expanded ? (
-                  <ChevronUp size={13} aria-hidden="true" />
-                ) : (
-                  <ChevronDown size={13} aria-hidden="true" />
-                )}
-              </button>
-            </li>
-          )}
         </ul>
+
+        {/* Expand / Collapse Footer */}
+        {friends.length > INITIAL_VISIBLE_FRIENDS && (
+          <div className="mt-3.5 flex justify-center border-t border-white/[0.06] pt-3">
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={listId}
+              onClick={() => setExpanded((value) => !value)}
+              className="content-friends-toggle inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/10 px-4 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:border-white/25 hover:text-white"
+            >
+              {expanded
+                ? t('showLess')
+                : t('showMore', { count: friends.length - INITIAL_VISIBLE_FRIENDS })}
+              {expanded ? (
+                <ChevronUp size={14} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={14} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

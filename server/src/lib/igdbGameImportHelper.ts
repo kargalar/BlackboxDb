@@ -182,12 +182,13 @@ export async function ensureGameContentFromIgdb(
     await linkPlatforms(prisma, contentId, details.platforms);
   }
 
-  const companies: Array<{ name: string; companyRoleId: number }> = [];
+  const companies: Array<{ name: string; companyRoleId: number; igdbId?: number }> = [];
   if (details.developers) {
     companies.push(
       ...details.developers.map((developer) => ({
         name: developer.name,
         companyRoleId: 5,
+        igdbId: developer.id,
       })),
     );
   }
@@ -196,6 +197,7 @@ export async function ensureGameContentFromIgdb(
       ...details.publishers.map((publisher) => ({
         name: publisher.name,
         companyRoleId: 4,
+        igdbId: publisher.id,
       })),
     );
   }

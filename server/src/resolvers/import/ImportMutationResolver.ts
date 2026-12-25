@@ -27,12 +27,7 @@ import {
   parseSeriesCsv,
   mapCsvStatus,
 } from "../../lib/csvParser";
-import {
-  fetchLetterboxdWeeklyPopular,
-  fetchImdbWeeklyPopular,
-  fetchTmdbWeeklyPopular,
-} from "../../lib/popularScraper";
-import { dedupePopularListItems, PopularContentListItem } from "../../lib/popularContentList";
+import { fetchWeeklyPopularMovies } from "../../lib/popularScraper";
 import {
   findOrCreateContentFromTmdb,
   findOrCreateGameContent,
@@ -1353,33 +1348,7 @@ export class ImportMutationResolver {
         });
 
         logger.info("[ImportResolver] Fetching weekly popular movies from Letterboxd and IMDb...");
-        let letterboxdMovies: PopularContentListItem[] = [];
-        let imdbMovies: PopularContentListItem[] = [];
-
-        try {
-          letterboxdMovies = await fetchLetterboxdWeeklyPopular(50);
-        } catch (err) {
-          logger.error("[ImportResolver] Failed to fetch Letterboxd popular:", err);
-        }
-
-        try {
-          imdbMovies = await fetchImdbWeeklyPopular(50);
-        } catch (err) {
-          logger.error("[ImportResolver] Failed to fetch IMDb popular:", err);
-        }
-
-        let allMovies = [...letterboxdMovies, ...imdbMovies];
-
-        if (allMovies.length === 0) {
-          logger.info("[ImportResolver] Both primary sources failed or returned empty. Fetching from TMDB Weekly Trending...");
-          try {
-            allMovies = await fetchTmdbWeeklyPopular(50);
-          } catch (err) {
-            logger.error("[ImportResolver] Failed to fetch TMDB weekly popular:", err);
-          }
-        }
-
-        const uniqueMovies = dedupePopularListItems(allMovies);
+        const uniqueMovies = await fetchWeeklyPopularMovies(50);
 
         logger.info(`[ImportResolver] Found ${uniqueMovies.length} unique popular movies to process.`);
         

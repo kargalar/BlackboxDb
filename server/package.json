@@ -35,6 +35,14 @@
     "script:update-game-igdb": "tsx src/scripts/updateGameIgdbMetadata.ts",
     "script:fetch-popular-lists": "tsx src/scripts/fetchPopularContentLists.ts",
     "script:import-popular-lists": "tsx src/scripts/importPopularContentList.ts",
+    "script:import-music-chart": "tsx src/scripts/importChartMusicAlbums.ts",
+    "script:upgrade-music-covers": "tsx src/scripts/upgradeMusicCovers.ts",
+    "script:enrich-music-albums": "tsx src/scripts/enrichMusicAlbums.ts",
+    "script:enrich-music-barcode": "tsx src/scripts/enrichMusicBarcodeMetadata.ts",
+    "script:enrich-music-wikidata": "tsx src/scripts/enrichMusicWikidata.ts",
+    "script:enrich-music-spotify-links": "tsx src/scripts/enrichMusicStreamingLinks.ts",
+    "script:enrich-music-apple-links": "tsx src/scripts/enrichMusicStreamingLinks.ts --apple",
+    "script:enrich-music-release-dates": "tsx src/scripts/enrichMusicReleaseDates.ts",
     "script:import-games-csv": "tsx src/scripts/importGamesFromCsv.ts",
     "script:import-board-games-bgg": "tsx src/scripts/importBoardGamesFromBgg.ts",
     "script:import-movies-csv": "tsx src/scripts/importMoviesFromCsv.ts",
@@ -48,6 +56,7 @@
     "script:seed-catalog-translations": "tsx src/scripts/seedCatalogTranslations.ts",
     "script:backfill-movie-tv-studios": "tsx src/scripts/backfillMovieTvStudios.ts",
     "script:backfill-game-engines": "tsx src/scripts/backfillGameEngines.ts",
+    "script:expand-catalog": "tsx src/scripts/expandCatalogGraph.ts",
     "db:verify-search": "tsx scripts/verify-content-search.ts"
   },
   "keywords": [

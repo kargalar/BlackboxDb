@@ -6,25 +6,30 @@ import { gql } from '@apollo/client/core';
 import { X, Upload, CheckCircle, Image as ImageIcon, Monitor } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { getImageSource } from '@/lib/image-focus';
+import { getContentById, updateContent } from '@/services/adminService';
+import type { UnifiedContent } from '@/types/unified-content';
 
 const GET_CONTENT_IMAGES = gql`
-  query GetContentImages($contentId: String!, $contentType: String!) {
-    content(id: $contentId, contentType: $contentType) {
+  query GetContentImages($contentId: String!) {
+    content(id: $contentId) {
       id
       posterImageId
       backdropImageId
+      backdropUrl
       images {
         id
         type
         filePath
       }
-    }
-    me {
-      id
-      userContentPreferences(where: { contentId: { equals: $contentId } }) {
-        posterImageId
-        backdropImageId
+      screenshots {
+        id
+        imageUrl
       }
+    }
+    myContentImagePreference(contentId: $contentId) {
+      posterImageId
+      backdropImageId
     }
   }
 `;
@@ -36,12 +41,6 @@ const UPLOAD_ALTERNATIVE_IMAGE = gql`
       filePath
       type
     }
-  }
-`;
-
-const SET_DEFAULT_IMAGE = gql`
-  mutation SetContentDefaultImage($contentId: String!, $imageId: Int!, $type: String!) {
-    setContentDefaultImage(contentId: $contentId, imageId: $imageId, type: $type)
   }
 `;
 
@@ -69,34 +68,39 @@ interface ManageImagesModalProps {
   isOpen: boolean;
   onClose: () => void;
   contentId: string;
-  contentType: string;
   contentTitle: string;
+  onImagesChanged?: () => void;
 }
+
+type ContentImagesQuery = {
+  content: (Pick<UnifiedContent, 'backdropUrl' | 'images' | 'screenshots'> & {
+    posterImageId?: number | null;
+    backdropImageId?: number | null;
+  }) | null;
+  myContentImagePreference: { posterImageId: number | null; backdropImageId: number | null } | null;
+};
 
 export default function ManageImagesModal({
   isOpen,
   onClose,
   contentId,
-  contentType,
   contentTitle,
+  onImagesChanged,
 }: ManageImagesModalProps) {
   const translateUi = useUiTranslations('Ui');
   const [activeTab, setActiveTab] = useState<'poster' | 'backdrop'>('poster');
   const [isUploading, setIsUploading] = useState(false);
-  const [isUploadingFromScreenshot, setIsUploadingFromScreenshot] = useState(false);
+  const [isSettingDefault, setIsSettingDefault] = useState(false);
   const { user } = useAuth();
   const isAdminOrMod = user?.isAdmin || user?.isModerator;
 
-  const { data, loading, refetch } = useQuery<any>(GET_CONTENT_IMAGES, {
-    variables: { contentId, contentType },
+  const { data, loading, refetch } = useQuery<ContentImagesQuery>(GET_CONTENT_IMAGES, {
+    variables: { contentId },
     skip: !isOpen,
     fetchPolicy: 'network-only',
   });
 
   const [uploadAlternativeImage] = useMutation(UPLOAD_ALTERNATIVE_IMAGE, {
-    onCompleted: () => refetch(),
-  });
-  const [setContentDefaultImage] = useMutation(SET_DEFAULT_IMAGE, {
     onCompleted: () => refetch(),
   });
   const [setUserPreference] = useMutation(SET_USER_PREFERENCE, {
@@ -109,12 +113,13 @@ export default function ManageImagesModal({
   if (!isOpen) return null;
 
   const content = data?.content;
-  const userPref = data?.me?.userContentPreferences?.[0] || {};
+  const userPref = data?.myContentImagePreference;
 
-  const images = (content?.images || []).filter((img: any) => img.type === activeTab);
-  const screenshotImages = (content?.images || []).filter((img: any) => img.type === 'screenshot');
+  const images = (content?.images || []).filter((img) => img.type === activeTab);
+  const screenshots = content?.screenshots || [];
+  const backdropSource = getImageSource(content?.backdropUrl || '');
   const defaultImageId = activeTab === 'poster' ? content?.posterImageId : content?.backdropImageId;
-  const myPrefImageId = activeTab === 'poster' ? userPref.posterImageId : userPref.backdropImageId;
+  const myPrefImageId = activeTab === 'poster' ? userPref?.posterImageId : userPref?.backdropImageId;
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -139,13 +144,25 @@ export default function ManageImagesModal({
     }
   };
 
-  const handleSetDefault = async (imageId: number) => {
+  const handleSetDefault = async (filePath: string) => {
     try {
-      await setContentDefaultImage({ variables: { contentId, imageId, type: activeTab } });
+      setIsSettingDefault(true);
+      const current = await getContentById(contentId);
+      if (current.error || !current.data) throw new Error('Could not read content settings');
+      const result = await updateContent(contentId, {
+        [activeTab === 'poster' ? 'posterUrl' : 'backdropUrl']: filePath,
+        autoSelectHighestVotedMedia: false,
+        lockedFields: current.data.lockedFields ?? [],
+      });
+      if (result.error || !result.data) throw new Error('Could not save the default image');
+      onImagesChanged?.();
+      await refetch();
       toast.success(translateUi("varsayilan_resim_guncellendi_0f3de76"));
     } catch (error) {
       console.error(error);
       toast.error(translateUi("varsayilan_resim_guncellenemedi_e6041a7"));
+    } finally {
+      setIsSettingDefault(false);
     }
   };
 
@@ -154,9 +171,9 @@ export default function ManageImagesModal({
       const isRemoving = myPrefImageId === imageId;
 
       const newPosterPref =
-        activeTab === 'poster' ? (isRemoving ? null : imageId) : userPref.posterImageId;
+        activeTab === 'poster' ? (isRemoving ? null : imageId) : userPref?.posterImageId;
       const newBackdropPref =
-        activeTab === 'backdrop' ? (isRemoving ? null : imageId) : userPref.backdropImageId;
+        activeTab === 'backdrop' ? (isRemoving ? null : imageId) : userPref?.backdropImageId;
 
       await setUserPreference({
         variables: {
@@ -186,38 +203,6 @@ export default function ManageImagesModal({
     } catch (error: any) {
       console.error(error);
       toast.error(error.message || translateUi("resim_silinemedi_4a6b485"));
-    }
-  };
-
-  const handleUseScreenshotAsBackdrop = async (screenshotFilePath: string) => {
-    try {
-      setIsUploadingFromScreenshot(true);
-
-      // Fetch the screenshot image via proxy
-      const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(screenshotFilePath)}`;
-      const res = await fetch(proxyUrl);
-
-      if (!res.ok) {
-        throw new Error(`Fetch failed: ${res.statusText}`);
-      }
-
-      const blob = await res.blob();
-      const fileName = screenshotFilePath.split('/').pop() || 'screenshot-as-backdrop.jpg';
-      const file = new File([blob], fileName, { type: blob.type || 'image/jpeg' });
-
-      await uploadAlternativeImage({
-        variables: {
-          file,
-          contentId,
-          type: 'backdrop',
-        },
-      });
-      toast.success(translateUi("ekran_goruntusu_arkaplan_olarak_eklendi_c6413cb"));
-    } catch (error) {
-      console.error(error);
-      toast.error(translateUi("ekran_goruntusu_arkaplan_olarak_eklenemedi_c784d0a"));
-    } finally {
-      setIsUploadingFromScreenshot(false);
     }
   };
 
@@ -289,7 +274,7 @@ export default function ManageImagesModal({
                 </div>
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {images.map((img: any) => (
+                  {images.map((img) => (
                     <div
                       key={img.id}
                       className={`relative group rounded-xl overflow-hidden border-2 transition-colors ${img.id === defaultImageId ? 'border-primary-500' : 'border-transparent'}`}
@@ -321,7 +306,8 @@ export default function ManageImagesModal({
                       <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2 gap-2">
                         {img.id !== defaultImageId && isAdminOrMod && (
                           <button
-                            onClick={() => handleSetDefault(img.id)}
+                            onClick={() => handleSetDefault(img.filePath)}
+                            disabled={isSettingDefault}
                             className="w-full text-xs bg-white/10 hover:bg-primary-500 text-white py-1.5 rounded transition-colors"
                           >
                             {translateUi("varsayilan_yap_59f76d5")}
@@ -350,45 +336,48 @@ export default function ManageImagesModal({
               )}
 
               {/* Screenshot to Backdrop section - only in backdrop tab */}
-              {activeTab === 'backdrop' && screenshotImages.length > 0 && isAdminOrMod && (
+              {activeTab === 'backdrop' && screenshots.length > 0 && isAdminOrMod && (
                 <div className="mt-8">
                   <div className="mb-4 flex items-center gap-2">
                     <Monitor className="w-5 h-5 text-emerald-400" />
                     <h3 className="text-lg font-medium text-white">{translateUi("ekran_goruntulerinden_sec_7bc0395")}</h3>
-                    <span className="text-sm text-gray-400">({screenshotImages.length})</span>
+                    <span className="text-sm text-gray-400">({screenshots.length})</span>
                   </div>
                   <p className="text-sm text-gray-400 mb-4">
                     {translateUi("mevcut_ekran_goruntulerinden_birini_arkaplan_olarak_7b975d9")}
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    {screenshotImages.map((img: any) => (
-                      <button
-                        key={img.id}
-                        type="button"
-                        onClick={() => handleUseScreenshotAsBackdrop(img.filePath)}
-                        disabled={isUploadingFromScreenshot}
-                        className="relative group rounded-xl overflow-hidden border-2 border-transparent hover:border-emerald-500 transition-all duration-200 disabled:opacity-50"
-                      >
-                        <Image
-                          src={img.filePath}
-                          alt={translateUi("screenshot_60c152d")}
-                          width={1280}
-                          height={720}
-                          unoptimized
-                          className="w-full object-cover aspect-video"
-                        />
-                        <div className="absolute inset-0 bg-emerald-600/0 group-hover:bg-emerald-600/30 transition-colors duration-200 flex items-center justify-center">
-                          <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-white/90 dark:bg-gray-900/90 rounded-full px-3 py-1.5 shadow-lg text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                            {translateUi("arkaplan_olarak_kullan_2f91d3a")}
+                    {screenshots.map((screenshot) => {
+                      const isSelected = getImageSource(screenshot.imageUrl) === backdropSource;
+                      return (
+                        <button
+                          key={screenshot.id}
+                          type="button"
+                          onClick={() => handleSetDefault(screenshot.imageUrl)}
+                          disabled={isSettingDefault || isSelected}
+                          className={`relative group rounded-xl overflow-hidden border-2 transition-all duration-200 ${isSelected ? 'border-emerald-500' : 'border-transparent hover:border-emerald-500 disabled:opacity-50'}`}
+                        >
+                          <Image
+                            src={getImageSource(screenshot.imageUrl)}
+                            alt={translateUi("screenshot_60c152d")}
+                            width={1280}
+                            height={720}
+                            unoptimized
+                            className="w-full object-cover aspect-video"
+                          />
+                          <div className="absolute inset-0 bg-emerald-600/0 group-hover:bg-emerald-600/30 transition-colors duration-200 flex items-center justify-center">
+                            <div className={`transition-opacity duration-200 bg-white/90 dark:bg-gray-900/90 rounded-full px-3 py-1.5 shadow-lg text-xs font-medium text-emerald-700 dark:text-emerald-400 ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}`}>
+                              {translateUi(isSelected ? 'herkese_acik_varsayilan_b04e4f5' : 'arkaplan_olarak_kullan_2f91d3a')}
+                            </div>
                           </div>
-                        </div>
-                      </button>
-                    ))}
+                        </button>
+                      );
+                    })}
                   </div>
-                  {isUploadingFromScreenshot && (
+                  {isSettingDefault && (
                     <div className="mt-3 flex items-center gap-2 text-sm text-emerald-400">
                       <div className="w-4 h-4 border-2 border-emerald-400 rounded-full animate-spin border-t-transparent"></div>
-                      {translateUi("ekran_goruntusu_arkaplan_olarak_yukleniyor_c0279db")}
+                      {translateUi("gorsel_hazirlaniyor_d3e0cd9")}
                     </div>
                   )}
                 </div>

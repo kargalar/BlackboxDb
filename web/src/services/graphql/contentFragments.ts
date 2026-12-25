@@ -44,6 +44,73 @@ export const CONTENT_DETAIL_FIELDS = gql`
     venueCapacity
     tourName
     concertType
+    musicChartRank
+    musicAlbum {
+      artist
+      spotifyUrl
+      artworkSourceUrl
+      tracks {
+        title
+        spotifyUrl
+      }
+      chart {
+        source
+        asOf
+        streams
+      }
+      reference {
+        sourceUrl
+        releaseYear
+        article
+        releaseGroup
+      }
+      catalog {
+        source
+        sourceUrl
+        kind
+        releaseDate
+        label
+        coverUrl
+        barcode
+        country
+        copyrights
+        genres
+        formats
+        catalogNumbers
+        edition
+        exactEdition
+        additionalSources
+        originalReleaseDate
+        credits {
+          name
+          role
+          attributes
+          url
+          scope
+        }
+        tracks {
+          title
+          spotifyUrl
+          discNumber
+          trackNumber
+          durationMs
+          artists
+          explicit
+          isrcs
+          recordingUrl
+          lyricsUrl
+          deezerUrl
+          appleMusicUrl
+          credits {
+            name
+            role
+            attributes
+            url
+            scope
+          }
+        }
+      }
+    }
     setlist {
       order
       title

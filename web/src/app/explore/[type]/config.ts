@@ -61,4 +61,11 @@ export const CONTENT_CONFIG: Record<string, ContentTypeConfig> = {
     itemsPerPage: 24,
     icon: '🎭',
   },
+  music: {
+    title: 'Albümler',
+    subtitle: 'Müzik albümlerini keşfedin',
+    defaultQuery: '',
+    itemsPerPage: 24,
+    icon: '💿',
+  },
 };

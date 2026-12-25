@@ -13,6 +13,11 @@ import {
 import { GraphQLContext } from "../context";
 import { generateCompanySlug } from "../lib/slugUtils";
 import { CompanyType, CompanyContentType } from "../types/Company";
+import { logger } from "../lib/logger";
+import {
+  enqueueCompanyExpansion,
+  triggerBackgroundCatalogExpansion,
+} from "../services/CatalogExpansionService";
 
 async function countActiveCompanyContents(
   prisma: GraphQLContext["prisma"],
@@ -491,6 +496,14 @@ export class CompanyResolver {
     console.log(
       `${isAdmin ? "✅" : "⏳"} [Company] Created company "${company.name}" (pending: ${!isAdmin})`,
     );
+
+    if (isAdmin) {
+      void enqueueCompanyExpansion(prisma, company, 100)
+        .then(() => triggerBackgroundCatalogExpansion(prisma))
+        .catch((err) =>
+          logger.error(`[createCompany] Failed to enqueue catalog expansion:`, err),
+        );
+    }
 
     return {
       id: company.id,

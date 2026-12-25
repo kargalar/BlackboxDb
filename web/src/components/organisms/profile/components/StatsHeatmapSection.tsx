@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import type { SnakeCasedContentItem } from '../StatsTabTypes';
+import type { ProfileActivityDay } from '@/services/graphql/profile';
 import { buildHeatmapGrid, heatmapColor, getContentTypeName } from '../statsTabUtils';
 import { useTranslations, useLocale } from 'next-intl';
 import { formattingLocale } from '@/i18n/locales';
@@ -16,19 +17,27 @@ import {
 import { DayActivityInspector } from './HeatmapDayInspector';
 
 export interface StatsHeatmapSectionProps {
-  watched: {
+  watched?: {
     movies: SnakeCasedContentItem[];
     tv: SnakeCasedContentItem[];
     games: SnakeCasedContentItem[];
     books: SnakeCasedContentItem[];
   };
+  dayCounts?: ProfileActivityDay[];
   selectedDay?: string | null | undefined;
   onSelectDay?: (day: string | undefined) => void;
   variant?: 'compact' | 'detailed';
 }
 
+const EMPTY_WATCHED = { movies: [], tv: [], games: [], books: [] };
+
+function isConsumed(item: SnakeCasedContentItem) {
+  return Boolean(item.is_consumed ?? (item as any).isConsumed);
+}
+
 export function StatsHeatmapSection({
-  watched,
+  watched = EMPTY_WATCHED,
+  dayCounts,
   selectedDay: externalSelectedDay,
   onSelectDay,
   variant = 'detailed',
@@ -56,36 +65,26 @@ export function StatsHeatmapSection({
     }
   };
 
-  const isConsumed = (item: SnakeCasedContentItem): boolean =>
-    Boolean(item.is_consumed ?? (item as any).isConsumed);
-
   // All items across types
   const allFilteredItems = useMemo(() => {
-    const list = [
-      ...watched.movies,
-      ...watched.tv,
-      ...watched.games,
-      ...watched.books,
-    ];
+    const list = [...watched.movies, ...watched.tv, ...watched.games, ...watched.books];
     return onlyConsumed ? list.filter(isConsumed) : list;
-  }, [
-    watched.movies,
-    watched.tv,
-    watched.games,
-    watched.books,
-    onlyConsumed,
-  ]);
+  }, [watched.movies, watched.tv, watched.games, watched.books, onlyConsumed]);
 
   // Available years from user activities
   const availableYears = useMemo(() => {
     const years = new Set<number>();
-    for (const item of allFilteredItems) {
-      const year = getYearFromItem(item);
-      if (year) years.add(year);
+    if (dayCounts) {
+      for (const { day } of dayCounts) years.add(Number(day.slice(0, 4)));
+    } else {
+      for (const item of allFilteredItems) {
+        const year = getYearFromItem(item);
+        if (year) years.add(year);
+      }
     }
     const sorted = Array.from(years).sort((a, b) => b - a);
     return sorted.length > 0 ? sorted : [fallbackYear];
-  }, [allFilteredItems, fallbackYear]);
+  }, [allFilteredItems, dayCounts, fallbackYear]);
 
   const currentYear = availableYears.includes(selectedYear)
     ? selectedYear
@@ -108,6 +107,7 @@ export function StatsHeatmapSection({
 
   // Heatmap grid map for active items
   const heatmap = useMemo(() => {
+    if (dayCounts) return new Map(dayCounts.map(({ day, count }) => [day, count]));
     const dayKeys: string[] = [];
     for (const item of activeItems) {
       if (!item.user_date) continue;
@@ -116,7 +116,7 @@ export function StatsHeatmapSection({
       dayKeys.push(d.toISOString().slice(0, 10));
     }
     return buildHeatmapGrid(dayKeys);
-  }, [activeItems]);
+  }, [activeItems, dayCounts]);
 
   // Days in current selected year
   const yearDays = useMemo(() => {
@@ -132,7 +132,9 @@ export function StatsHeatmapSection({
   const selectedDay =
     externalSelectedDay !== undefined
       ? externalSelectedDay
-      : (internalSelectedDay?.startsWith(`${currentYear}-`) ? internalSelectedDay : null);
+      : internalSelectedDay?.startsWith(`${currentYear}-`)
+        ? internalSelectedDay
+        : null;
 
   const totalThisYear = useMemo(
     () => activeItems.filter((item) => getYearFromItem(item) === currentYear).length,
@@ -151,14 +153,7 @@ export function StatsHeatmapSection({
       games: countForType(watched.games),
       books: countForType(watched.books),
     };
-  }, [
-    watched.movies,
-    watched.tv,
-    watched.games,
-    watched.books,
-    currentYear,
-    onlyConsumed,
-  ]);
+  }, [watched.movies, watched.tv, watched.games, watched.books, currentYear, onlyConsumed]);
 
   // Monthly counts for distribution
   const monthlyCounts = useMemo(() => {
@@ -324,11 +319,7 @@ export function StatsHeatmapSection({
 
         {/* Detailed Mode: Media Type Breakdown */}
         {!isCompact && (
-          <MediaTypeBreakdown
-            typeStats={typeStats}
-            totalThisYear={totalThisYear}
-            t={t}
-          />
+          <MediaTypeBreakdown typeStats={typeStats} totalThisYear={totalThisYear} t={t} />
         )}
 
         {/* Detailed Mode: Monthly Distribution */}
@@ -454,10 +445,7 @@ function HeatmapGrid({
           {weeks.map((_, colIdx) => {
             const mp = monthPositions.find((m) => m.col === colIdx);
             return (
-              <div
-                key={colIdx}
-                className="w-3 flex-shrink-0 text-[9px] text-white/40 text-center"
-              >
+              <div key={colIdx} className="w-3 flex-shrink-0 text-[9px] text-white/40 text-center">
                 {mp ? mp.label : ''}
               </div>
             );
@@ -526,14 +514,11 @@ function HeatmapLegend({
 }) {
   return (
     <div
-      className={`flex items-center ${
-        showSummary ? 'justify-between' : 'justify-end'
-      } ml-8 pr-2`}
+      className={`flex items-center ${showSummary ? 'justify-between' : 'justify-end'} ml-8 pr-2`}
     >
       {showSummary && (
         <div className="text-xs font-medium text-white/70 bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">
-          {yearSummaryLabel}:{' '}
-          <span className="text-white font-bold">{totalItemsLabel}</span>
+          {yearSummaryLabel}: <span className="text-white font-bold">{totalItemsLabel}</span>
         </div>
       )}
 

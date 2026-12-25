@@ -33,6 +33,7 @@ export const LIST_BASIC_FIELDS = gql`
     contentType {
       id
       name
+      slug
     }
   }
 `;

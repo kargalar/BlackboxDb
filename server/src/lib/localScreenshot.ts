@@ -1,8 +1,13 @@
 import fs from "fs";
 import path from "path";
-import { randomBytes } from "crypto";
+import { createHash, randomBytes } from "crypto";
 
-const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15MB
+export const MAX_SCREENSHOT_FILE_SIZE_GB = 1;
+export const MAX_SCREENSHOT_FILE_SIZE_MB = MAX_SCREENSHOT_FILE_SIZE_GB * 1024;
+export const MAX_SCREENSHOT_FILE_SIZE = MAX_SCREENSHOT_FILE_SIZE_GB * 1024 * 1024 * 1024;
+export const MAX_SCREENSHOT_FILE_SIZE_LABEL = `${MAX_SCREENSHOT_FILE_SIZE_GB} GB`;
+
+export class ScreenshotFileError extends Error {}
 
 const CONTENT_TYPE_EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -49,29 +54,102 @@ export async function saveLocalScreenshot(
     buffer = fileInput;
   }
 
-  if (buffer.length === 0) {
-    throw new Error("Uploaded screenshot is empty");
+  return writeScreenshot(buffer, contentId?.trim() || "temp", randomBytes(16).toString("hex"));
+}
+
+export async function stageScreenshotUpload(
+  stream: AsyncIterable<Buffer>,
+  userId: string,
+  uploadId: string,
+  maxFileSize = MAX_SCREENSHOT_FILE_SIZE,
+): Promise<string> {
+  const directory = path.resolve(process.cwd(), "uploads/screenshots", "temp");
+  const temporaryPath = path.join(directory, `.${randomBytes(16).toString("hex")}.part`);
+  await fs.promises.mkdir(directory, { recursive: true });
+
+  const fileHandle = await fs.promises.open(temporaryPath, "wx");
+  const hash = createHash("sha256").update(`${userId}:${uploadId}:`);
+  const headerChunks: Buffer[] = [];
+  let headerLength = 0;
+  let size = 0;
+
+  try {
+    for await (const rawChunk of stream) {
+      const chunk = Buffer.isBuffer(rawChunk) ? rawChunk : Buffer.from(rawChunk);
+      size += chunk.length;
+      checkScreenshotSize(size, maxFileSize);
+
+      if (headerLength < 12) {
+        const needed = Math.min(chunk.length, 12 - headerLength);
+        headerChunks.push(chunk.subarray(0, needed));
+        headerLength += needed;
+      }
+
+      hash.update(chunk);
+      await fileHandle.write(chunk);
+    }
+
+    await fileHandle.close();
+
+    if ("truncated" in stream && (stream as { truncated?: boolean }).truncated) {
+      throw new ScreenshotFileError(`Screenshot size exceeds ${MAX_SCREENSHOT_FILE_SIZE_LABEL} limit`);
+    }
+
+    if (size === 0) throw new ScreenshotFileError("Uploaded screenshot is empty");
+
+    let mimeType: string;
+    try {
+      mimeType = detectImageMimeType(Buffer.concat(headerChunks, headerLength));
+    } catch (error) {
+      if (error instanceof Error) throw new ScreenshotFileError(error.message);
+      throw error;
+    }
+
+    const fileId = hash.digest("hex");
+    const filename = `${fileId}.${CONTENT_TYPE_EXTENSIONS[mimeType]}`;
+    const filePath = path.join(directory, filename);
+    // Only expose the finished file. Retrying the same upload writes to the same URL.
+    await fs.promises.rename(temporaryPath, filePath);
+    return `/uploads/screenshots/temp/${filename}`;
+  } catch (error) {
+    await fileHandle.close().catch(() => {});
+    throw error;
+  } finally {
+    await fs.promises.rm(temporaryPath, { force: true });
   }
-  if (buffer.length > MAX_FILE_SIZE) {
-    throw new Error("Screenshot size exceeds 15 MB limit");
+}
+
+function checkScreenshotSize(size: number, maxFileSize = MAX_SCREENSHOT_FILE_SIZE) {
+  if (size > maxFileSize) {
+    throw new ScreenshotFileError(`Screenshot size exceeds ${MAX_SCREENSHOT_FILE_SIZE_LABEL} limit`);
+  }
+}
+
+async function writeScreenshot(buffer: Buffer, folder: string, fileId: string) {
+  if (buffer.length === 0) throw new ScreenshotFileError("Uploaded screenshot is empty");
+  checkScreenshotSize(buffer.length);
+
+  let mimeType: string;
+  try {
+    mimeType = detectImageMimeType(buffer);
+  } catch (error) {
+    if (error instanceof Error) throw new ScreenshotFileError(error.message);
+    throw error;
   }
 
-  const mimeType = detectImageMimeType(buffer);
-  const ext = CONTENT_TYPE_EXTENSIONS[mimeType] || "jpg";
-  const fileId = randomBytes(16).toString("hex");
-  const finalFileName = `${fileId}.${ext}`;
-
-  const folder = contentId && contentId.trim() ? contentId.trim() : "temp";
-  const targetDir = path.resolve(process.cwd(), "uploads/screenshots", folder);
-  if (!fs.existsSync(targetDir)) {
-    fs.mkdirSync(targetDir, { recursive: true });
+  const filename = `${fileId}.${CONTENT_TYPE_EXTENSIONS[mimeType]}`;
+  const directory = path.resolve(process.cwd(), "uploads/screenshots", folder);
+  const filePath = path.join(directory, filename);
+  const temporaryPath = path.join(directory, `.${randomBytes(16).toString("hex")}.part`);
+  await fs.promises.mkdir(directory, { recursive: true });
+  try {
+    await fs.promises.writeFile(temporaryPath, buffer, { flag: "wx" });
+    // Only expose the finished file. Retrying the same upload writes to the same URL.
+    await fs.promises.rename(temporaryPath, filePath);
+  } finally {
+    await fs.promises.rm(temporaryPath, { force: true });
   }
-
-  const fullPath = path.join(targetDir, finalFileName);
-  fs.writeFileSync(fullPath, buffer);
-
-  const relativeUrl = `/uploads/screenshots/${folder}/${finalFileName}`;
-  return { filePath: fullPath, url: relativeUrl };
+  return { filePath, url: `/uploads/screenshots/${folder}/${filename}` };
 }
 
 export function moveLocalScreenshotToContentFolder(

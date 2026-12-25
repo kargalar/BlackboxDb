@@ -84,25 +84,50 @@ async function getAccessToken(signal?: AbortSignal): Promise<string> {
  * IGDB API'ye POST isteği gönder (Apicalypse query body)
  */
 async function igdbRequest<T>(endpoint: string, body: string, signal?: AbortSignal): Promise<T> {
-  const token = await getAccessToken(signal);
+  const maxRetries = 4;
 
-  const response = await fetch(`${IGDB_BASE_URL}/${endpoint}`, {
-    method: "POST",
-    headers: {
-      "Client-ID": getIgdbClientId(),
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "text/plain",
-    },
-    body,
-    signal,
-  });
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const token = await getAccessToken(signal);
 
-  if (!response.ok) {
+    const response = await fetch(`${IGDB_BASE_URL}/${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Client-ID": getIgdbClientId(),
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "text/plain",
+      },
+      body,
+      signal,
+    });
+
+    if (response.ok) {
+      return (await response.json()) as T;
+    }
+
+    const isRetryable =
+      response.status === 429 ||
+      response.status === 502 ||
+      response.status === 503 ||
+      response.status === 504;
+
+    if (isRetryable && attempt < maxRetries) {
+      const retryAfterSec = Number(response.headers.get("retry-after"));
+      const delayMs =
+        Number.isFinite(retryAfterSec) && retryAfterSec > 0
+          ? retryAfterSec * 1000
+          : Math.min(10_000, 600 * Math.pow(2, attempt));
+      logger.warn(
+        `[IgdbFetcher] Retryable HTTP ${response.status} on ${endpoint}; retrying in ${delayMs}ms (attempt ${attempt + 1}/${maxRetries})`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      continue;
+    }
+
     const text = await response.text();
     throw new Error(`IGDB API error ${response.status}: ${text}`);
   }
 
-  return (await response.json()) as T;
+  throw new Error(`IGDB API error: max retries exceeded for ${endpoint}`);
 }
 
 // ─── Raw IGDB Response Types ───
@@ -899,4 +924,74 @@ export async function fetchIgdbImages(
     logger.error(`[IgdbFetcher] Image fetch failed for game ${gameId}`, error);
     throw error;
   }
+}
+
+export function isIgdbConfigured(): boolean {
+  return Boolean(getIgdbClientId() && getIgdbClientSecret());
+}
+
+/**
+ * IGDB'de oyun şirketi arar; birebir isim eşleşmesini tercih eder.
+ */
+export async function searchIgdbCompany(
+  query: string,
+): Promise<{ id: number; name: string } | null> {
+  const trimmed = query.trim();
+  if (!trimmed || !isIgdbConfigured()) return null;
+
+  try {
+    const escaped = trimmed.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    const body = `search "${escaped}"; fields id, name; limit 10;`;
+    const results = await igdbRequest<Array<{ id: number; name: string }>>(
+      "companies",
+      body,
+    );
+
+    if (!results.length) return null;
+
+    const exact = results.find(
+      (item) => item.name.trim().toLowerCase() === trimmed.toLowerCase(),
+    );
+    return exact || results[0];
+  } catch (error) {
+    logger.error(`[IgdbFetcher] Company search failed for "${trimmed}"`, error);
+    return null;
+  }
+}
+
+/**
+ * IGDB'den bir şirkete (developer/publisher) ait tüm oyun ID'lerini filtresiz çeker.
+ */
+export async function fetchIgdbCompanyGameIds(
+  companyId: number,
+  delayMs = 280,
+): Promise<number[]> {
+  if (!isIgdbConfigured()) return [];
+
+  logger.info(`[IgdbFetcher] Fetching all game IDs for companyId=${companyId}`);
+  const gameIdSet = new Set<number>();
+  const pageSize = 500;
+  let offset = 0;
+
+  while (true) {
+    const body = `fields id; where involved_companies.company = ${companyId}; sort id asc; limit ${pageSize}; offset ${offset};`;
+    const results = await igdbRequest<Array<{ id: number }>>("games", body);
+
+    for (const item of results) {
+      if (typeof item.id === "number" && Number.isFinite(item.id)) {
+        gameIdSet.add(item.id);
+      }
+    }
+
+    if (results.length < pageSize) {
+      break;
+    }
+
+    offset += pageSize;
+    if (delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+
+  return Array.from(gameIdSet);
 }

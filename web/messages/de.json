@@ -689,6 +689,15 @@
       "clearRating": "Die Bewertung konnte nicht gelöscht werden",
       "rate": "Bewertung fehlgeschlagen",
       "readFormat": "Leseformat konnte nicht aktualisiert werden"
+    },
+    "quickTags": {
+      "addButton": "Tags hinzufügen",
+      "editButton": "Tags bearbeiten",
+      "dialogTitle": "Tags & Personen",
+      "dialogSubtitle": "Füge persönliche Tags hinzu oder markiere, mit wem du dies erlebt hast.",
+      "close": "Schließen",
+      "summary": "{tagCount} Tags · {userCount} Personen",
+      "saveFailed": "Tags konnten nicht gespeichert werden"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "Fernsehsendungen",
     "Games": "Spiele",
     "Books": "Bücher",
+    "BoardGames": "Brettspiele",
     "Music": "Musik",
+    "Concerts": "Konzerte",
+    "Theater": "Theater",
     "Stats": "Statistiken",
     "Lists": "Listen",
     "Reviews": "Rezensionen",
@@ -1211,7 +1223,11 @@
       "usernameLength": "Der Benutzername muss mindestens 3 Zeichen lang sein.",
       "updateError": "Profil konnte nicht aktualisiert werden.",
       "unexpected": "Es ist ein unerwarteter Fehler aufgetreten."
-    }
+    },
+    "recentSectionsTitle": "Abschnitte für letzte Aktivitäten",
+    "recentSectionsHelper": "Wähle aus, welche Kategorien auf deinem Profil-Starttab angezeigt werden.",
+    "recentVisible": "Sichtbar",
+    "recentHidden": "Ausgeblendet"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "Keine Änderungen vorgenommen",
       "featuredSaved": "Empfohlener Inhalt gespeichert",
       "featuredSaveError": "Empfohlener Inhalt konnte nicht gespeichert werden"
+    },
+    "boardGame": {
+      "title": "Letzte Brettspiele",
+      "empty": "Noch keine Brettspiele gespielt.",
+      "explore": "Brettspiele entdecken"
+    },
+    "concert": {
+      "title": "Letzte Konzerte",
+      "empty": "Noch keine Konzerte besucht.",
+      "explore": "Konzerte entdecken"
+    },
+    "theater": {
+      "title": "Letzte Theaterstücke",
+      "empty": "Noch keine Theaterstücke gesehen.",
+      "explore": "Theater entdecken"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "Jahr",
         "performer": "Künstler",
         "userTag": "Meine Tags",
-        "userTaggedPerson": "Markierte Personen"
+        "userTaggedPerson": "Markierte Personen",
+        "gameEngine": "Spiel-Engine"
       },
       "duration": {
         "avgGame": "Durchschnittliche Dauer (Min.)",
@@ -2692,6 +2724,20 @@
         "userTags": "Du hast noch keine Tags hinzugefügt",
         "userTaggedPeople": "Du hast noch keine Personen markiert",
         "noResults": "Keine passenden Ergebnisse"
+      },
+      "all": "Alle",
+      "showFilters": "Filter anzeigen",
+      "hideFilters": "Filter ausblenden",
+      "minPlaceholder": "Min.",
+      "maxPlaceholder": "Max.",
+      "startYearPlaceholder": "Von",
+      "endYearPlaceholder": "Bis",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "2010er",
+        "range2000s": "2000er",
+        "before2000": "Vor 2000"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "Geben Sie den Spielernamen ein",
     "yapim_ekibi_7087fb3": "👥 Produktionsteam",
     "kisi_adini_girin_d06df34": "Geben Sie den Kontaktnamen ein",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "Die Bildgröße muss weniger als 5 MB betragen.",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "Die Bildgröße muss weniger als 1 GB betragen.",
     "gorsel_yukleniyor_3d98135": "Bild wird geladen...",
     "gorsel_basariyla_yuklendi_108e82f": "Das Bild wurde erfolgreich hochgeladen.",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "Beim Laden des Bildes ist ein Fehler aufgetreten.",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "Visuelle Zitatszene (optional)",
     "atif_gorseli_751bc7d": "Zitatbild",
     "gorsel_sec_surukle_9fceffa": "Bild auswählen/ziehen",
-    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (max. 5 MB)",
+    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (max. 1 GB)",
     "atifi_kaldir_088a40b": "Namensnennung entfernen",
     "orijinal_baslik_402b5ea": "Originaltitel",
     "baslik_5fef031": "Titel",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "Vorschau",
     "hizala_28e63ee": "ausrichten",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "Zum Auswählen ziehen und ablegen oder klicken",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • Max. 10 MB",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • Max. 1 GB",
+    "screenshot_upload_formats": "PNG, JPG, WebP • Max. {maxSizeGb} GB • Sie können mehrere Dateien auswählen",
     "mevcut_gorsel_a9ee28a": "✅ Verfügbares Bild",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "Sie müssen zuerst den Namen der Person schreiben!",
     "tmdb_den_araniyor_738b7a3": "Suche in der TMDB...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "Zu welcher Liste möchten Sie deren Inhalt hinzufügen?",
     "ekli_2a2df47": "beigefügt",
     "resimleri_e7f6249": "Bilder",
-    "max_10mb_1abde06": "Maximal 10 MB •",
+    "max_10mb_1abde06": "Maximal 1 GB •",
     "secili_f684e9a": "Ausgewählt:",
     "turunde_e5b8351": "im Typ.",
     "senin_859936d": "Ihr:",
@@ -4221,6 +4268,76 @@
       "experimental": "Experimentell",
       "children": "Kindertheater",
       "other": "Andere"
+    }
+  },
+  "Music": {
+    "category": "Musik",
+    "albums": "Alben",
+    "description": "Entdecke Musikalben, Tracklists und Bewertungen.",
+    "albumDetails": "Albumdetails",
+    "artist": "Künstler",
+    "albumLink": "Spotify-Albumlink",
+    "tracks": "Titel",
+    "trackTitle": "Titelname",
+    "trackLink": "Spotify-Titellink",
+    "addTrack": "Titel hinzufügen",
+    "removeTrack": "Titel entfernen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "artistRequired": "Künstlername ist erforderlich",
+    "albumLinkRequired": "Ein gültiger Spotify-Albumlink ist erforderlich",
+    "trackRequired": "Mindestens ein Titel ist erforderlich",
+    "invalidTrack": "Jeder Titel muss einen Namen und einen gültigen Spotify-Link haben",
+    "listened": "Gehört",
+    "markListened": "Als gehört markieren",
+    "listenLater": "Später anhören",
+    "playerTitle": "Spotify-Player für {title}",
+    "openSpotify": "In Spotify öffnen",
+    "save": "Auf Spotify speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "Auf Spotify gespeichert",
+    "saveFailed": "Konnte nicht auf Spotify gespeichert werden",
+    "spotifySaveHint": "Verbinde Spotify, um dieses Album in deiner Bibliothek zu speichern.",
+    "catalog": {
+      "overviewIdentity": "{title} von {artist}.",
+      "overviewGenres": "Genres: {genres}.",
+      "genre": "Genre",
+      "trackCount": "Titel",
+      "streams": "{count, number} Streams",
+      "releaseDate": "Erscheinungsdatum",
+      "originalReleaseDate": "Erstveröffentlichung",
+      "format": "Format",
+      "edition": "Ausgabe",
+      "media": "Medien",
+      "catalogNumbers": "Katalognummern",
+      "barcode": "Barcode",
+      "country": "Land",
+      "alternateEdition": "Die angezeigten Veröffentlichungsdetails gehören möglicherweise zu einer anderen Ausgabe.",
+      "label": "Label",
+      "disc": "Disc {number}",
+      "findSpotify": "Auf Spotify finden",
+      "albumPlayer": "Album-Player"
+    },
+    "feedback": {
+      "lyricsTitle": "Songtexte",
+      "commentsTab": "Titelkommentare",
+      "loginToRate": "Melde dich an, um Titel zu bewerten.",
+      "loginToComment": "Melde dich an, um Titel zu kommentieren.",
+      "ratingFailed": "Titelbewertung konnte nicht gespeichert werden.",
+      "commentFailed": "Kommentar konnte nicht gespeichert werden.",
+      "loadFailed": "Titel-Feedback konnte nicht geladen werden.",
+      "ratingCount": "{count, number} Bewertungen",
+      "rateTrack": "{title} bewerten",
+      "writeComment": "Kommentar zu diesem Titel schreiben",
+      "editComment": "Kommentar bearbeiten",
+      "postComment": "Kommentar senden",
+      "saveComment": "Kommentar speichern",
+      "cancel": "Abbrechen",
+      "deleteComment": "Löschen",
+      "confirmDelete": "Löschen bestätigen",
+      "loadingComments": "Kommentare werden geladen...",
+      "noComments": "Noch keine Kommentare.",
+      "moreComments": "Weitere Kommentare laden"
     }
   }
 }

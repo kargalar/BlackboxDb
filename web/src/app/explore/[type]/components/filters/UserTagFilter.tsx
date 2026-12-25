@@ -52,13 +52,10 @@ export function UserTagFilter({
   return (
     <FilterSection
       title={t('labels.userTag')}
-      icon={<Tag className="w-4 h-4 text-emerald-400" />}
       isExpanded={isExpanded}
       onToggle={onToggleSection}
       activeCount={selectedTags.length}
-      totalCount={allTags.length}
       onClear={onClear}
-      colorClass="text-emerald-400"
     >
       {allTags.length > 0 && (
         <input
@@ -66,33 +63,33 @@ export function UserTagFilter({
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder={t('placeholders.userTag')}
-          className="w-full px-2 py-1.5 text-xs bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:border-white/20"
+          className="filter-search-input w-full px-2.5 py-1.5 text-xs placeholder:text-zinc-500"
         />
       )}
-      <div className="max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent space-y-1.5">
+      <div className="max-h-48 overflow-y-auto filter-scrollbar space-y-1 pr-0.5">
         {allTags.length === 0 ? (
-          <p className="text-sm text-white/30 py-2">{t('empty.userTags')}</p>
+          <p className="text-xs text-zinc-500 py-2">{t('empty.userTags')}</p>
         ) : filteredTags.length === 0 ? (
-          <p className="text-sm text-white/30 py-2">{t('empty.noResults')}</p>
+          <p className="text-xs text-zinc-500 py-2">{t('empty.noResults')}</p>
         ) : (
           filteredTags.map((tag) => {
             const count = filterCounts?.[tag] ?? 0;
             return (
               <label
                 key={tag}
-                className="flex items-center cursor-pointer group p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+                className="flex items-center cursor-pointer group px-1 py-1 rounded-md hover:bg-white/[0.04] transition-colors"
               >
                 <input
                   type="checkbox"
                   checked={selectedTags.includes(tag)}
                   onChange={() => onToggleTag(tag)}
-                  className="w-4 h-4 rounded border-emerald-500/50 bg-white/5 text-emerald-500 focus:ring-emerald-500/30 focus:ring-offset-0"
+                  className="filter-checkbox"
                 />
-                <span className="ml-2 text-sm text-white/70 group-hover:text-white transition-colors flex-1 truncate">
+                <span className="ml-2.5 text-[13px] text-zinc-300 group-hover:text-white transition-colors flex-1 truncate">
                   {tag}
                 </span>
                 {count > 0 && (
-                  <span className="text-xs text-white/30 bg-white/5 px-1.5 py-0.5 rounded-full">
+                  <span className="text-[11px] text-zinc-500 tabular-nums ml-1.5">
                     {count}
                   </span>
                 )}

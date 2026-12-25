@@ -3,8 +3,23 @@ import { useMemo, useState } from 'react';
 import InteractivePoster from '@/components/organisms/InteractivePoster';
 import { useHorizontalDragScroll } from '@/hooks/useHorizontalDragScroll';
 import type { Content } from '@/types/content';
-import { BookOpenText, Clapperboard, Gamepad2, Activity, Tv2 } from 'lucide-react';
-import type { ContentActionHandlers, ContentType, ItemStatesMap } from '../HomeTabTypes';
+import {
+  Activity,
+  BookOpenText,
+  Clapperboard,
+  Dices,
+  Disc3,
+  Gamepad2,
+  Mic2,
+  Theater,
+  Tv2,
+} from 'lucide-react';
+import type {
+  ContentActionHandlers,
+  ContentType,
+  ItemStatesMap,
+  ProfileContentTabName,
+} from '../HomeTabTypes';
 import { DEFAULT_ITEM_STATE } from '../HomeTabTypes';
 
 type ContinuingFilter = 'all' | ContentType;
@@ -12,7 +27,7 @@ type ContinuingFilter = 'all' | ContentType;
 interface ContinuingContentItem {
   content: Content;
   contentType: ContentType;
-  tabName: 'Movies' | 'TV' | 'Games' | 'Books';
+  tabName: ProfileContentTabName;
 }
 
 interface ContinuingContentSectionProps {
@@ -20,14 +35,18 @@ interface ContinuingContentSectionProps {
   itemStates: ItemStatesMap;
   isOwnProfile: boolean;
   handlers: ContentActionHandlers;
-  onShowAll?: (tabName: 'Movies' | 'TV' | 'Games' | 'Books') => void;
+  onShowAll?: (tabName: ProfileContentTabName) => void;
 }
 
-const FILTER_TAB_NAME_MAP: Record<ContentType, 'Movies' | 'TV' | 'Games' | 'Books'> = {
+const FILTER_TAB_NAME_MAP: Record<ContentType, ProfileContentTabName> = {
   movie: 'Movies',
   tv: 'TV',
   game: 'Games',
   book: 'Books',
+  'board-game': 'BoardGames',
+  music: 'Music',
+  concert: 'Concerts',
+  theater: 'Theater',
 };
 
 const TYPE_META: Record<
@@ -62,6 +81,30 @@ const TYPE_META: Record<
     pillClassName: 'border-white/10 bg-white/5 text-white/80',
     summaryClassName: 'border-white/10 bg-white/[0.03] text-white/80 hover:bg-white/[0.06]',
     icon: BookOpenText,
+  },
+  'board-game': {
+    label: 'Masa Oyunu',
+    pillClassName: 'border-white/10 bg-white/5 text-white/80',
+    summaryClassName: 'border-white/10 bg-white/[0.03] text-white/80 hover:bg-white/[0.06]',
+    icon: Dices,
+  },
+  music: {
+    label: 'Müzik',
+    pillClassName: 'border-white/10 bg-white/5 text-white/80',
+    summaryClassName: 'border-white/10 bg-white/[0.03] text-white/80 hover:bg-white/[0.06]',
+    icon: Disc3,
+  },
+  concert: {
+    label: 'Konser',
+    pillClassName: 'border-white/10 bg-white/5 text-white/80',
+    summaryClassName: 'border-white/10 bg-white/[0.03] text-white/80 hover:bg-white/[0.06]',
+    icon: Mic2,
+  },
+  theater: {
+    label: 'Tiyatro',
+    pillClassName: 'border-white/10 bg-white/5 text-white/80',
+    summaryClassName: 'border-white/10 bg-white/[0.03] text-white/80 hover:bg-white/[0.06]',
+    icon: Theater,
   },
 };
 

@@ -11,12 +11,14 @@ interface ContentActionsMenuProps {
   contentId: string;
   contentTitle: string;
   contentType: string;
+  onImagesChanged?: () => void;
 }
 
 export default function ContentActionsMenu({
   contentId,
   contentTitle,
   contentType,
+  onImagesChanged,
 }: ContentActionsMenuProps) {
   const translateUi = useUiTranslations('Ui');
   const [isOpen, setIsOpen] = useState(false);
@@ -111,8 +113,8 @@ export default function ContentActionsMenu({
         isOpen={isManageImagesOpen}
         onClose={() => setIsManageImagesOpen(false)}
         contentId={contentId}
-        contentType={contentType}
         contentTitle={contentTitle}
+        onImagesChanged={onImagesChanged}
       />
     </div>
   );

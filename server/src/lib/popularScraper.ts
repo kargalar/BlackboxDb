@@ -1,4 +1,5 @@
-import { PopularContentListItem } from "./popularContentList";
+import { dedupePopularListItems, PopularContentListItem } from "./popularContentList";
+import { logger } from "./logger";
 import { tmdbFetch } from "./tmdb/helpers";
 
 function delay(ms: number) {
@@ -33,14 +34,53 @@ function getHtmlAttr(tag: string, attr: string): string | null {
 }
 
 async function fetchText(url: string, headers: Record<string, string>) {
-  const response = await fetch(url, { headers });
-  const text = await response.text();
+  return retryWeeklyRequest(async () => {
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error(`HTTP ${response.status} for ${url}`);
+    }
+    return response.text();
+  });
+}
 
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status} for ${url}: ${text.slice(0, 160)}`);
+function networkCode(error: unknown) {
+  const e = error as { cause?: { code?: string }; code?: string };
+  return e?.cause?.code ?? e?.code;
+}
+
+async function retryWeeklyRequest<T>(request: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await request();
+    } catch (error) {
+      const transient = ["ECONNRESET", "ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET"]
+        .includes(networkCode(error) ?? "") || (error instanceof Error && error.name === "TimeoutError");
+      if (!transient || attempt >= 2) throw error;
+      await new Promise(resolve => setTimeout(resolve, 500 * 2 ** attempt));
+    }
+  }
+}
+
+export async function fetchWeeklyPopularMovies(limit: number) {
+  const issues: string[] = [];
+  async function load(name: string, fetchMovies: typeof fetchLetterboxdWeeklyPopular) {
+    try {
+      const movies = await fetchMovies(limit);
+      if (movies.length) return movies;
+      issues.push(`${name}: empty`);
+    } catch (error) {
+      logger.error(`[ImportResolver] Failed to fetch ${name} popular:`, error);
+      issues.push(`${name}: ${networkCode(error) ?? (error instanceof Error ? error.message : "failed")}`);
+    }
+    return [];
   }
 
-  return text;
+  const movies = await load("Letterboxd", fetchLetterboxdWeeklyPopular);
+  movies.push(...await load("IMDb", fetchImdbWeeklyPopular));
+  if (!movies.length) movies.push(...await load("TMDB", fetchTmdbWeeklyPopular));
+  if (!movies.length) throw new Error(`No weekly movies available. ${issues.join("; ")}`);
+  return dedupePopularListItems(movies);
 }
 
 function assertNotBlocked(source: string, html: string) {
@@ -274,9 +314,9 @@ export async function fetchTmdbWeeklyPopular(limit: number): Promise<PopularCont
   const items: PopularContentListItem[] = [];
 
   for (let page = 1; page <= pages && items.length < limit; page++) {
-    const data = await tmdbFetch<{ results: TmdbTrendingMovieResult[] }>(
-      `/trending/movie/week?language=en-US&page=${page}`
-    );
+    const data = await retryWeeklyRequest(() => tmdbFetch<{ results: TmdbTrendingMovieResult[] }>(
+      `/trending/movie/week?language=en-US&page=${page}`, AbortSignal.timeout(15000)
+    ));
 
     for (const movie of data.results || []) {
       const year = movie.release_date ? new Date(movie.release_date).getFullYear() : null;

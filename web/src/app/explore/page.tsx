@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { Route } from 'next';
-import { Dice5, Drama, Mic2 } from 'lucide-react';
+import { Dice5, Disc3, Drama, Mic2 } from 'lucide-react';
 import {
   FilmIcon,
   TvIcon,
@@ -17,6 +17,7 @@ import { useTranslations } from 'next-intl';
 export default function ExplorePage() {
   const { preferredContentTypes } = useUserPreferences();
   const t = useTranslations('Explore');
+  const tMusic = useTranslations('Music');
 
   const allContentTypes = [
     {
@@ -50,6 +51,13 @@ export default function ExplorePage() {
       description: t('categories.booksDesc'),
       href: '/explore/book' as Route,
       icon: BookIcon,
+    },
+    {
+      id: 'music',
+      title: tMusic('category'),
+      description: tMusic('description'),
+      href: '/explore/music' as Route,
+      icon: Disc3,
     },
     {
       id: 'board-games',

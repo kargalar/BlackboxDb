@@ -1,6 +1,7 @@
 import type { ContentTranslation } from '@/types/content-translation';
 import { AddContentFormData, INITIAL_FORM_DATA } from '@/app/add-content/types';
 import { sortByCreditOrder } from '@/lib/array-utils';
+import { musicAlbumFormData } from '@/lib/musicAlbum';
 
 export function mapContentToFormData(data: any): AddContentFormData {
   if (!data) return { ...INITIAL_FORM_DATA };
@@ -137,6 +138,7 @@ export function mapContentToFormData(data: any): AddContentFormData {
     venueCapacity: data.venueCapacity?.toString() ?? '',
     tourName: data.tourName ?? '',
     concertType: data.concertType ?? '',
+    musicAlbum: musicAlbumFormData(data.musicAlbum),
     setlist: Array.isArray(data.setlist)
       ? data.setlist.map((item: any, idx: number) => ({
           order: item.order ?? idx + 1,

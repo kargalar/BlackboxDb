@@ -689,6 +689,15 @@
       "clearRating": "Не удалось очистить рейтинг",
       "rate": "Не удалось оценить",
       "readFormat": "Не удалось обновить формат чтения."
+    },
+    "quickTags": {
+      "addButton": "Добавить теги",
+      "editButton": "Изменить теги",
+      "dialogTitle": "Теги и люди",
+      "dialogSubtitle": "Добавьте личные теги или отметьте, с кем вы это разделили.",
+      "close": "Закрыть",
+      "summary": "{tagCount} тегов · {userCount} чел.",
+      "saveFailed": "Не удалось сохранить теги"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "ТВ-шоу",
     "Games": "Игры",
     "Books": "Книги",
+    "BoardGames": "Настольные игры",
     "Music": "Музыка",
+    "Concerts": "Концерты",
+    "Theater": "Театр",
     "Stats": "Статистика",
     "Lists": "Списки",
     "Reviews": "Отзывы",
@@ -1211,7 +1223,11 @@
       "usernameLength": "Имя пользователя должно быть не менее 3 символов.",
       "updateError": "Не удалось обновить профиль.",
       "unexpected": "Произошла непредвиденная ошибка."
-    }
+    },
+    "recentSectionsTitle": "Разделы недавней активности",
+    "recentSectionsHelper": "Выберите, какие категории контента отображаются на главной вкладке профиля.",
+    "recentVisible": "Показано",
+    "recentHidden": "Скрыто"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "Никаких изменений не внесено",
       "featuredSaved": "Рекомендуемый контент сохранен.",
       "featuredSaveError": "Не удалось сохранить избранный контент."
+    },
+    "boardGame": {
+      "title": "Недавние настольные игры",
+      "empty": "Настольных игр пока нет.",
+      "explore": "Обзор настольных игр"
+    },
+    "concert": {
+      "title": "Недавние концерты",
+      "empty": "Посещённых концертов пока нет.",
+      "explore": "Обзор концертов"
+    },
+    "theater": {
+      "title": "Недавний театр",
+      "empty": "Просмотренных спектаклей пока нет.",
+      "explore": "Обзор театра"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "Год",
         "performer": "Исполнитель",
         "userTag": "Мои теги",
-        "userTaggedPerson": "Отмеченные люди"
+        "userTaggedPerson": "Отмеченные люди",
+        "gameEngine": "Игровой движок"
       },
       "duration": {
         "avgGame": "Средняя продолжительность (мин)",
@@ -2692,6 +2724,20 @@
         "userTags": "Вы ещё не добавили теги",
         "userTaggedPeople": "Вы ещё никого не отметили",
         "noResults": "Совпадений не найдено"
+      },
+      "all": "Все",
+      "showFilters": "Показать фильтры",
+      "hideFilters": "Скрыть фильтры",
+      "minPlaceholder": "Мин.",
+      "maxPlaceholder": "Макс.",
+      "startYearPlaceholder": "От",
+      "endYearPlaceholder": "До",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "2010-е",
+        "range2000s": "2000-е",
+        "before2000": "До 2000"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "Введите имя игрока",
     "yapim_ekibi_7087fb3": "👥Продюсерская группа",
     "kisi_adini_girin_d06df34": "Введите имя контакта",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "Размер изображения должен быть меньше 5 МБ.",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "Размер изображения должен быть меньше 1 ГБ.",
     "gorsel_yukleniyor_3d98135": "Загрузка изображения...",
     "gorsel_basariyla_yuklendi_108e82f": "Изображение успешно загружено.",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "Произошла ошибка при загрузке изображения.",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "Визуализация сцены цитирования (необязательно)",
     "atif_gorseli_751bc7d": "Изображение цитирования",
     "gorsel_sec_surukle_9fceffa": "Выбрать/перетащить изображение",
-    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (макс. 5 МБ)",
+    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (макс. 1 ГБ)",
     "atifi_kaldir_088a40b": "Удалить атрибуцию",
     "orijinal_baslik_402b5ea": "Оригинальное название",
     "baslik_5fef031": "Название",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "Предварительный просмотр",
     "hizala_28e63ee": "выровнять",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "Перетащите или щелкните, чтобы выбрать",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • Макс. 10 МБ",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • Макс. 1 ГБ",
+    "screenshot_upload_formats": "PNG, JPG, WebP • Макс. {maxSizeGb} ГБ • Вы можете выбрать несколько файлов.",
     "mevcut_gorsel_a9ee28a": "✅ Доступное изображение",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "Сначала необходимо написать имя человека!",
     "tmdb_den_araniyor_738b7a3": "Поиск в TMDB...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "В какой список вы хотите добавить его содержимое?",
     "ekli_2a2df47": "прикреплен",
     "resimleri_e7f6249": "картинки",
-    "max_10mb_1abde06": "Макс. 10 МБ •",
+    "max_10mb_1abde06": "Макс. 1 ГБ •",
     "secili_f684e9a": "Выбрано:",
     "turunde_e5b8351": "по типу.",
     "senin_859936d": "Ваш:",
@@ -4221,6 +4268,76 @@
       "experimental": "Experimental",
       "children": "Children's Theater",
       "other": "Other"
+    }
+  },
+  "Music": {
+    "category": "Музыка",
+    "albums": "Альбомы",
+    "description": "Исследуйте музыкальные альбомы, треклисты и оценки.",
+    "albumDetails": "Информация об альбоме",
+    "artist": "Исполнитель",
+    "albumLink": "Ссылка на альбом в Spotify",
+    "tracks": "Треки",
+    "trackTitle": "Название трека",
+    "trackLink": "Ссылка на трек в Spotify",
+    "addTrack": "Добавить трек",
+    "removeTrack": "Удалить трек",
+    "moveUp": "Вверх",
+    "moveDown": "Вниз",
+    "artistRequired": "Укажите исполнителя",
+    "albumLinkRequired": "Требуется корректная ссылка на альбом в Spotify",
+    "trackRequired": "Требуется хотя бы один трек",
+    "invalidTrack": "У каждого трека должны быть название и корректная ссылка Spotify",
+    "listened": "Прослушано",
+    "markListened": "Отметить прослушанным",
+    "listenLater": "Послушать позже",
+    "playerTitle": "Плеер Spotify для {title}",
+    "openSpotify": "Открыть в Spotify",
+    "save": "Сохранить в Spotify",
+    "saving": "Сохранение...",
+    "saved": "Сохранено в Spotify",
+    "saveFailed": "Не удалось сохранить в Spotify",
+    "spotifySaveHint": "Подключите Spotify, чтобы сохранить этот альбом в библиотеку.",
+    "catalog": {
+      "overviewIdentity": "{title} — {artist}.",
+      "overviewGenres": "Жанры: {genres}.",
+      "genre": "Жанр",
+      "trackCount": "Треков",
+      "streams": "{count, number} прослушиваний",
+      "releaseDate": "Дата релиза",
+      "originalReleaseDate": "Дата первого релиза",
+      "format": "Формат",
+      "edition": "Издание",
+      "media": "Носитель",
+      "catalogNumbers": "Каталожные номера",
+      "barcode": "Штрихкод",
+      "country": "Страна",
+      "alternateEdition": "Указанные сведения могут относиться к другому изданию.",
+      "label": "Лейбл",
+      "disc": "Диск {number}",
+      "findSpotify": "Найти в Spotify",
+      "albumPlayer": "Плеер альбома"
+    },
+    "feedback": {
+      "lyricsTitle": "Тексты песен",
+      "commentsTab": "Комментарии к треку",
+      "loginToRate": "Войдите, чтобы оценивать треки.",
+      "loginToComment": "Войдите, чтобы комментировать треки.",
+      "ratingFailed": "Не удалось сохранить оценку трека.",
+      "commentFailed": "Не удалось сохранить комментарий.",
+      "loadFailed": "Не удалось загрузить данные о треке.",
+      "ratingCount": "{count, number} оценок",
+      "rateTrack": "Оценить {title}",
+      "writeComment": "Напишите комментарий к этому треку",
+      "editComment": "Редактировать комментарий",
+      "postComment": "Отправить комментарий",
+      "saveComment": "Сохранить комментарий",
+      "cancel": "Отмена",
+      "deleteComment": "Удалить",
+      "confirmDelete": "Подтвердить удаление",
+      "loadingComments": "Загрузка комментариев...",
+      "noComments": "Комментариев пока нет.",
+      "moreComments": "Загрузить ещё"
     }
   }
 }

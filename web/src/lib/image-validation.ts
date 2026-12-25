@@ -12,17 +12,25 @@ export interface FileValidationResult {
  */
 export const VALID_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
-/**
- * Maximum file size in bytes (10 MB)
- */
-export const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10,485,760 bytes
+export const DEFAULT_MAX_IMAGE_FILE_SIZE_GB = 1;
+export const DEFAULT_MAX_IMAGE_FILE_SIZE_MB = DEFAULT_MAX_IMAGE_FILE_SIZE_GB * 1024;
+
+export function formatMaxImageFileSize(maxFileSizeMb: number): string {
+  if (maxFileSizeMb >= 1024 && maxFileSizeMb % 1024 === 0) {
+    return `${maxFileSizeMb / 1024} GB`;
+  }
+  return `${maxFileSizeMb} MB`;
+}
 
 /**
  * Validates an image file for upload
  * - Checks file type (JPG, PNG, WebP)
- * - Checks file size (max 10 MB)
+ * - Checks file size against the configured limit
  */
-export function validateImageFile(file: File): FileValidationResult {
+export function validateImageFile(
+  file: File,
+  maxFileSizeMb = DEFAULT_MAX_IMAGE_FILE_SIZE_MB
+): FileValidationResult {
   // Check file type
   if (!VALID_IMAGE_TYPES.includes(file.type as (typeof VALID_IMAGE_TYPES)[number])) {
     return {
@@ -31,11 +39,10 @@ export function validateImageFile(file: File): FileValidationResult {
     };
   }
 
-  // Check file size (10 MB)
-  if (file.size > MAX_FILE_SIZE) {
+  if (file.size > maxFileSizeMb * 1024 * 1024) {
     return {
       valid: false,
-      error: "Dosya boyutu 10 MB'den küçük olmalıdır",
+      error: `Dosya boyutu en fazla ${formatMaxImageFileSize(maxFileSizeMb)} olabilir`,
     };
   }
 

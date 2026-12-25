@@ -1,24 +1,28 @@
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useState, useRef } from 'react';
 import { AppUser } from '@/services/database/userService';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { uploadProfilePicture, uploadCoverPhoto } from '@/services/profileUploadService';
-import EditProfileDialog from './EditProfileDialog';
-import { ImageCropModal } from '@/components/molecules/ImageCropModal';
 import { useTranslations } from 'next-intl';
 import { BarChart3 } from 'lucide-react';
+
+const EditProfileDialog = dynamic(() => import('./EditProfileDialog'));
+const ImageCropModal = dynamic(() => import('@/components/molecules/ImageCropModal'));
 
 interface ProfileHeaderProps {
   user?: { id: string; username: string; email: string; picturePath?: string | null } | null;
   appUser: AppUser | null;
-  followersCount: number;
-  followingCount: number;
+  followersCount?: number;
+  followingCount?: number;
+  followPending?: boolean;
   isFollowing: boolean;
   handleFollow: () => void;
   handleUnfollow: () => void;
   isOwnProfile: boolean;
   onProfilePictureUpdated?: (newUrl: string) => void;
+  onProfileUpdated?: (updates: Partial<AppUser>) => void;
   consumedCounts?: {
     movies: number;
     tv: number;
@@ -35,10 +39,12 @@ export default function ProfileHeader({
   followersCount,
   followingCount,
   isFollowing,
+  followPending,
   handleFollow,
   handleUnfollow,
   isOwnProfile,
   onProfilePictureUpdated,
+  onProfileUpdated,
   consumedCounts,
   onTabChange,
   onEditFeatured,
@@ -91,10 +97,10 @@ export default function ProfileHeader({
   const bannerUrl = appUser?.coverPhotoUrl || null;
   const hasAnyConsumed = Boolean(
     consumedCounts &&
-      (consumedCounts.movies > 0 ||
-        consumedCounts.tv > 0 ||
-        consumedCounts.games > 0 ||
-        consumedCounts.books > 0)
+    (consumedCounts.movies > 0 ||
+      consumedCounts.tv > 0 ||
+      consumedCounts.games > 0 ||
+      consumedCounts.books > 0)
   );
 
   return (
@@ -209,11 +215,11 @@ export default function ProfileHeader({
                   <h1 className="text-3xl font-bold text-white">{displayName}</h1>
                   <div className="flex items-center gap-4">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-lg font-bold text-white">{followersCount}</span>
+                      <span className="text-lg font-bold text-white">{followersCount ?? '…'}</span>
                       <span className="text-sm text-white/50">{t('followers')}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-lg font-bold text-white">{followingCount}</span>
+                      <span className="text-lg font-bold text-white">{followingCount ?? '…'}</span>
                       <span className="text-sm text-white/50">{t('following')}</span>
                     </div>
                     {appUser?.contributionScore !== undefined && (
@@ -295,6 +301,7 @@ export default function ProfileHeader({
                 {!isOwnProfile ? (
                   <button
                     onClick={isFollowing ? handleUnfollow : handleFollow}
+                    disabled={followPending}
                     className={`px-6 py-2.5 rounded-xl font-semibold transition-all ${
                       isFollowing ? 'btn-secondary' : 'btn-gradient'
                     }`}
@@ -468,16 +475,17 @@ export default function ProfileHeader({
       )}
 
       {/* Edit Profile Dialog */}
-      {appUser && (
+      {appUser && showEditDialog && (
         <EditProfileDialog
           isOpen={showEditDialog}
           onClose={() => setShowEditDialog(false)}
           user={appUser}
           onProfileUpdated={(updates) => {
             console.log('✅ [ProfileHeader] Profile updated:', updates);
+            onProfileUpdated?.(updates);
             if (updates.username && updates.username !== appUser.username) {
               router.push(`/profile/${updates.username}`);
-            } else {
+            } else if (!onProfileUpdated) {
               // Reload the page to reflect changes
               window.location.reload();
             }

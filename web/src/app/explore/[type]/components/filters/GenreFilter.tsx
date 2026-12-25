@@ -1,5 +1,5 @@
-import { useTranslations as useUiTranslations } from 'next-intl';
-import { Clapperboard, Loader2 } from 'lucide-react';
+import { useTranslations, useTranslations as useUiTranslations } from 'next-intl';
+import { Loader2 } from 'lucide-react';
 import { FilterSection } from './FilterSection';
 import { useScrollableFilter } from './useScrollableFilter';
 import { LIST_GENRES } from '@/services/graphql/admin/adminCategories';
@@ -29,13 +29,13 @@ export function GenreFilter({
   isExpanded,
   onToggleSection,
   onToggleGenre,
-  onSelectAll,
   onClear,
   filterCounts,
   otherFilterId,
   contentTypeId,
 }: GenreFilterProps) {
   const translateUi = useUiTranslations('Ui');
+  const t = useTranslations('Explore.FilterSidebar');
   const {
     displayItems: genres,
     searchTerm,
@@ -53,103 +53,121 @@ export function GenreFilter({
     extraVariables: contentTypeId ? { contentTypeId } : {},
   });
 
+  const visibleGenres = genres.filter(
+    (genre) => !filterCounts || (filterCounts[genre.name] || 0) > 0
+  );
+  const isAllActive = selectedGenres.length === 0;
+  const isOtherSelected = selectedGenres.includes(otherFilterId);
+  const otherCount = filterCounts?.[otherFilterId] || 0;
+
   return (
     <FilterSection
-      title={translateUi("tur_ddf8cfa")}
-      icon={<Clapperboard className="w-4 h-4 text-violet-400" />}
+      title={translateUi('tur_ddf8cfa')}
       isExpanded={isExpanded}
       onToggle={onToggleSection}
       activeCount={selectedGenres.length}
-      totalCount={filterCounts ? Object.keys(filterCounts).length : initialGenres.length + 1}
       onClear={onClear}
-      colorClass="text-violet-400"
     >
-      <button
-        onClick={onSelectAll}
-        className="w-full text-left text-xs text-violet-400 hover:text-violet-300 px-1.5 py-1 hover:bg-violet-500/10 rounded transition-colors"
-      >
-        {translateUi("hepsini_sec_0a320e7")}
-      </button>
-      <input
-        type="text"
-        value={searchTerm}
-        onChange={(e) => handleSearchChange(e.target.value)}
-        placeholder={translateUi("tur_ara_d8340c7")}
-        className="w-full px-2 py-1.5 text-xs bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:border-white/20"
-      />
+      {initialGenres.length > 16 && (
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          placeholder={translateUi('tur_ara_d8340c7')}
+          className="filter-search-input w-full px-2.5 py-1.5 text-xs placeholder:text-zinc-500"
+        />
+      )}
+
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent space-y-1.5"
+        className="max-h-72 overflow-y-auto filter-scrollbar pr-0.5"
       >
-        {isSearching && genres.length === 0 ? (
+        {isSearching && visibleGenres.length === 0 ? (
           <div className="flex items-center justify-center py-3">
-            <Loader2 className="w-4 h-4 animate-spin text-white/40" />
-            <span className="ml-2 text-xs text-white/40">{translateUi("araniyor_1f83d73")}</span>
+            <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
+            <span className="ml-2 text-xs text-zinc-400">{translateUi('araniyor_1f83d73')}</span>
           </div>
-        ) : genres.length > 0 ? (
-          <>
-            {genres
-              .filter((genre) => !filterCounts || (filterCounts[genre.name] || 0) > 0)
-              .map((genre) => {
-                const count = filterCounts?.[genre.name] || 0;
-                return (
-                  <label
-                    key={genre.id}
-                    className="flex items-center cursor-pointer group p-1.5 rounded-lg hover:bg-white/5 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedGenres.includes(genre.id.toString())}
-                      onChange={() => onToggleGenre(genre.id.toString())}
-                      className="w-4 h-4 rounded border-violet-500/50 bg-white/5 text-violet-500 focus:ring-violet-500/30 focus:ring-offset-0"
-                    />
-                    <span className="ml-2 text-sm text-white/70 group-hover:text-white transition-colors flex-1">
-                      {genre.name}
-                    </span>
-                    {count > 0 && (
-                      <span className="text-xs text-white/30 bg-white/5 px-1.5 py-0.5 rounded-full">
-                        {count}
-                      </span>
-                    )}
-                  </label>
-                );
-              })}
-            {isLoadingMore && (
-              <div className="flex items-center justify-center py-2">
-                <Loader2 className="w-3 h-3 animate-spin text-white/30" />
-                <span className="ml-1 text-xs text-white/30">{translateUi("yukleniyor_317109f")}</span>
-              </div>
-            )}
-            {hasMore && !isLoadingMore && (
+        ) : visibleGenres.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {!searchTerm.trim() && (
               <button
-                onClick={loadMore}
-                className="w-full text-center text-xs text-violet-400 hover:text-violet-300 py-1.5 hover:bg-violet-500/10 rounded transition-colors"
+                type="button"
+                data-active={isAllActive}
+                onClick={onClear}
+                className="filter-chip px-2.5 py-1 text-xs leading-tight"
               >
-                {translateUi("daha_fazla_yukle_d36c840")}
+                {t('all')}
               </button>
             )}
-          </>
+
+            {visibleGenres.map((genre) => {
+              const idStr = genre.id.toString();
+              const isSelected = selectedGenres.includes(idStr);
+              const count = filterCounts?.[genre.name] || 0;
+
+              return (
+                <button
+                  key={genre.id}
+                  type="button"
+                  data-active={isSelected}
+                  onClick={() => onToggleGenre(idStr)}
+                  className="filter-chip px-2.5 py-1 text-xs leading-tight inline-flex items-center gap-1"
+                >
+                  <span>{genre.name}</span>
+                  {count > 0 && (
+                    <span
+                      className={`text-[10px] tabular-nums ${
+                        isSelected ? 'text-zinc-600' : 'text-zinc-500'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
+            {!searchTerm.trim() && (
+              <button
+                type="button"
+                data-active={isOtherSelected}
+                onClick={() => onToggleGenre(otherFilterId)}
+                className="filter-chip px-2.5 py-1 text-xs leading-tight inline-flex items-center gap-1 italic"
+              >
+                <span>{translateUi('diger_tursuz_ec9e607')}</span>
+                {otherCount > 0 && (
+                  <span
+                    className={`text-[10px] tabular-nums not-italic ${
+                      isOtherSelected ? 'text-zinc-600' : 'text-zinc-500'
+                    }`}
+                  >
+                    {otherCount}
+                  </span>
+                )}
+              </button>
+            )}
+          </div>
         ) : (
-          <p className="text-sm text-white/30 py-2">{translateUi("tur_bulunamadi_9fcb725")}</p>
+          <p className="text-xs text-zinc-500 py-2">{translateUi('tur_bulunamadi_9fcb725')}</p>
+        )}
+
+        {isLoadingMore && (
+          <div className="flex items-center justify-center py-2">
+            <Loader2 className="w-3 h-3 animate-spin text-zinc-400" />
+            <span className="ml-1 text-xs text-zinc-400">{translateUi('yukleniyor_317109f')}</span>
+          </div>
+        )}
+        {hasMore && !isLoadingMore && (
+          <button
+            type="button"
+            onClick={loadMore}
+            className="mt-2 text-xs text-rose-400 hover:text-rose-300 transition-colors"
+          >
+            {translateUi('daha_fazla_yukle_d36c840')}
+          </button>
         )}
       </div>
-      <label className="flex items-center cursor-pointer group p-1.5 rounded-lg hover:bg-white/5 transition-colors border-t border-white/5 mt-2 pt-2">
-        <input
-          type="checkbox"
-          checked={selectedGenres.includes(otherFilterId)}
-          onChange={() => onToggleGenre(otherFilterId)}
-          className="w-4 h-4 rounded border-violet-500/50 bg-white/5 text-violet-500 focus:ring-violet-500/30 focus:ring-offset-0"
-        />
-        <span className="ml-2 text-sm text-white/50 group-hover:text-white transition-colors flex-1 italic">
-          {translateUi("diger_tursuz_ec9e607")}
-        </span>
-        {(filterCounts?.[otherFilterId] || 0) > 0 && (
-          <span className="text-xs text-white/30 bg-white/5 px-1.5 py-0.5 rounded-full">
-            {filterCounts?.[otherFilterId]}
-          </span>
-        )}
-      </label>
     </FilterSection>
   );
 }

@@ -39,6 +39,8 @@ export function standardContentSearchOrder(
 ): Prisma.ContentOrderByWithRelationInput[] {
   const direction = options.sortOrder === "asc" ? "asc" : "desc";
   switch (options.sortBy) {
+    case "musicChart":
+      return [{ musicChartRank: { sort: direction === "desc" ? "asc" : "desc", nulls: "last" } }, { title: "asc" }, { id: "asc" }];
     case "popularity":
       return [
         { consumeCount: direction },
@@ -143,6 +145,7 @@ export async function getContentSearchPage(
       OR SIMILARITY(c.description, ${query}) > ${SEARCH_RELEVANCE.descriptionThreshold}
       OR c.title ILIKE ${pattern} OR c.original_title ILIKE ${pattern} OR c.isbn ILIKE ${pattern}
       OR c.venue_name ILIKE ${pattern} OR c.venue_city ILIKE ${pattern} OR c.tour_name ILIKE ${pattern} OR c.original_work ILIKE ${pattern}
+      OR (c.content_type_id = 5 AND c.music_album->>'artist' ILIKE ${pattern})
       OR EXISTS (SELECT 1 FROM unnest(c.alternative_titles) AS alt(title) WHERE alt.title ILIKE ${pattern})
       OR c.id IN (SELECT ct.content_id FROM content_translation ct WHERE ct.title ILIKE ${pattern})
       OR EXISTS (SELECT 1 FROM book_publication bp WHERE bp.content_id = c.id AND (bp.isbn ILIKE ${pattern} OR bp.title ILIKE ${pattern}))
@@ -179,6 +182,10 @@ export async function getContentSearchPage(
     add(Prisma.sql`c.created_at`);
   } else {
     switch (options.sortBy) {
+      case "musicChart":
+        add(Prisma.sql`c.music_chart_rank`, options.sortOrder === "asc" ? Prisma.sql`DESC` : Prisma.sql`ASC`, Prisma.sql`NULLS LAST`);
+        add(Prisma.sql`c.title`, Prisma.sql`ASC`);
+        break;
       case "rating":
         add(averageRating);
         add(Prisma.sql`c.total_rating_votes`);

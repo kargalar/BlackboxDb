@@ -13,6 +13,7 @@ import NotificationsMenu from '@/components/organisms/NotificationsMenu';
 
 export default function Header() {
   const translateUi = useUiTranslations('Ui');
+  const tMusic = useUiTranslations('Music');
   const { user, loading, signInWithGoogle, signOut, isPrivileged } = useAuth();
   const router = useRouter();
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -94,7 +95,8 @@ export default function Header() {
       else if (type === 'board-game') path = '/explore/board-game';
       else if (type === 'concert') path = '/explore/concert';
       else if (type === 'theater') path = '/explore/theater';
-      router.push(`${path}?search=${encodeURIComponent(searchQuery.trim())}` as any);
+      else if (type === 'music') path = '/explore/music';
+      router.push(`${path}?${type === 'music' ? 'q' : 'search'}=${encodeURIComponent(searchQuery.trim())}` as any);
       setShowSearchInput(false);
       setSearchQuery('');
     }
@@ -191,6 +193,7 @@ export default function Header() {
                   <option value="tv">{translateUi("tv_show_25e94eb")}</option>
                   <option value="game">{translateUi("game_e3e8284")}</option>
                   <option value="book">{translateUi("book_f69f233")}</option>
+                  <option value="music">{tMusic('category')}</option>
                 </select>
                 <input
                   id="search-input"

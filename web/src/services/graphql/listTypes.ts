@@ -18,6 +18,7 @@ export interface UserSearchResult {
 export interface UserListContentType {
   id: number;
   name: string;
+  slug?: string;
 }
 
 export interface UserListItem {

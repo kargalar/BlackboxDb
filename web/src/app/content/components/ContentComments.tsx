@@ -54,6 +54,7 @@ const GET_COMMENTS = gql`
       score
       userVote
       authorPlaytimeMinutes
+      authorTotalPlaytimeMinutes
       authorRating
       authorIsFavorite
       createdAt
@@ -82,6 +83,11 @@ const CREATE_COMMENT = gql`
       commentCount
       score
       userVote
+      authorPlaytimeMinutes
+      authorTotalPlaytimeMinutes
+      authorRating
+      authorIsFavorite
+      authorIsAbandoned
       createdAt
       author {
         id
@@ -203,6 +209,7 @@ interface Comment {
   score: number;
   userVote: number | null;
   authorPlaytimeMinutes: number | null;
+  authorTotalPlaytimeMinutes: number | null;
   authorRating: number | null;
   authorIsFavorite: boolean | null;
   createdAt: string;
@@ -359,9 +366,11 @@ export default function ContentComments({
   };
 
   // Load comments
-  const loadComments = useCallback(async () => {
+  const loadComments = useCallback(async (silent = false) => {
     const requestId = ++commentsLoadRequestId.current;
-    setLoading(true);
+    if (!silent) {
+      setLoading(true);
+    }
     try {
       console.log('💬 [ContentComments] Loading comments:', { contentId, sortBy });
       const { data } = await apolloClient.query<{ commentsByContent: Comment[] }>({
@@ -388,7 +397,7 @@ export default function ContentComments({
 
     // Listen for internal app events to refetch comments
     const handleRefetch = () => {
-      loadComments();
+      loadComments(true);
     };
 
     window.addEventListener('refetchComments', handleRefetch);
@@ -1085,7 +1094,11 @@ export default function ContentComments({
                     {comment.authorPlaytimeMinutes != null && (
                       <span className="flex items-center gap-1" title={t('tooltips.playtime')}>
                         <Clock size={13} />
-                        {formatPlaytime(comment.authorPlaytimeMinutes)}
+                        <span>
+                          {formatPlaytime(comment.authorPlaytimeMinutes)}
+                          {comment.authorTotalPlaytimeMinutes != null &&
+                            ` (${formatPlaytime(comment.authorTotalPlaytimeMinutes)})`}
+                        </span>
                       </span>
                     )}
                     <button

@@ -689,6 +689,15 @@
       "clearRating": "فشل في مسح التقييم.",
       "rate": "فشل في التقييم",
       "readFormat": "فشل في تحديث تنسيق القراءة."
+    },
+    "quickTags": {
+      "addButton": "ضيف تاجز",
+      "editButton": "عدّل التاجز",
+      "dialogTitle": "التاجز والأشخاص",
+      "dialogSubtitle": "ضيف تاجز شخصية أو مين شاركك التجربة دي.",
+      "close": "اقفل",
+      "summary": "{tagCount} تاج · {userCount} شخص",
+      "saveFailed": "مقدرناش نحفظ التاجز"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "البرامج التلفزيونية",
     "Games": "الألعاب",
     "Books": "الكتب",
+    "BoardGames": "ألعاب اللوح",
     "Music": "الموسيقى",
+    "Concerts": "الحفلات",
+    "Theater": "المسرح",
     "Stats": "الإحصائيات العامة",
     "Lists": "القوائم.",
     "Reviews": "المراجعات",
@@ -1211,7 +1223,11 @@
       "usernameLength": "اسم المستخدم لازم يكون على الأقل 3 أحرف.",
       "updateError": "فشل في تحديث الملف الشخصي.",
       "unexpected": "حدث خطأ مفاجئ."
-    }
+    },
+    "recentSectionsTitle": "أقسام آخر نشاط",
+    "recentSectionsHelper": "اختار الفئات اللي تظهر في الصفحة الرئيسية لبروفايلك.",
+    "recentVisible": "ظاهر",
+    "recentHidden": "مخفي"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "مش تغيير.",
       "featuredSaved": "المحتوى المميز محفوظ",
       "featuredSaveError": "ممكن ينقذ محتوى مميز"
+    },
+    "boardGame": {
+      "title": "آخر ألعاب الطاولة",
+      "empty": "لسه مفيش ألعاب طاولة اتلعبت.",
+      "explore": "استكشف ألعاب الطاولة"
+    },
+    "concert": {
+      "title": "آخر الحفلات",
+      "empty": "لسه مفيش حفلات حضرتها.",
+      "explore": "استكشف الحفلات"
+    },
+    "theater": {
+      "title": "آخر المسرحيات",
+      "empty": "لسه مفيش مسرحيات شوفتها.",
+      "explore": "استكشف المسرح"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "السنة",
         "performer": "الفنان",
         "userTag": "الوسوم بتاعتي",
-        "userTaggedPerson": "الناس اللي عملتلهم تاج"
+        "userTaggedPerson": "الناس اللي عملتلهم تاج",
+        "gameEngine": "محرك اللعبة"
       },
       "duration": {
         "avgGame": "متوسط المدة (min)",
@@ -2692,6 +2724,20 @@
         "userTags": "لسه ماضفتش أي وسوم",
         "userTaggedPeople": "لسه ماعملتش تاج لحد",
         "noResults": "مفيش نتايج مطابقة"
+      },
+      "all": "الكل",
+      "showFilters": "إظهار الفلاتر",
+      "hideFilters": "إخفاء الفلاتر",
+      "minPlaceholder": "أقل",
+      "maxPlaceholder": "أعلى",
+      "startYearPlaceholder": "من",
+      "endYearPlaceholder": "لحد",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "2010s",
+        "range2000s": "2000s",
+        "before2000": "قبل 2000"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "ادخل اسم اللاعب",
     "yapim_ekibi_7087fb3": "فريق الإنتاج",
     "kisi_adini_girin_d06df34": "ادخل اسم جهة الاتصال",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "حجم الصورة لازم يكون أقل من 5MB.",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "حجم الصورة لازم يكون أقل من 1GB.",
     "gorsel_yukleniyor_3d98135": "تحميل الصورة...",
     "gorsel_basariyla_yuklendi_108e82f": "الصورة رفعت بنجاح.",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "حدث عطل أثناء تحميل الصورة.",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "استشهاد المشهد Visual (اختياري)",
     "atif_gorseli_751bc7d": "صورة الاقتباس",
     "gorsel_sec_surukle_9fceffa": "اختار / اسحب الصورة",
-    "png_jpg_maks_5mb_bff61ca": "PNG، JPG (Max. 5MB)",
+    "png_jpg_maks_5mb_bff61ca": "PNG، JPG (Max. 1GB)",
     "atifi_kaldir_088a40b": "أزِل الإسناد",
     "orijinal_baslik_402b5ea": "العنوان الأصلي",
     "baslik_5fef031": "العنوان",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "معاينة",
     "hizala_28e63ee": "محاذاة",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "اسحب واسقط أو اضغط عشان تختار",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG، PNG، WebP  ماكس 10MB",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG، PNG، WebP  ماكس 1GB",
+    "screenshot_upload_formats": "PNG، JPG، WebP  Max {maxSizeGb}GB  ممكن تختار ملفات كتير.",
     "mevcut_gorsel_a9ee28a": "الصورة المتاحة",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "لازم تكتب اسم الشخص أولًا.",
     "tmdb_den_araniyor_738b7a3": "البحث عن TMDB...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "أي قائمة تريدين تضيفي محتوياتها؟",
     "ekli_2a2df47": "المرفقات",
     "resimleri_e7f6249": "الصور",
-    "max_10mb_1abde06": "ماكس 10MB",
+    "max_10mb_1abde06": "ماكس 1GB",
     "secili_f684e9a": "مختار:",
     "turunde_e5b8351": "في النوع.",
     "senin_859936d": "الـ:",
@@ -4221,6 +4268,76 @@
       "experimental": "Experimental",
       "children": "Children's Theater",
       "other": "Other"
+    }
+  },
+  "Music": {
+    "category": "مزيكا",
+    "albums": "ألبومات",
+    "description": "اكتشف ألبومات المزيكا وقوائم الأغاني والتقييمات.",
+    "albumDetails": "تفاصيل الألبوم",
+    "artist": "الفنان",
+    "albumLink": "لينك الألبوم على Spotify",
+    "tracks": "الأغاني",
+    "trackTitle": "اسم الأغنية",
+    "trackLink": "لينك الأغنية على Spotify",
+    "addTrack": "ضيف أغنية",
+    "removeTrack": "امسح الأغنية",
+    "moveUp": "اطلع لفوق",
+    "moveDown": "انزل لتحت",
+    "artistRequired": "اسم الفنان مطلوب",
+    "albumLinkRequired": "لازم لينك ألبوم Spotify صحيح",
+    "trackRequired": "لازم أغنية واحدة على الأقل",
+    "invalidTrack": "كل أغنية لازم يكون ليها اسم ولينك Spotify صحيح",
+    "listened": "سمعته",
+    "markListened": "علّم كمسموع",
+    "listenLater": "اسمعه بعدين",
+    "playerTitle": "مشغل Spotify لـ {title}",
+    "openSpotify": "افتح في Spotify",
+    "save": "احفظ في Spotify",
+    "saving": "بيتحفظ...",
+    "saved": "اتحفظ في Spotify",
+    "saveFailed": "مقدرناش نحفظه في Spotify",
+    "spotifySaveHint": "اربط Spotify عشان تحفظ الألبوم ده في مكتبتك.",
+    "catalog": {
+      "overviewIdentity": "{title} بتاع {artist}.",
+      "overviewGenres": "الأنواع: {genres}.",
+      "genre": "النوع",
+      "trackCount": "عدد الأغاني",
+      "streams": "{count, number} استماع",
+      "releaseDate": "تاريخ الإصدار",
+      "originalReleaseDate": "تاريخ أول إصدار",
+      "format": "الصيغة",
+      "edition": "النسخة",
+      "media": "الوسيط",
+      "catalogNumbers": "أرقام الكتالوج",
+      "barcode": "الباركود",
+      "country": "البلد",
+      "alternateEdition": "التفاصيل المعروضة ممكن تكون لنسخة تانية.",
+      "label": "شركة الإنتاج",
+      "disc": "اسطوانة {number}",
+      "findSpotify": "دوّر على Spotify",
+      "albumPlayer": "مشغل الألبوم"
+    },
+    "feedback": {
+      "lyricsTitle": "كلمات الأغاني",
+      "commentsTab": "تعليقات الأغنية",
+      "loginToRate": "سجل دخول عشان تقيّم الأغاني.",
+      "loginToComment": "سجل دخول عشان تعلّق على الأغاني.",
+      "ratingFailed": "التقييم متحفظش.",
+      "commentFailed": "التعليق متحفظش.",
+      "loadFailed": "مقدرناش نحمّل بيانات الأغنية.",
+      "ratingCount": "{count, number} تقييم",
+      "rateTrack": "قيّم {title}",
+      "writeComment": "اكتب تعليق عن الأغنية دي",
+      "editComment": "عدّل التعليق",
+      "postComment": "انشر التعليق",
+      "saveComment": "احفظ التعليق",
+      "cancel": "إلغاء",
+      "deleteComment": "مسح",
+      "confirmDelete": "تأكيد المسح",
+      "loadingComments": "بنحمّل التعليقات...",
+      "noComments": "لسه مفيش تعليقات.",
+      "moreComments": "حمّل تعليقات تانية"
     }
   }
 }

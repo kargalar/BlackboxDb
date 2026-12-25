@@ -8,7 +8,9 @@ export type ContentImageKind =
   | "person" | "company" | "season" | "episode" | "expansion"
   | "editor-pick" | "game";
 
-const MAX_FILE_SIZE = 15 * 1024 * 1024;
+const MAX_FILE_SIZE_GB = 1;
+const MAX_FILE_SIZE = MAX_FILE_SIZE_GB * 1024 * 1024 * 1024;
+const MAX_FILE_SIZE_ERROR = `Content image exceeds ${MAX_FILE_SIZE_GB} GB limit`;
 const UPLOADS_FOLDER = "content-images";
 const CONTENT_IMAGE_HOSTS = new Set([
   "image.tmdb.org",
@@ -85,7 +87,7 @@ async function readUpload(
       : fileInput;
     const buffer = Buffer.from(base64, "base64");
     if (buffer.length > MAX_FILE_SIZE)
-      throw new Error("Content image exceeds 15 MB limit");
+      throw new Error(MAX_FILE_SIZE_ERROR);
     return buffer;
   }
 
@@ -95,7 +97,7 @@ async function readUpload(
     const buffer = Buffer.from(chunk);
     size += buffer.length;
     if (size > MAX_FILE_SIZE)
-      throw new Error("Content image exceeds 15 MB limit");
+      throw new Error(MAX_FILE_SIZE_ERROR);
     chunks.push(buffer);
   }
   return Buffer.concat(chunks);
@@ -109,7 +111,7 @@ function writeLocalContentImage(
 ): { filePath: string; url: string } {
   if (buffer.length === 0) throw new Error("Content image is empty");
   if (buffer.length > MAX_FILE_SIZE)
-    throw new Error("Content image exceeds 15 MB limit");
+    throw new Error(MAX_FILE_SIZE_ERROR);
 
   const mimeType = detectImageMimeType(buffer);
   const extension = CONTENT_TYPE_EXTENSIONS[mimeType];
@@ -153,6 +155,18 @@ function isAllowedRemoteHost(hostname: string): boolean {
   return false;
 }
 
+const FETCH_RETRY_COUNT = 2;
+
+function describeFetchError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const cause = error.cause as { code?: unknown; message?: unknown } | undefined;
+  const details = [
+    cause?.code ? String(cause.code) : undefined,
+    cause?.message ? String(cause.message) : undefined,
+  ].filter(Boolean);
+  return details.length > 0 ? `${error.message} (${details.join(": ")})` : error.message;
+}
+
 async function fetchAllowedImage(
   url: URL,
   redirectsRemaining = 5,
@@ -168,10 +182,27 @@ async function fetchAllowedImage(
     );
   }
 
-  const response = await fetch(url, {
-    redirect: "manual",
-    signal: AbortSignal.timeout(20_000),
-  });
+  let response: Response | undefined;
+  for (let attempt = 0; attempt <= FETCH_RETRY_COUNT; attempt++) {
+    try {
+      response = await fetch(url, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(20_000),
+      });
+      break;
+    } catch (error) {
+      if (attempt === FETCH_RETRY_COUNT) {
+        throw new Error(
+          `Could not download content image from ${url.hostname}${url.pathname}: ${describeFetchError(error)}`,
+          { cause: error },
+        );
+      }
+      await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+    }
+  }
+  if (!response) {
+    throw new Error(`Could not download content image from ${url.hostname}${url.pathname}`);
+  }
   if (response.status < 300 || response.status >= 400) return response;
   if (redirectsRemaining === 0) {
     throw new Error("Content image exceeded the redirect limit");
@@ -281,7 +312,7 @@ export async function localizeContentImage(
 
   const contentLength = Number(response.headers.get("content-length") || 0);
   if (contentLength > MAX_FILE_SIZE) {
-    throw new Error("Content image exceeds 15 MB limit");
+    throw new Error(MAX_FILE_SIZE_ERROR);
   }
 
   return writeLocalContentImage(

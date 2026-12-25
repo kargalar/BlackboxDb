@@ -25,6 +25,7 @@ export interface AppUser {
   isAdmin?: boolean;
   isModerator?: boolean;
   contributionScore?: number;
+  hiddenProfileRecentTypes?: string[];
   createdAt: string;
   updatedAt?: string;
 }
@@ -110,7 +111,12 @@ export async function getAllAppUsers(): Promise<{ data: AppUser[]; error?: any }
 
 // Update user profile
 export async function updateUserProfile(
-  updates: Partial<Pick<AppUser, 'username' | 'bio' | 'picturePath' | 'location' | 'website'>>
+  updates: Partial<
+    Pick<
+      AppUser,
+      'username' | 'bio' | 'picturePath' | 'location' | 'website' | 'hiddenProfileRecentTypes'
+    >
+  >
 ): Promise<{ success: boolean; error?: any }> {
   try {
     console.log('✏️ [GraphQL] Updating profile:', updates);
@@ -123,6 +129,7 @@ export async function updateUserProfile(
         picturePath: updates.picturePath,
         location: updates.location,
         website: updates.website,
+        hiddenProfileRecentTypes: updates.hiddenProfileRecentTypes,
       },
     });
 

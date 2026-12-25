@@ -689,6 +689,15 @@
       "clearRating": "Failted to clear rating",
       "rate": "Failt to rate",
       "readFormat": "failed to update reading format"
+    },
+    "quickTags": {
+      "addButton": "Add tags",
+      "editButton": "Edit tags",
+      "dialogTitle": "Tags & People",
+      "dialogSubtitle": "Add your own tags or tag who you enjoy am with.",
+      "close": "Close",
+      "summary": "{tagCount} tags · {userCount} people",
+      "saveFailed": "No fit save tags"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "TV Shows",
     "Games": "Games",
     "Books": "books",
+    "BoardGames": "Board Games",
     "Music": "Music",
+    "Concerts": "Concerts",
+    "Theater": "Theater",
     "Stats": "Stats",
     "Lists": "Lists",
     "Reviews": "Reviews",
@@ -1211,7 +1223,11 @@
       "usernameLength": "bungalow must be at least 3 characters",
       "updateError": "fail to update profile",
       "unexpected": "An unexpected error occur"
-    }
+    },
+    "recentSectionsTitle": "Recent Activity Sections",
+    "recentSectionsHelper": "Choose which content category go show for your profile home tab.",
+    "recentVisible": "Visible",
+    "recentHidden": "Hidden"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "No changes",
       "featuredSaved": "Featured content saved",
       "featuredSaveError": "No fit save featured content"
+    },
+    "boardGame": {
+      "title": "Recent Board Games",
+      "empty": "Never play any board game yet.",
+      "explore": "Explore Board Games"
+    },
+    "concert": {
+      "title": "Recent Concerts",
+      "empty": "Never go any concert yet.",
+      "explore": "Explore Concerts"
+    },
+    "theater": {
+      "title": "Recent Theater",
+      "empty": "Never watch any theater play yet.",
+      "explore": "Explore Theater"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "Year",
         "performer": "Performer",
         "userTag": "My Tags",
-        "userTaggedPerson": "People Wey I Tag"
+        "userTaggedPerson": "People Wey I Tag",
+        "gameEngine": "Game Engine"
       },
       "duration": {
         "avgGame": "Normal duration (min)",
@@ -2692,6 +2724,20 @@
         "userTags": "You never add any tag yet",
         "userTaggedPeople": "You never tag anybody yet",
         "noResults": "Nothing match am"
+      },
+      "all": "All",
+      "showFilters": "Show filters",
+      "hideFilters": "Hide filters",
+      "minPlaceholder": "Min",
+      "maxPlaceholder": "Max",
+      "startYearPlaceholder": "Start",
+      "endYearPlaceholder": "End",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "2010s",
+        "range2000s": "2000s",
+        "before2000": "Before 2000"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "Enta player name",
     "yapim_ekibi_7087fb3": "Production Team",
     "kisi_adini_girin_d06df34": "Enter contact name",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "Image size must be less than 5MB",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "Image size must be less than 1GB",
     "gorsel_yukleniyor_3d98135": "Image loading...",
     "gorsel_basariyla_yuklendi_108e82f": "Di image don dey upload successfully",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "error dey happun as e dey load di image",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "Citation Scene Visual (Optional)",
     "atif_gorseli_751bc7d": "Citation Image",
     "gorsel_sec_surukle_9fceffa": "Select / Drag Image",
-    "png_jpg_maks_5mb_bff61ca": "PNG, AMG (Max 5MB)",
+    "png_jpg_maks_5mb_bff61ca": "PNG, AMG (Max 1GB)",
     "atifi_kaldir_088a40b": "Take out attribution",
     "orijinal_baslik_402b5ea": "Original title",
     "baslik_5fef031": "Title",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "preview",
     "hizala_28e63ee": "align",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "Drag and drop or click to select",
-    "jpg_png_webp_max_10mb_6dc15a7": "AMG, PNG, WebP • Max 10MB",
+    "jpg_png_webp_max_10mb_6dc15a7": "AMG, PNG, WebP • Max 1GB",
+    "screenshot_upload_formats": "PNG, AMG, WebP • Max {maxSizeGb}GB •You fit select multiple files",
     "mevcut_gorsel_a9ee28a": "₦ Available image",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "You must write di pesin name first!",
     "tmdb_den_araniyor_738b7a3": "Searching from TMDB",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "Wish list you wan add e contents to?",
     "ekli_2a2df47": "attached",
     "resimleri_e7f6249": "pictures",
-    "max_10mb_1abde06": "Max 10MB •",
+    "max_10mb_1abde06": "Max 1GB •",
     "secili_f684e9a": "Picked:",
     "turunde_e5b8351": "in type",
     "senin_859936d": "Your:",
@@ -4221,6 +4268,76 @@
       "experimental": "Experimental",
       "children": "Children's Theater",
       "other": "Other"
+    }
+  },
+  "Music": {
+    "category": "Music",
+    "albums": "Albums",
+    "description": "Check music albums, tracklist, and ratings.",
+    "albumDetails": "Album Details",
+    "artist": "Artist",
+    "albumLink": "Spotify Album Link",
+    "tracks": "Tracks",
+    "trackTitle": "Track Title",
+    "trackLink": "Spotify Track Link",
+    "addTrack": "Add Track",
+    "removeTrack": "Remove Track",
+    "moveUp": "Move Up",
+    "moveDown": "Move Down",
+    "artistRequired": "Artist name dey compulsory",
+    "albumLinkRequired": "Correct Spotify album link dey compulsory",
+    "trackRequired": "At least one track dey compulsory",
+    "invalidTrack": "Each track must get title and correct Spotify link",
+    "listened": "Don listen",
+    "markListened": "Mark say you listen",
+    "listenLater": "Listen Later",
+    "playerTitle": "Spotify player for {title}",
+    "openSpotify": "Open for Spotify",
+    "save": "Save for Spotify",
+    "saving": "Dey save...",
+    "saved": "Don save for Spotify",
+    "saveFailed": "No fit save for Spotify",
+    "spotifySaveHint": "Connect Spotify to save dis album for your library.",
+    "catalog": {
+      "overviewIdentity": "{title} by {artist}.",
+      "overviewGenres": "Genres: {genres}.",
+      "genre": "Genre",
+      "trackCount": "Tracks",
+      "streams": "{count, number} streams",
+      "releaseDate": "Release Date",
+      "originalReleaseDate": "Original Release Date",
+      "format": "Format",
+      "edition": "Edition",
+      "media": "Media",
+      "catalogNumbers": "Catalog Numbers",
+      "barcode": "Barcode",
+      "country": "Country",
+      "alternateEdition": "Release details wey dey show fit be another edition own.",
+      "label": "Label",
+      "disc": "Disc {number}",
+      "findSpotify": "Find am for Spotify",
+      "albumPlayer": "Album Player"
+    },
+    "feedback": {
+      "lyricsTitle": "Lyrics",
+      "commentsTab": "Track comments",
+      "loginToRate": "Sign in to rate tracks.",
+      "loginToComment": "Sign in to comment on tracks.",
+      "ratingFailed": "No fit save track rating.",
+      "commentFailed": "No fit save comment.",
+      "loadFailed": "No fit load track feedback.",
+      "ratingCount": "{count, number} ratings",
+      "rateTrack": "Rate {title}",
+      "writeComment": "Write comment about dis track",
+      "editComment": "Edit comment",
+      "postComment": "Post comment",
+      "saveComment": "Save comment",
+      "cancel": "Cancel",
+      "deleteComment": "Delete",
+      "confirmDelete": "Confirm delete",
+      "loadingComments": "Dey load comments...",
+      "noComments": "No comment yet.",
+      "moreComments": "Load more comments"
     }
   }
 }

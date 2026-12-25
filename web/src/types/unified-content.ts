@@ -210,6 +210,7 @@ export interface BookDetails {
 // ======================================
 
 import type { ConcertSetlistItem } from '@/lib/concertSetlist';
+import type { MusicAlbum } from '@/lib/musicAlbum';
 export type { ConcertSetlistItem } from '@/lib/concertSetlist';
 
 export type CatalogContentType =
@@ -219,7 +220,8 @@ export type CatalogContentType =
   | 'book'
   | 'board-game'
   | 'concert'
-  | 'theater';
+  | 'theater'
+  | 'music';
 
 type BggRelatedGame = { id: number; name: string; inbound: boolean };
 
@@ -271,6 +273,8 @@ export interface UnifiedContent {
   venueCapacity?: number | null;
   tourName?: string | null;
   concertType?: string | null;
+  musicAlbum?: MusicAlbum | null;
+  musicChartRank?: number | null;
   setlist?: ConcertSetlistItem[] | null;
   actCount?: number | null;
   intermissionCount?: number | null;

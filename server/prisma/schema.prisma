@@ -49,6 +49,7 @@ model AppUser {
   preferredGamePlatformId       Int?                       @map("preferred_game_platform_id")
   preferredGamePlatformIds      Int[]                      @default([]) @map("preferred_game_platform_ids")
   splitHomePopularSections      Boolean                    @default(false) @map("split_home_popular_sections")
+  hiddenProfileRecentTypes      String[]                   @default([]) @map("hidden_profile_recent_types")
   notifyOnFollows               Boolean                    @default(true) @map("notify_on_follows")
   notifyOnContentRequestUpdates Boolean                    @default(true) @map("notify_on_content_request_updates")
   notifyOnCommentVotes          Boolean                    @default(true) @map("notify_on_comment_votes")
@@ -85,6 +86,8 @@ model AppUser {
   emotionReactions              ContentEmotionReaction[]
   userContentPreferences        UserContentPreference[]
   userEpisodeLogs               UserEpisodeLog[]
+  musicTrackRatings             MusicTrackRating[]
+  musicTrackComments            MusicTrackComment[]
   userExpansionLogs             UserExpansionLog[]
   favoritePeople                UserFavoritePerson[]
   featuredContent               UserFeaturedContent[]
@@ -131,6 +134,7 @@ model Person {
   spotifyArtistUrl      String?                @map("spotify_artist_url")
   placeOfBirth          String?                @map("place_of_birth") @db.VarChar(255)
   isPending             Boolean                @default(false) @map("is_pending")
+  tmdbId                Int?                   @map("tmdb_id")
   createdAt             DateTime               @default(now()) @map("created_at")
   updatedAt             DateTime               @updatedAt @map("updated_at")
   tmdbPopularity        Float?                 @map("tmdb_popularity") @db.Real
@@ -140,6 +144,7 @@ model Person {
 
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "person_name_trgm_idx")
   @@index([isPending, name, id])
+  @@index([tmdbId])
   @@map("person")
 }
 
@@ -154,12 +159,16 @@ model Company {
   foundingYear     Int?                 @map("founding_year")
   defaultRoleIds   Int[]                @default([]) @map("default_role_ids")
   isPending        Boolean              @default(false) @map("is_pending")
+  tmdbId           Int?                 @map("tmdb_id")
+  igdbId           Int?                 @map("igdb_id")
   createdAt        DateTime             @default(now()) @map("created_at")
   updatedAt        DateTime             @updatedAt @map("updated_at")
   bookPublications BookPublication[]
   translations     CompanyTranslation[]
   contentCompanies ContentCompany[]
 
+  @@index([tmdbId])
+  @@index([igdbId])
   @@map("company")
 }
 
@@ -354,6 +363,8 @@ model Content {
   tourName                    String?                 @map("tour_name") @db.VarChar(255)
   concertType                 String?                 @map("concert_type") @db.VarChar(50)
   setlist                     Json?
+  musicAlbum                  Json?                   @map("music_album")
+  musicChartRank              Int?                    @map("music_chart_rank")
   actCount                    Int?                    @map("act_count")
   intermissionCount           Int?                    @map("intermission_count")
   stageFormat                 String?                 @map("stage_format") @db.VarChar(50)
@@ -446,6 +457,8 @@ model Content {
   episodes               TvEpisode[]
   seasons                TvSeason[]
   userContentLogs        UserContentLog[]
+  musicTrackRatings      MusicTrackRating[]
+  musicTrackComments     MusicTrackComment[]
   userContentPreferences UserContentPreference[]
   featuredBy             UserFeaturedContent[]
   editorPicks            EditorPick[]
@@ -726,6 +739,35 @@ model UserContentLog {
   @@index([userId, contentId, date(sort: Desc)])
   @@index([userId, date(sort: Desc), updatedAt(sort: Desc), id(sort: Desc)])
   @@map("user_content_log")
+}
+
+model MusicTrackRating {
+  albumId  String  @map("album_id") @db.VarChar(255)
+  trackKey String  @map("track_key") @db.VarChar(80)
+  userId   String  @map("user_id") @db.Uuid
+  rating   Decimal @db.Decimal(3, 1)
+  album    Content @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  user     AppUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([albumId, trackKey, userId])
+  @@index([userId])
+  @@map("music_track_rating")
+}
+
+model MusicTrackComment {
+  id        Int      @id @default(autoincrement())
+  albumId   String   @map("album_id") @db.VarChar(255)
+  trackKey  String   @map("track_key") @db.VarChar(80)
+  authorId  String   @map("author_id") @db.Uuid
+  body      String   @db.VarChar(3000)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  album     Content  @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  author    AppUser  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([albumId, trackKey, id(sort: Desc)])
+  @@index([authorId])
+  @@map("music_track_comment")
 }
 
 model ContentEmotionReaction {
@@ -1142,6 +1184,7 @@ model Discussion {
   isSpoiler     Boolean             @default(false) @map("is_spoiler")
   title         String?             @db.VarChar(255)
   description   String
+  authorPlaytimeAtReviewMinutes Int? @map("author_playtime_at_review_minutes")
   upvoteCount   Int                 @default(0) @map("upvote_count")
   downvoteCount Int                 @default(0) @map("downvote_count")
   commentCount  Int                 @default(0) @map("comment_count")
@@ -1404,4 +1447,26 @@ model UserScreenshotVote {
 enum SimilarityNodeType {
   content
   franchise
+}
+
+model CatalogExpansionTask {
+  id          Int       @id @default(autoincrement())
+  taskKey     String    @unique @map("task_key") @db.VarChar(255)
+  entityType  String    @map("entity_type") @db.VarChar(32)
+  source      String    @db.VarChar(32)
+  externalId  Int?      @map("external_id")
+  localId     String?   @map("local_id") @db.VarChar(255)
+  label       String?   @db.VarChar(255)
+  status      String    @default("PENDING") @db.VarChar(32)
+  priority    Int       @default(0)
+  attempts    Int       @default(0)
+  lastError   String?   @map("last_error") @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  startedAt   DateTime? @map("started_at")
+  completedAt DateTime? @map("completed_at")
+
+  @@index([status, priority, id])
+  @@index([entityType, status])
+  @@map("catalog_expansion_task")
 }

@@ -40,10 +40,35 @@ test("content media preparation", async (t) => {
     images: Array<{ type: string; filePath: string }> = [],
   ) {
     return {
-      contentScreenshot: { findMany: async () => screenshots },
+      contentScreenshot: {
+        findMany: async () => screenshots,
+        findFirst: async ({ where }: { where: { imageUrl: string } }) =>
+          screenshots.find(({ imageUrl }) => imageUrl === where.imageUrl) ?? null,
+      },
       contentImage: { findMany: async () => images },
     } as unknown as PrismaClient;
   }
+
+  await t.test("uses a saved screenshot as the primary backdrop without downloading it", async () => {
+    globalThis.fetch = async () => { throw new Error("Unexpected storage request"); };
+    const prepared = await prepareContentMedia(database([{ id: 42, imageUrl: TARGET_URL }]), CONTENT_ID, {
+      backdropUrl: `${TARGET_URL}#focus=25,75`,
+    }, true);
+    assert.equal(prepared.backdropUrl, `${TARGET_URL}#focus=25,75`);
+  });
+
+  await t.test("updates a staged screenshot backdrop to its persisted URL and keeps its focus on retry", async () => {
+    globalThis.fetch = async () => { throw new Error("Unexpected storage request"); };
+    const staged = "/uploads/screenshots/temp/backdrop.png";
+    await mkdir("uploads/screenshots/temp", { recursive: true });
+    await writeFile(staged.slice(1), PNG);
+    const input = { screenshots: [{ imageUrl: staged }], backdropUrl: `${staged}#focus=25,75` };
+    const prepared = await prepareContentMedia(database(), CONTENT_ID, input, false);
+    assert.equal(prepared.backdropUrl, `/uploads/screenshots/${CONTENT_ID}/backdrop.png#focus=25,75`);
+    assert.equal(prepared.backdropUrl, `${prepared.screenshots[0].imageUrl}#focus=25,75`);
+    assert.deepEqual(await readFile(prepared.screenshots[0].imageUrl.slice(1)), PNG);
+    assert.deepEqual(await prepareContentMedia(database(), CONTENT_ID, input, false), prepared);
+  });
 
   await t.test("performs no requests for unchanged legacy images", async () => {
     globalThis.fetch = async () => { throw new Error("Unexpected storage request"); };

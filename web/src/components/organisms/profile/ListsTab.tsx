@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Plus,
   Lock,
@@ -20,6 +20,10 @@ import {
   UserList,
 } from '@/services/graphql/list';
 import ProfileListCard from '@/components/organisms/profile/ProfileListCard';
+import ProfileContentTypeFilter, {
+  type ProfileContentTypeFilterValue,
+} from '@/components/organisms/profile/components/ProfileContentTypeFilter';
+import { resolveProfileContentTypeSlug } from '@/components/organisms/profile/profileContentUtils';
 import { useTranslations } from 'next-intl';
 
 interface ListsTabProps {
@@ -283,6 +287,8 @@ export default function ListsTab({ username, isOwnProfile }: ListsTabProps) {
   const [lists, setLists] = useState<UserList[]>([]);
   const [savedLists, setSavedLists] = useState<UserList[]>([]);
   const [activeTab, setActiveTab] = useState<'lists' | 'saved'>('lists');
+  const [selectedContentType, setSelectedContentType] =
+    useState<ProfileContentTypeFilterValue>('all');
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const t = useTranslations('ProfileListsTab');
@@ -319,6 +325,7 @@ export default function ListsTab({ username, isOwnProfile }: ListsTabProps) {
 
   useEffect(() => {
     setActiveTab('lists');
+    setSelectedContentType('all');
   }, [username]);
 
   const handleListCreated = (newList: UserList) => {
@@ -359,7 +366,41 @@ export default function ListsTab({ username, isOwnProfile }: ListsTabProps) {
     }
   };
 
-  const displayedLists = isOwnProfile && activeTab === 'saved' ? savedLists : lists;
+  const displayedLists = useMemo(
+    () => (isOwnProfile && activeTab === 'saved' ? savedLists : lists),
+    [isOwnProfile, activeTab, savedLists, lists]
+  );
+
+  const contentTypeCounts = useMemo(() => {
+    const counts: Partial<Record<ProfileContentTypeFilterValue, number>> = {
+      all: displayedLists.length,
+    };
+    for (const list of displayedLists) {
+      const slug = resolveProfileContentTypeSlug({
+        slug: list.contentType?.slug,
+        name: list.contentType?.name,
+        id: list.contentType?.id ?? list.contentTypeId,
+      });
+      if (slug) {
+        counts[slug] = (counts[slug] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }, [displayedLists]);
+
+  const filteredLists = useMemo(() => {
+    if (selectedContentType === 'all') {
+      return displayedLists;
+    }
+    return displayedLists.filter((list) => {
+      const slug = resolveProfileContentTypeSlug({
+        slug: list.contentType?.slug,
+        name: list.contentType?.name,
+        id: list.contentType?.id ?? list.contentTypeId,
+      });
+      return slug === selectedContentType;
+    });
+  }, [displayedLists, selectedContentType]);
 
   if (loading) {
     return (
@@ -419,10 +460,21 @@ export default function ListsTab({ username, isOwnProfile }: ListsTabProps) {
         </div>
       )}
 
+      {/* Content type filter */}
+      {displayedLists.length > 0 && (
+        <div className="mb-6">
+          <ProfileContentTypeFilter
+            selectedType={selectedContentType}
+            onChange={setSelectedContentType}
+            counts={contentTypeCounts}
+          />
+        </div>
+      )}
+
       {/* Lists Grid */}
-      {displayedLists.length > 0 ? (
+      {filteredLists.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {displayedLists.map((list) => (
+          {filteredLists.map((list) => (
             <ProfileListCard
               key={list.id}
               list={list}

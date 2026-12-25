@@ -689,6 +689,15 @@
       "clearRating": "Derecelendirme temizlenemedi",
       "rate": "Derecelendirilemedi",
       "readFormat": "Okuma biçimi güncellenemedi"
+    },
+    "quickTags": {
+      "addButton": "Etiket ekle",
+      "editButton": "Etiketleri düzenle",
+      "dialogTitle": "Etiketler ve Kişiler",
+      "dialogSubtitle": "Kişisel etiketler ekleyin veya kiminle deneyimlediğinizi etiketleyin.",
+      "close": "Kapat",
+      "summary": "{tagCount} etiket · {userCount} kişi",
+      "saveFailed": "Etiketler kaydedilemedi"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "TV Programları",
     "Games": "Oyunlar",
     "Books": "Kitaplar",
+    "BoardGames": "Masa Oyunları",
     "Music": "Müzik",
+    "Concerts": "Konserler",
+    "Theater": "Tiyatro",
     "Stats": "İstatistikler",
     "Lists": "Listeler",
     "Reviews": "Yorumlar",
@@ -1211,7 +1223,11 @@
       "usernameLength": "Kullanıcı adı en az 3 karakter olmalıdır.",
       "updateError": "Profil güncellenemedi.",
       "unexpected": "Beklenmeyen bir hata oluştu."
-    }
+    },
+    "recentSectionsTitle": "Son Aktivite Bölümleri",
+    "recentSectionsHelper": "Profil ana sekmenizde hangi içerik kategorilerinin görüneceğini seçin.",
+    "recentVisible": "Görünür",
+    "recentHidden": "Gizli"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "Hiçbir değişiklik yapılmadı",
       "featuredSaved": "Öne çıkan içerik kaydedildi",
       "featuredSaveError": "Öne çıkan içerik kaydedilemedi"
+    },
+    "boardGame": {
+      "title": "Son Kutu Oyunları",
+      "empty": "Henüz kutu oyunu oynanmadı.",
+      "explore": "Kutu Oyunlarını Keşfet"
+    },
+    "concert": {
+      "title": "Son Konserler",
+      "empty": "Henüz konsere gidilmedi.",
+      "explore": "Konserleri Keşfet"
+    },
+    "theater": {
+      "title": "Son Tiyatrolar",
+      "empty": "Henüz tiyatro izlenmedi.",
+      "explore": "Tiyatroları Keşfet"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "Yıl",
         "performer": "Sanatçı",
         "userTag": "Etiketlerim",
-        "userTaggedPerson": "Kişi Etiketlerim"
+        "userTaggedPerson": "Kişi Etiketlerim",
+        "gameEngine": "Oyun Motoru"
       },
       "duration": {
         "avgGame": "Ortalama oyun süresi (dk)",
@@ -2692,6 +2724,20 @@
         "userTags": "Henüz etiket eklemediniz",
         "userTaggedPeople": "Henüz kişi etiketi eklemediniz",
         "noResults": "Eşleşen sonuç bulunamadı"
+      },
+      "all": "Tümü",
+      "showFilters": "Filtreleri göster",
+      "hideFilters": "Filtreleri gizle",
+      "minPlaceholder": "Min",
+      "maxPlaceholder": "Maks",
+      "startYearPlaceholder": "Başlangıç",
+      "endYearPlaceholder": "Bitiş",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "2010'lar",
+        "range2000s": "2000'ler",
+        "before2000": "2000 öncesi"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "Oyuncu adını girin",
     "yapim_ekibi_7087fb3": "👥 Yapım Ekibi",
     "kisi_adini_girin_d06df34": "Kişi adını girin",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "Görsel boyutu 5MB'tan küçük olmalıdır.",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "Görsel boyutu 1GB'tan küçük olmalıdır.",
     "gorsel_yukleniyor_3d98135": "Görsel yükleniyor...",
     "gorsel_basariyla_yuklendi_108e82f": "Görsel başarıyla yüklendi.",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "Görsel yüklenirken bir hata oluştu.",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "Atıf Sahnesi Görseli (Opsiyonel)",
     "atif_gorseli_751bc7d": "Atıf Görseli",
     "gorsel_sec_surukle_9fceffa": "Görsel Seç / Sürükle",
-    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (Maks. 5MB)",
+    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (Maks. 1GB)",
     "atifi_kaldir_088a40b": "Atıfı kaldır",
     "orijinal_baslik_402b5ea": "Orijinal Başlık",
     "baslik_5fef031": "Başlık",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "Önizleme",
     "hizala_28e63ee": "Hizala",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "Sürükleyip bırakın veya tıklayarak seçin",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • Maks. 10MB",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • Maks. 1GB",
+    "screenshot_upload_formats": "PNG, JPG, WebP • En fazla {maxSizeGb} GB • Birden fazla dosya seçebilirsiniz",
     "mevcut_gorsel_a9ee28a": "✅ Mevcut görsel",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "Önce kişinin adını yazmalısınız!",
     "tmdb_den_araniyor_738b7a3": "TMDB'den aranıyor...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "içeriğini hangi listeye eklemek istiyorsunuz?",
     "ekli_2a2df47": "Ekli",
     "resimleri_e7f6249": "Resimleri",
-    "max_10mb_1abde06": "Maksimum 10MB •",
+    "max_10mb_1abde06": "Maksimum 1GB •",
     "secili_f684e9a": "Seçili:",
     "turunde_e5b8351": "türünde.",
     "senin_859936d": "Senin:",
@@ -4221,6 +4268,76 @@
       "experimental": "Deneysel",
       "children": "Çocuk Tiyatrosu",
       "other": "Diğer"
+    }
+  },
+  "Music": {
+    "category": "Müzik",
+    "albums": "Albümler",
+    "description": "Müzik albümlerini, parça listelerini ve puanlamaları keşfedin.",
+    "albumDetails": "Albüm Bilgileri",
+    "artist": "Sanatçı",
+    "albumLink": "Spotify Albüm Bağlantısı",
+    "tracks": "Parçalar",
+    "trackTitle": "Parça Adı",
+    "trackLink": "Spotify Parça Bağlantısı",
+    "addTrack": "Parça Ekle",
+    "removeTrack": "Parçayı Kaldır",
+    "moveUp": "Yukarı Taşı",
+    "moveDown": "Aşağı Taşı",
+    "artistRequired": "Sanatçı adı zorunludur",
+    "albumLinkRequired": "Geçerli bir Spotify albüm bağlantısı zorunludur",
+    "trackRequired": "En az bir parça zorunludur",
+    "invalidTrack": "Her parça bir başlık ve geçerli bir Spotify parça bağlantısı içermelidir",
+    "listened": "Dinlendi",
+    "markListened": "Dinledim",
+    "listenLater": "Sonra Dinle",
+    "playerTitle": "{title} için Spotify oynatıcısı",
+    "openSpotify": "Spotify'da Aç",
+    "save": "Spotify'a Kaydet",
+    "saving": "Kaydediliyor...",
+    "saved": "Spotify'a kaydedildi",
+    "saveFailed": "Spotify'a kaydedilemedi",
+    "spotifySaveHint": "Bu albümü kitaplığınıza kaydetmek için Spotify'ı bağlayın.",
+    "catalog": {
+      "overviewIdentity": "{artist} tarafından {title}.",
+      "overviewGenres": "Türler: {genres}.",
+      "genre": "Tür",
+      "trackCount": "Parça Sayısı",
+      "streams": "{count, number} dinlenme",
+      "releaseDate": "Yayın Tarihi",
+      "originalReleaseDate": "İlk Yayın Tarihi",
+      "format": "Format",
+      "edition": "Sürüm",
+      "media": "Medya",
+      "catalogNumbers": "Katalog Numaraları",
+      "barcode": "Barkod",
+      "country": "Ülke",
+      "alternateEdition": "Gösterilen yayın bilgileri alternatif bir sürüme ait olabilir.",
+      "label": "Plak Şirketi",
+      "disc": "Disk {number}",
+      "findSpotify": "Spotify'da Bul",
+      "albumPlayer": "Albüm Oynatıcısı"
+    },
+    "feedback": {
+      "lyricsTitle": "Şarkı Sözleri",
+      "commentsTab": "Parça yorumları",
+      "loginToRate": "Parçaları puanlamak için giriş yapın.",
+      "loginToComment": "Parçalara yorum yapmak için giriş yapın.",
+      "ratingFailed": "Parça puanı kaydedilemedi.",
+      "commentFailed": "Yorum kaydedilemedi.",
+      "loadFailed": "Parça bilgileri yüklenemedi.",
+      "ratingCount": "{count, number} puan",
+      "rateTrack": "{title} parçasına puan ver",
+      "writeComment": "Bu parça hakkında yorum yazın",
+      "editComment": "Yorumu düzenle",
+      "postComment": "Yorumu gönder",
+      "saveComment": "Yorumu kaydet",
+      "cancel": "İptal",
+      "deleteComment": "Sil",
+      "confirmDelete": "Silmeyi onayla",
+      "loadingComments": "Yorumlar yükleniyor...",
+      "noComments": "Henüz yorum yok.",
+      "moreComments": "Daha fazla yorum yükle"
     }
   }
 }

@@ -1,9 +1,3 @@
-/**
- * Component: EventCard
- *
- * Shared card component for live-event content types (`concert` and `theater`).
- */
-
 import type { Route } from 'next';
 import ContentCard from '@/components/atoms/ContentCard';
 import type { PosterRatingData } from '@/lib/poster-rating';
@@ -11,7 +5,7 @@ import ContentActionButtons from '@/components/atoms/shared/ContentActionButtons
 import ContentBadgesContainer from '@/components/atoms/shared/ContentBadges';
 import { useContentActions } from '@/hooks/useContentActions';
 
-export type EventContent = PosterRatingData & {
+type ReleaseContent = PosterRatingData & {
   id: string | number;
   title?: string;
   name?: string;
@@ -20,11 +14,12 @@ export type EventContent = PosterRatingData & {
   release_date?: string | null;
   venueName?: string | null;
   venueCity?: string | null;
+  artist?: string | null;
 };
 
-interface EventCardProps {
-  event: EventContent;
-  contentType: 'concert' | 'theater';
+interface ReleaseCardProps {
+  item: ReleaseContent;
+  contentType: 'concert' | 'theater' | 'music';
   size?: 'small' | 'medium' | 'large';
   className?: string;
   showActions?: boolean;
@@ -54,8 +49,8 @@ interface EventCardProps {
   useNextImage?: boolean;
 }
 
-export default function EventCard({
-  event,
+export default function ReleaseCard({
+  item,
   contentType,
   size = 'medium',
   className = '',
@@ -84,23 +79,22 @@ export default function EventCard({
   subtitleOverride = null,
   hasReview = false,
   useNextImage = false,
-}: EventCardProps) {
+}: ReleaseCardProps) {
   const activeConsumeLater = Boolean(
     viewerIsConsumeLater || isConsumeLater || watchLater || isWatchLater
   );
-  const eventTitle = event.title || event.name || '';
-  const rawDate = event.releaseDate || event.release_date;
+  const title = item.title || item.name || '';
+  const rawDate = item.releaseDate || item.release_date;
   const parsedYear = rawDate ? new Date(rawDate).getFullYear() : NaN;
   const year = Number.isFinite(parsedYear) ? String(parsedYear) : undefined;
-  const location = event.venueCity || event.venueName || undefined;
-  const defaultSubtitle = [year, location].filter(Boolean).join(' · ') || undefined;
+  const location = item.venueCity || item.venueName;
+  const defaultSubtitle = [year, item.artist || location].filter(Boolean).join(' · ') || undefined;
 
-  const eventId = typeof event.id === 'string' ? event.id : String(event.id);
-  const href = `/content/${contentType}/${eventId}` as Route;
+  const href = `/content/${contentType}/${item.id}` as Route;
 
   const { handleWatch, handleToggleFavorite, handleToggleWatchlist, handleToggleContinuing } =
     useContentActions({
-      contentId: event.id,
+      contentId: item.id,
       contentType,
       onWatch,
       onToggleFavorite,
@@ -111,13 +105,13 @@ export default function EventCard({
   const handleAddToList = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (onAddToList) onAddToList(event.id);
+    if (onAddToList) onAddToList(item.id);
   };
 
   const overlay = showActions ? (
     <ContentActionButtons
       size={size}
-      actionType={contentType === 'concert' ? 'attend' : 'watch'}
+      actionType={contentType === 'music' ? 'listen' : contentType === 'concert' ? 'attend' : 'watch'}
       contentType={contentType}
       isConsumed={viewerIsConsumed ?? isConsumed}
       isFavorite={viewerIsFavorite ?? isFavorite}
@@ -151,15 +145,16 @@ export default function EventCard({
   return (
     <ContentCard
       href={href}
-      title={eventTitle}
+      title={title}
       subtitle={subtitleOverride ?? defaultSubtitle}
-      posterSrc={event.posterUrl || null}
+      posterSrc={item.posterUrl || null}
       size={size}
       className={className}
       overlay={overlay}
       rightTop={badges}
-      communityRating={event}
-      useNextImage={useNextImage}
+      communityRating={item}
+      aspectClassName={contentType === 'music' ? 'aspect-square' : undefined}
+      useNextImage={useNextImage || (contentType === 'music' && item.posterUrl?.startsWith('https://i.scdn.co/image/') === true)}
     />
   );
 }

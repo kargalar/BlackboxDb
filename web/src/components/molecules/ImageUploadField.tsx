@@ -7,7 +7,7 @@ import { useTranslations as useUiTranslations } from 'next-intl';
  *
  * Requirements:
  * - 1.1: Display image with draggable and resizable crop overlay
- * - 3.2: Display error message for files larger than 10 MB
+ * - 3.2: Display error message for files larger than 1 GB
  * - 6.1-6.8: Support all image types with correct aspect ratios
  * - 8.1-8.4: Error handling for file validation
  */
@@ -41,6 +41,7 @@ interface ImageUploadFieldProps {
   onChange: (url: string) => void;
   onPendingUpload?: (pending: PendingImageUpload | null) => void; // Bekleyen upload bilgisi
   imageType: ImageType; // Required - determines aspect ratio
+  reuseDataUrl?: boolean;
   error?: string;
   required?: boolean;
 }
@@ -63,6 +64,7 @@ export default function ImageUploadField({
   onChange,
   onPendingUpload,
   imageType,
+  reuseDataUrl = false,
   error,
   required = false,
 }: ImageUploadFieldProps) {
@@ -87,10 +89,12 @@ export default function ImageUploadField({
   // Handle file selection - validate and open crop modal
   const handleSelectedFile = (file: File, alignmentSource: string | null = null) => {
     // Validate file using the validation utility
-    const validation = validateImageFile(file);
-    if (!validation.valid) {
-      setUploadError(validation.error || 'Dosya doğrulanamadı');
-      return;
+    if (!alignmentSource) {
+      const validation = validateImageFile(file);
+      if (!validation.valid) {
+        setUploadError(validation.error || 'Dosya doğrulanamadı');
+        return;
+      }
     }
 
     setUploadError('');
@@ -110,7 +114,7 @@ export default function ImageUploadField({
     if (
       imageType === 'backdrop' &&
       alignmentSourceRef.current &&
-      !alignmentSourceRef.current.startsWith('data:')
+      (reuseDataUrl || !alignmentSourceRef.current.startsWith('data:'))
     ) {
       onChange(withImageFocus(alignmentSourceRef.current, getImageFocus(processedBase64)));
       onPendingUpload?.(null);
@@ -205,7 +209,7 @@ export default function ImageUploadField({
 
     const toastId = toast.loading(translateUi("gorsel_hazirlaniyor_d3e0cd9"));
     try {
-      const source = cleanUrl.startsWith('data:')
+      const source = /^(?:\/uploads\/|data:|blob:)/.test(cleanUrl)
         ? cleanUrl
         : `/api/proxy-image?url=${encodeURIComponent(cleanUrl)}`;
       const response = await fetch(source);

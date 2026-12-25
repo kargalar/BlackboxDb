@@ -54,26 +54,19 @@ export async function prepareContentMedia<
     return result;
   }
 
-  async function resolveImage(
-    url: string,
-    preset: ContentImageKind,
-  ): Promise<string> {
-    if (
-      existingImages.some(
-        (image) =>
-          image.type === preset &&
-          getImageSource(image.filePath) === getImageSource(url),
-      )
-    ) {
-      return url;
-    }
-    return resolveUrl(url, preset);
+  function hasExistingImage(url: string, preset: ContentImageKind): boolean {
+    const source = getImageSource(url);
+    return existingImages.some(
+      (image) => image.type === preset && getImageSource(image.filePath) === source,
+    );
+  }
+
+  async function resolveImage(url: string, preset: ContentImageKind): Promise<string> {
+    return hasExistingImage(url, preset) ? url : resolveUrl(url, preset);
   }
 
   if (input.posterUrl)
     prepared.posterUrl = await resolveImage(input.posterUrl, "poster");
-  if (input.backdropUrl)
-    prepared.backdropUrl = await resolveImage(input.backdropUrl, "backdrop");
   if (input.images) {
     prepared.images = [];
     for (const image of input.images) {
@@ -128,6 +121,20 @@ export async function prepareContentMedia<
       );
       prepared.screenshots.push(...resolved);
     }
+  }
+  if (input.backdropUrl) {
+    const source = getImageSource(input.backdropUrl);
+    const screenshotIndex = input.screenshots?.findIndex(({ imageUrl }) => getImageSource(imageUrl) === source) ?? -1;
+    const savedScreenshot = isUpdate && !input.screenshots && !hasExistingImage(input.backdropUrl, "backdrop")
+      ? await prisma.contentScreenshot.findFirst({ where: { contentId, imageUrl: source }, select: { imageUrl: true } })
+      : existingScreenshots.find(({ imageUrl }) => getImageSource(imageUrl) === source);
+    const screenshotUrl = screenshotIndex >= 0
+      ? prepared.screenshots?.[screenshotIndex].imageUrl
+      : savedScreenshot?.imageUrl;
+    // Screenshot files are retained for edit history, so both records can share the stored image.
+    prepared.backdropUrl = screenshotUrl
+      ? getImageSource(screenshotUrl) + input.backdropUrl.slice(source.length)
+      : await resolveImage(input.backdropUrl, "backdrop");
   }
   if (input.expansions) {
     prepared.expansions = [];

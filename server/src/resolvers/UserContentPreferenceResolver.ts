@@ -1,9 +1,31 @@
-import { Resolver, Mutation, Arg, Ctx, Authorized, Int } from 'type-graphql';
+import { Resolver, Mutation, Query, ObjectType, Field, Arg, Ctx, Authorized, Int } from 'type-graphql';
 import { GraphQLContext } from '../context';
-import { requireAdminOrModerator } from '../lib/authGuard';
+import { requireAdminOrModerator, requireAuth } from '../lib/authGuard';
+
+@ObjectType()
+class ContentImagePreference {
+  @Field(() => Int, { nullable: true })
+  posterImageId: number | null;
+
+  @Field(() => Int, { nullable: true })
+  backdropImageId: number | null;
+}
 
 @Resolver()
 export class UserContentPreferenceResolver {
+  @Authorized()
+  @Query(() => ContentImagePreference, { nullable: true })
+  myContentImagePreference(
+    @Arg('contentId', () => String) contentId: string,
+    @Ctx() { prisma, user }: GraphQLContext
+  ): Promise<ContentImagePreference | null> {
+    requireAuth(user);
+    return prisma.userContentPreference.findUnique({
+      where: { userId_contentId: { userId: user.id, contentId } },
+      select: { posterImageId: true, backdropImageId: true },
+    });
+  }
+
   @Authorized()
   @Mutation(() => Boolean, {
     description: 'Set custom poster or backdrop preference for a content. Only for admins/moderators.',

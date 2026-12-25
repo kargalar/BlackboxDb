@@ -689,6 +689,15 @@
       "clearRating": "評価をクリアできませんでした",
       "rate": "評価できませんでした",
       "readFormat": "読み取り形式の更新に失敗しました"
+    },
+    "quickTags": {
+      "addButton": "タグを追加",
+      "editButton": "タグを編集",
+      "dialogTitle": "タグとユーザー",
+      "dialogSubtitle": "個人的なタグを追加したり、一緒に体験した人をタグ付けしたりできます。",
+      "close": "閉じる",
+      "summary": "{tagCount} 個のタグ · {userCount} 人",
+      "saveFailed": "タグの保存に失敗しました"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "テレビ番組",
     "Games": "ゲーム",
     "Books": "本",
+    "BoardGames": "ボードゲーム",
     "Music": "音楽",
+    "Concerts": "コンサート",
+    "Theater": "演劇",
     "Stats": "統計",
     "Lists": "リスト",
     "Reviews": "レビュー",
@@ -1211,7 +1223,11 @@
       "usernameLength": "ユーザー名は少なくとも 3 文字である必要があります。",
       "updateError": "プロファイルの更新に失敗しました。",
       "unexpected": "予期しないエラーが発生しました。"
-    }
+    },
+    "recentSectionsTitle": "最近のアクティビティ表示",
+    "recentSectionsHelper": "プロフィールのホームタブに表示するカテゴリを選択してください。",
+    "recentVisible": "表示",
+    "recentHidden": "非表示"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "変更はありません",
       "featuredSaved": "注目のコンテンツが保存されました",
       "featuredSaveError": "注目のコンテンツを保存できませんでした"
+    },
+    "boardGame": {
+      "title": "最近のボードゲーム",
+      "empty": "まだプレイしたボードゲームはありません。",
+      "explore": "ボードゲームを探す"
+    },
+    "concert": {
+      "title": "最近のコンサート",
+      "empty": "まだ参加したコンサートはありません。",
+      "explore": "コンサートを探す"
+    },
+    "theater": {
+      "title": "最近の演劇",
+      "empty": "まだ観劇した作品はありません。",
+      "explore": "演劇を探す"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "年",
         "performer": "出演者",
         "userTag": "マイタグ",
-        "userTaggedPerson": "タグ付けした人"
+        "userTaggedPerson": "タグ付けした人",
+        "gameEngine": "ゲームエンジン"
       },
       "duration": {
         "avgGame": "平均継続時間 (分)",
@@ -2692,6 +2724,20 @@
         "userTags": "まだタグが追加されていません",
         "userTaggedPeople": "まだ誰もタグ付けされていません",
         "noResults": "一致する結果がありません"
+      },
+      "all": "すべて",
+      "showFilters": "フィルターを表示",
+      "hideFilters": "フィルターを非表示",
+      "minPlaceholder": "最小",
+      "maxPlaceholder": "最大",
+      "startYearPlaceholder": "開始",
+      "endYearPlaceholder": "終了",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "2010年代",
+        "range2000s": "2000年代",
+        "before2000": "2000年以前"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "プレイヤー名を入力してください",
     "yapim_ekibi_7087fb3": "👥制作チーム",
     "kisi_adini_girin_d06df34": "連絡先名を入力してください",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "画像サイズは 5MB 未満である必要があります。",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "画像サイズは 1GB 未満である必要があります。",
     "gorsel_yukleniyor_3d98135": "画像を読み込み中...",
     "gorsel_basariyla_yuklendi_108e82f": "画像は正常にアップロードされました。",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "画像の読み込み中にエラーが発生しました。",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "引用シーンビジュアル (オプション)",
     "atif_gorseli_751bc7d": "引用画像",
     "gorsel_sec_surukle_9fceffa": "画像を選択/ドラッグ",
-    "png_jpg_maks_5mb_bff61ca": "PNG、JPG（最大5MB）",
+    "png_jpg_maks_5mb_bff61ca": "PNG、JPG（最大1GB）",
     "atifi_kaldir_088a40b": "帰属を削除する",
     "orijinal_baslik_402b5ea": "元のタイトル",
     "baslik_5fef031": "タイトル",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "プレビュー",
     "hizala_28e63ee": "整列する",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "ドラッグアンドドロップまたはクリックして選択します",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG、PNG、WebP • 最大 10MB",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG、PNG、WebP • 最大 1GB",
+    "screenshot_upload_formats": "PNG、JPG、WebP • 最大 {maxSizeGb}GB • 複数のファイルを選択できます",
     "mevcut_gorsel_a9ee28a": "✅ Available image",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "必ず相手の名前を先に書かないといけません！",
     "tmdb_den_araniyor_738b7a3": "TMDBから検索中...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "どのリストにその内容を追加しますか?",
     "ekli_2a2df47": "付属の",
     "resimleri_e7f6249": "写真",
-    "max_10mb_1abde06": "最大10MB •",
+    "max_10mb_1abde06": "最大1GB •",
     "secili_f684e9a": "選択済み:",
     "turunde_e5b8351": "タイプで。",
     "senin_859936d": "あなた:",
@@ -4221,6 +4268,76 @@
       "experimental": "Experimental",
       "children": "Children's Theater",
       "other": "Other"
+    }
+  },
+  "Music": {
+    "category": "音楽",
+    "albums": "アルバム",
+    "description": "音楽アルバム、トラックリスト、評価を探そう。",
+    "albumDetails": "アルバム詳細",
+    "artist": "アーティスト",
+    "albumLink": "Spotify アルバムリンク",
+    "tracks": "トラック",
+    "trackTitle": "トラック名",
+    "trackLink": "Spotify トラックリンク",
+    "addTrack": "トラックを追加",
+    "removeTrack": "トラックを削除",
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動",
+    "artistRequired": "アーティスト名は必須です",
+    "albumLinkRequired": "有効な Spotify アルバムリンクが必要です",
+    "trackRequired": "少なくとも1つのトラックが必要です",
+    "invalidTrack": "各トラックにはタイトルと有効な Spotify リンクが必要です",
+    "listened": "聴いた",
+    "markListened": "聴いたとしてマーク",
+    "listenLater": "後で聴く",
+    "playerTitle": "{title} の Spotify プレーヤー",
+    "openSpotify": "Spotify で開く",
+    "save": "Spotify に保存",
+    "saving": "保存中...",
+    "saved": "Spotify に保存しました",
+    "saveFailed": "Spotify に保存できませんでした",
+    "spotifySaveHint": "このアルバムをライブラリに保存するには Spotify を連携してください。",
+    "catalog": {
+      "overviewIdentity": "{artist} の「{title}」。",
+      "overviewGenres": "ジャンル: {genres}。",
+      "genre": "ジャンル",
+      "trackCount": "トラック数",
+      "streams": "{count, number} 回再生",
+      "releaseDate": "発売日",
+      "originalReleaseDate": "初回発売日",
+      "format": "フォーマット",
+      "edition": "エディション",
+      "media": "メディア",
+      "catalogNumbers": "カタログ番号",
+      "barcode": "バーコード",
+      "country": "国",
+      "alternateEdition": "表示されているリリース情報は別のエディションのものかもしれません。",
+      "label": "レーベル",
+      "disc": "ディスク {number}",
+      "findSpotify": "Spotify で検索",
+      "albumPlayer": "アルバムプレーヤー"
+    },
+    "feedback": {
+      "lyricsTitle": "歌詞",
+      "commentsTab": "トラックのコメント",
+      "loginToRate": "トラックを評価するにはログインしてください。",
+      "loginToComment": "トラックにコメントするにはログインしてください。",
+      "ratingFailed": "評価を保存できませんでした。",
+      "commentFailed": "コメントを保存できませんでした。",
+      "loadFailed": "トラックのフィードバックを読み込めませんでした。",
+      "ratingCount": "{count, number} 件の評価",
+      "rateTrack": "{title} を評価",
+      "writeComment": "このトラックへのコメントを書く",
+      "editComment": "コメントを編集",
+      "postComment": "コメントを投稿",
+      "saveComment": "コメントを保存",
+      "cancel": "キャンセル",
+      "deleteComment": "削除",
+      "confirmDelete": "削除を確認",
+      "loadingComments": "コメントを読み込み中...",
+      "noComments": "まだコメントはありません。",
+      "moreComments": "さらに読み込む"
     }
   }
 }

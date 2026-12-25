@@ -2,10 +2,11 @@
 
 import { useTranslations as useUiTranslations } from 'next-intl';
 
-import React, { useState } from 'react';
+import { useId } from 'react';
 import { X, Monitor, Check } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
+import { getImageSource } from '@/lib/image-focus';
 
 export interface ScreenshotOption {
   imageUrl: string;
@@ -18,7 +19,7 @@ interface ScreenshotSelectDialogProps {
   onClose: () => void;
   onSelect: (imageUrl: string) => void;
   screenshots: ScreenshotOption[];
-  title?: string;
+  selectedUrl?: string;
 }
 
 /**
@@ -30,17 +31,13 @@ export default function ScreenshotSelectDialog({
   onClose,
   onSelect,
   screenshots,
-  title = 'Ekran Görüntüsünden Seç',
+  selectedUrl,
 }: ScreenshotSelectDialogProps) {
   const translateUi = useUiTranslations('Ui');
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [mounted, setMounted] = React.useState(false);
+  const titleId = useId();
 
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!isOpen || !mounted || screenshots.length === 0) return null;
+  if (!isOpen || typeof document === 'undefined' || screenshots.length === 0) return null;
+  const selectedSource = selectedUrl ? getImageSource(selectedUrl) : undefined;
 
   const handleSelect = (imageUrl: string) => {
     onSelect(imageUrl);
@@ -49,7 +46,7 @@ export default function ScreenshotSelectDialog({
 
   const modalContent = (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[85vh] flex flex-col border border-gray-200 dark:border-gray-700">
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[85vh] flex flex-col border border-gray-200 dark:border-gray-700">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-gray-700 shrink-0">
           <div className="flex items-center gap-3">
@@ -57,13 +54,15 @@ export default function ScreenshotSelectDialog({
               <Monitor className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{title}</h2>
+              <h2 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-white">{translateUi('ekran_goruntulerinden_sec_7bc0395')}</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 {translateUi("arkaplan_olarak_kullanmak_istediginiz_ekran_goruntusunu_849f402")}
               </p>
             </div>
           </div>
           <button
+            type="button"
+            aria-label={translateUi('kapat_9e6ecd5')}
             onClick={onClose}
             className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
           >
@@ -79,9 +78,8 @@ export default function ScreenshotSelectDialog({
                 key={screenshot.id || `${screenshot.imageUrl}-${index}`}
                 type="button"
                 onClick={() => handleSelect(screenshot.imageUrl)}
-                onMouseEnter={() => setHoveredIndex(index)}
-                onMouseLeave={() => setHoveredIndex(null)}
-                className="relative group rounded-xl overflow-hidden border-2 border-transparent hover:border-emerald-500 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+                aria-pressed={getImageSource(screenshot.imageUrl) === selectedSource}
+                className="relative group rounded-xl overflow-hidden border-2 border-transparent hover:border-emerald-500 aria-pressed:border-emerald-500 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
               >
                 <div className="aspect-video relative">
                   <Image
@@ -98,7 +96,7 @@ export default function ScreenshotSelectDialog({
 
                   {/* Hover overlay */}
                   <div className="absolute inset-0 bg-emerald-600/0 group-hover:bg-emerald-600/30 transition-colors duration-200 flex items-center justify-center">
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-white dark:bg-gray-900 rounded-full p-2 shadow-lg">
+                    <div className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-pressed:opacity-100 transition-opacity duration-200 bg-white dark:bg-gray-900 rounded-full p-2 shadow-lg">
                       <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                     </div>
                   </div>
@@ -115,12 +113,6 @@ export default function ScreenshotSelectDialog({
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="px-5 py-3 border-t border-gray-200 dark:border-gray-700 shrink-0">
-          <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            {screenshots.length} {" " + translateUi("ekran_goruntusu_mevcut_secilen_goruntu_kirpma_69108c9")}
-          </p>
-        </div>
       </div>
     </div>
   );

@@ -81,13 +81,10 @@ export function UserTaggedPersonFilter({
   return (
     <FilterSection
       title={t('labels.userTaggedPerson')}
-      icon={<Users className="w-4 h-4 text-sky-400" />}
       isExpanded={isExpanded}
       onToggle={onToggleSection}
       activeCount={selectedPeople.length}
-      totalCount={allPeople.length}
       onClear={onClear}
-      colorClass="text-sky-400"
     >
       {allPeople.length > 0 && (
         <input
@@ -95,31 +92,31 @@ export function UserTaggedPersonFilter({
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder={t('placeholders.userTaggedPerson')}
-          className="w-full px-2 py-1.5 text-xs bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:border-white/20"
+          className="filter-search-input w-full px-2.5 py-1.5 text-xs placeholder:text-zinc-500"
         />
       )}
-      <div className="max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent space-y-1.5">
+      <div className="max-h-48 overflow-y-auto filter-scrollbar space-y-1 pr-0.5">
         {allPeople.length === 0 ? (
-          <p className="text-sm text-white/30 py-2">{t('empty.userTaggedPeople')}</p>
+          <p className="text-xs text-zinc-500 py-2">{t('empty.userTaggedPeople')}</p>
         ) : filteredPeople.length === 0 ? (
-          <p className="text-sm text-white/30 py-2">{t('empty.noResults')}</p>
+          <p className="text-xs text-zinc-500 py-2">{t('empty.noResults')}</p>
         ) : (
           filteredPeople.map(({ key, label, count }) => (
             <label
               key={key}
-              className="flex items-center cursor-pointer group p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+              className="flex items-center cursor-pointer group px-1 py-1 rounded-md hover:bg-white/[0.04] transition-colors"
             >
               <input
                 type="checkbox"
                 checked={selectedPeople.includes(key)}
                 onChange={() => onTogglePerson(key)}
-                className="w-4 h-4 rounded border-sky-500/50 bg-white/5 text-sky-500 focus:ring-sky-500/30 focus:ring-offset-0"
+                className="filter-checkbox"
               />
-              <span className="ml-2 text-sm text-white/70 group-hover:text-white transition-colors flex-1 truncate">
+              <span className="ml-2.5 text-[13px] text-zinc-300 group-hover:text-white transition-colors flex-1 truncate">
                 {label}
               </span>
               {count > 0 && (
-                <span className="text-xs text-white/30 bg-white/5 px-1.5 py-0.5 rounded-full">
+                <span className="text-[11px] text-zinc-500 tabular-nums ml-1.5">
                   {count}
                 </span>
               )}

@@ -54,6 +54,7 @@ function ExplorePageInner({ params }: PageProps) {
 
   const query = searchParams.get('q') || '';
   const t = useTranslations('Explore');
+  const tMusic = useTranslations('Music');
 
   // Add to list modal state
   const [showAddToListModal, setShowAddToListModal] = useState(false);
@@ -143,14 +144,16 @@ function ExplorePageInner({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col">
+    <div className="min-h-screen bg-[var(--surface-page)] text-white flex flex-col">
       {/* Header with Search */}
       <div className="px-4 py-4 sm:px-6">
         <div className="max-w-[1920px] mx-auto">
           <div className="flex items-center gap-4 flex-wrap min-w-0">
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight">{t(`title.${contentType}`)}</h1>
-              <span className="text-sm text-gray-400 ml-1">
+              <h1 className="text-2xl font-semibold tracking-tight">
+                {contentType === 'music' ? tMusic('albums') : t(`title.${contentType}`)}
+              </h1>
+              <span className="text-sm text-zinc-400 ml-1">
                 ({t('results', { count: totalCount })})
               </span>
             </div>
@@ -161,46 +164,9 @@ function ExplorePageInner({ params }: PageProps) {
         </div>
       </div>
 
-      {/* Main Content Area: Grid + Sidebar */}
-      <div className="flex flex-1 min-w-0 overflow-hidden">
-        {/* Content Grid Area */}
-        <div className="flex-1 min-w-0 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
-          <div className="max-w-[1600px] mx-auto">
-            <div className="mb-6 flex w-full justify-center">
-              <div className="max-w-full">
-                <SortingBar
-                  onSortChange={handleSortChange}
-                  currentSort={sortBy}
-                  currentOrder={sortOrder}
-                  searchQuery={query}
-                  hideOptions={hideOptions}
-                  onHideChange={handleHideChange}
-                  lengthSortLabel={
-                    contentType === 'book' ? t('lengthSort.page') : t('lengthSort.runtime')
-                  }
-                />
-              </div>
-            </div>
-
-            <ContentGrid
-              items={items}
-              contentType={contentType}
-              itemStates={itemStates}
-              onWatch={handleWatch}
-              onToggleFavorite={handleToggleFavorite}
-              onToggleWatchlist={handleToggleWatchlist}
-              onToggleContinuing={handleToggleContinuing}
-              onAddToList={handleAddToList}
-              loading={typeLoading || (contentTypeId > 0 && loading)}
-              error={typeError || error}
-              onRetry={typeError ? () => void refetchType().catch(() => {}) : retry}
-            />
-
-            <Pagination currentPage={currentPage} totalPages={totalPages} />
-          </div>
-        </div>
-
-        {/* Filter Sidebar */}
+      {/* Main Content Area: Centered Grid + Floating Left Sidebar */}
+      <div className="relative flex-1 w-full pb-8">
+        {/* Left Filter Sidebar */}
         {contentTypeId > 0 && (
           <FilterSidebar
             contentType={contentType}
@@ -210,6 +176,42 @@ function ExplorePageInner({ params }: PageProps) {
             filterCounts={filterCounts}
           />
         )}
+
+        {/* Content Grid Area (Centered independently of filter panel) */}
+        <div className="w-full max-w-[1600px] mx-auto px-3 py-4 sm:px-6 lg:py-2">
+          <div className="mb-5 flex w-full justify-center">
+            <div className="max-w-full">
+              <SortingBar
+                onSortChange={handleSortChange}
+                currentSort={sortBy}
+                currentOrder={sortOrder}
+                showMusicChart={contentType === 'music'}
+                searchQuery={query}
+                hideOptions={hideOptions}
+                onHideChange={handleHideChange}
+                lengthSortLabel={
+                  contentType === 'book' ? t('lengthSort.page') : t('lengthSort.runtime')
+                }
+              />
+            </div>
+          </div>
+
+          <ContentGrid
+            items={items}
+            contentType={contentType}
+            itemStates={itemStates}
+            onWatch={handleWatch}
+            onToggleFavorite={handleToggleFavorite}
+            onToggleWatchlist={handleToggleWatchlist}
+            onToggleContinuing={handleToggleContinuing}
+            onAddToList={handleAddToList}
+            loading={typeLoading || (contentTypeId > 0 && loading)}
+            error={typeError || error}
+            onRetry={typeError ? () => void refetchType().catch(() => {}) : retry}
+          />
+
+          <Pagination currentPage={currentPage} totalPages={totalPages} />
+        </div>
       </div>
 
       {/* Add to List Modal */}

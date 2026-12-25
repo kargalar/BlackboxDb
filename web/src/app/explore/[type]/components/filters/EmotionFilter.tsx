@@ -1,6 +1,5 @@
 'use client';
 
-import { Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { FilterSection } from './FilterSection';
 import { CONTENT_EMOTIONS } from '@/services/graphql/emotions';
@@ -29,15 +28,12 @@ export function EmotionFilter({
   return (
     <FilterSection
       title={tFilter('labels.emotion')}
-      icon={<Sparkles className="w-4 h-4 text-amber-400" />}
       isExpanded={isExpanded}
       onToggle={onToggleSection}
       activeCount={selectedEmotions.length}
-      totalCount={CONTENT_EMOTIONS.length}
       onClear={onClear}
-      colorClass="text-amber-400"
     >
-      <div className="grid grid-cols-2 gap-1.5">
+      <div className="flex flex-wrap gap-1.5">
         {CONTENT_EMOTIONS.map(({ id, emoji }) => {
           const selected = selectedEmotions.includes(id);
           const count = filterCounts?.[id] ?? 0;
@@ -50,18 +46,18 @@ export function EmotionFilter({
               aria-pressed={selected}
               onClick={() => onToggleEmotion(id)}
               title={tEmotions(`descriptions.${id}`)}
-              className={`flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition-colors ${
-                selected
-                  ? 'border-amber-400/60 bg-amber-500/15 text-white'
-                  : 'border-white/10 bg-white/5 text-white/70 hover:border-white/20 hover:bg-white/10 hover:text-white'
-              }`}
+              className="filter-chip inline-flex items-center gap-1.5 px-2.5 py-1 text-xs leading-tight"
             >
-              <span className="shrink-0 text-sm leading-none" aria-hidden="true">
+              <span className="shrink-0 text-xs leading-none" aria-hidden="true">
                 {emoji}
               </span>
-              <span className="min-w-0 flex-1 truncate text-xs font-medium">{label}</span>
+              <span className="truncate">{label}</span>
               {count > 0 && (
-                <span className="shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] tabular-nums text-white/60">
+                <span
+                  className={`shrink-0 text-[10px] tabular-nums ${
+                    selected ? 'text-zinc-600' : 'text-zinc-500'
+                  }`}
+                >
                   {count}
                 </span>
               )}

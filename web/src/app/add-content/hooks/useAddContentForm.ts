@@ -1,5 +1,7 @@
 'use client';
 
+import { musicAlbumFormData, spotifyResourceId } from '@/lib/musicAlbum';
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -20,6 +22,7 @@ import { mapContentToFormData } from '@/utils/mapContentToFormData';
 export function useAddContentForm() {
   const t = useTranslations('AddContent.feedback');
   const tBoardGames = useTranslations('BoardGames');
+  const tMusic = useTranslations('Music');
   const searchParams = useSearchParams();
   const { user, isPrivileged } = useAuth();
 
@@ -100,7 +103,7 @@ export function useAddContentForm() {
             if (key === 'authors' && !Array.isArray(value)) continue;
             if (key === 'seasons' && !Array.isArray(value)) continue;
             if (key === 'screenshots' && !Array.isArray(value)) continue;
-            next[key] = value;
+            next[key] = key === 'musicAlbum' ? musicAlbumFormData(value) : value;
           }
 
           // Normalize contentTypeId to string (form expects string)
@@ -183,7 +186,7 @@ export function useAddContentForm() {
                 if (key === 'authors' && !Array.isArray(value)) continue;
                 if (key === 'seasons' && !Array.isArray(value)) continue;
                 if (key === 'screenshots' && !Array.isArray(value)) continue;
-                next[key] = value;
+                next[key] = key === 'musicAlbum' ? musicAlbumFormData(value) : value;
               }
               if (typeof next.contentTypeId === 'number') {
                 next.contentTypeId = String(next.contentTypeId);
@@ -268,6 +271,19 @@ export function useAddContentForm() {
 
     // İçerik türüne göre validation
     const contentType = parseInt(formData.contentTypeId);
+    if (formData.contentTypeSlug === 'music') {
+      const { artist, spotifyUrl, tracks } = formData.musicAlbum;
+      if (!artist.trim() || artist.trim().length > 255) newErrors['musicAlbum.artist'] = tMusic('artistRequired');
+      if (!spotifyResourceId(spotifyUrl, 'album')) newErrors['musicAlbum.spotifyUrl'] = tMusic('albumLinkRequired');
+      const linkedAlbumUnchanged = Boolean(formData.musicAlbum.chart) &&
+        spotifyResourceId(spotifyUrl, 'album') === spotifyResourceId(originalData?.musicAlbum.spotifyUrl ?? '', 'album');
+      if (tracks.length === 0 && !linkedAlbumUnchanged) newErrors['musicAlbum.tracks'] = tMusic('trackRequired');
+      tracks.forEach((track, index) => {
+        if (!track.title.trim() || track.title.trim().length > 255 || !spotifyResourceId(track.spotifyUrl, 'track')) {
+          newErrors[`musicAlbum.tracks.${index}`] = tMusic('invalidTrack');
+        }
+      });
+    }
     if (formData.contentTypeSlug === 'board-game') {
       const { minPlayers, maxPlayers } = formData;
       for (const field of ['minPlayers', 'maxPlayers', 'runtime'] as const) {

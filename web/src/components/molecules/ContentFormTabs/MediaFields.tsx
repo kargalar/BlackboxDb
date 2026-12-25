@@ -5,9 +5,9 @@ import { useTranslations as useUiTranslations } from 'next-intl';
 import { useState, useEffect, type Dispatch, type SetStateAction } from 'react';
 import ImageUploadField, { PendingImageUpload } from '@/components/molecules/ImageUploadField';
 import ApiImageSelectDialog from '@/components/molecules/ApiImageSelectDialog';
-import ScreenshotSelectDialog from '@/components/molecules/ScreenshotSelectDialog';
+import ScreenshotSelectDialog, { type ScreenshotOption } from '@/components/molecules/ScreenshotSelectDialog';
 import ImageCropModal from '@/components/molecules/ImageCropModal';
-import { getImageSource, getImageObjectPosition } from '@/lib/image-focus';
+import { getImageFocus, getImageSource, getImageObjectPosition, withImageFocus } from '@/lib/image-focus';
 import { apolloClient } from '@/lib/apollo-client';
 import toast from 'react-hot-toast';
 import { SEARCH_TMDB, SEARCH_IGDB_GAMES } from '@/services/graphql/admin';
@@ -86,6 +86,7 @@ export function MediaFields({
 
   // ─── Screenshot Select Dialog state ───
   const [screenshotDialogOpen, setScreenshotDialogOpen] = useState(false);
+  const [screenshotCropSource, setScreenshotCropSource] = useState<string | null>(null);
 
   // ─── Local Files Queue for Cropping ───
   const [pendingLocalFiles, setPendingLocalFiles] = useState<
@@ -99,14 +100,10 @@ export function MediaFields({
   const apiSourceLabel = getApiSourceLabel(currentImageSource.source);
 
   // Screenshots from formData (for "select from screenshots" feature)
-  const screenshotOptions = (formData.screenshots || [])
-    .filter((s: any) => s.imageUrl && !s.imageUrl.startsWith('blob:'))
-    .map((s: any) => ({
-      imageUrl: s.imageUrl,
-      id: s.id,
-      seasonNumber: s.seasonNumber,
-    }));
+  const screenshotOptions = ((formData.screenshots || []) as ScreenshotOption[])
+    .filter((screenshot) => screenshot.imageUrl);
   const hasScreenshots = screenshotOptions.length > 0;
+  const backdropSource = getImageSource(formData.backdropUrl || '');
 
   // ─── Highest Voted Media Logic ───
   const posterScores = formData.images
@@ -301,7 +298,9 @@ export function MediaFields({
   };
 
   const handleApiCropComplete = (croppedBase64: string) => {
-    if (imageDialogCategory === 'posters') {
+    if (screenshotCropSource) {
+      selectScreenshotBackdrop(withImageFocus(screenshotCropSource, getImageFocus(croppedBase64)));
+    } else if (imageDialogCategory === 'posters') {
       setFormData((prev: any) => ({ ...prev, posterUrl: croppedBase64 }));
       onPendingPosterChange?.({
         base64: croppedBase64,
@@ -316,42 +315,32 @@ export function MediaFields({
         imageType: 'backdrop',
       });
     }
-    setApiCropFile(null);
+    closeImageCrop();
   };
 
-  // ─── Screenshot → Backdrop selection ───
+  const closeImageCrop = () => {
+    setApiCropFile(null);
+    setScreenshotCropSource(null);
+  };
+
+  const selectScreenshotBackdrop = (imageUrl: string) => {
+    setFormData((prev: any) => ({ ...prev, backdropUrl: imageUrl, autoSelectHighestVotedMedia: false }));
+    onPendingBackdropChange?.(null);
+  };
+
   const handleScreenshotSelect = async (imageUrl: string) => {
+    const source = getImageSource(imageUrl);
     try {
-      // If it's a base64 or data URL, convert directly to File for cropping
-      if (imageUrl.startsWith('data:')) {
-        const res = await fetch(imageUrl);
-        const blob = await res.blob();
-        const file = new File([blob], 'screenshot-backdrop.jpg', {
-          type: blob.type || 'image/jpeg',
-        });
-        setImageDialogCategory('backdrops');
-        setApiCropFile(file);
-        return;
-      }
+      const res = await fetch(source).catch(() => null);
+      const response = res?.ok ? res : await fetch(`/api/proxy-image?url=${encodeURIComponent(source)}`);
+      if (!response.ok) throw new Error(`Screenshot fetch failed: ${response.status}`);
 
-      // For remote URLs, fetch via proxy to bypass CORS
-      const proxyUrl = `/api/proxy-image?url=${encodeURIComponent(imageUrl)}`;
-      const res = await fetch(proxyUrl);
-
-      if (!res.ok) {
-        throw new Error(`Proxy fetch failed: ${res.statusText}`);
-      }
-
-      const blob = await res.blob();
-      const fileName = imageUrl.split('/').pop() || 'screenshot-backdrop.jpg';
-      const file = new File([blob], fileName, { type: blob.type || 'image/jpeg' });
-      setImageDialogCategory('backdrops');
-      setApiCropFile(file);
+      const blob = await response.blob();
+      setScreenshotCropSource(imageUrl);
+      setApiCropFile(new File([blob], 'screenshot-backdrop', { type: blob.type }));
     } catch (e) {
-      console.error('Failed to fetch screenshot for backdrop cropping:', e);
-      // Fallback: directly use URL as backdrop
-      setFormData((prev: any) => ({ ...prev, backdropUrl: imageUrl }));
-      onPendingBackdropChange?.(null);
+      console.error('Failed to fetch screenshot for backdrop alignment:', e);
+      selectScreenshotBackdrop(imageUrl);
       toast.success(translateUi("ekran_goruntusu_arkaplan_olarak_ayarlandi_1eab5c0"));
     }
   };
@@ -441,6 +430,7 @@ export function MediaFields({
               }
               onPendingUpload={onPendingBackdropChange}
               imageType="backdrop"
+              reuseDataUrl={screenshotOptions.some(({ imageUrl }) => getImageSource(imageUrl) === backdropSource)}
             />
             {(isTmdbContentType || isIgdbContentType || hasImageSource) &&
               currentImageSource.source !== 'googlebooks' && (
@@ -716,10 +706,13 @@ export function MediaFields({
         {apiCropFile && (
           <ImageCropModal
             isOpen={true}
-            onClose={() => setApiCropFile(null)}
+            onClose={closeImageCrop}
             onCropComplete={handleApiCropComplete}
             imageFile={apiCropFile}
-            imageType={imageDialogCategory === 'posters' ? 'poster' : 'backdrop'}
+            imageType={!screenshotCropSource && imageDialogCategory === 'posters' ? 'poster' : 'backdrop'}
+            initialFocus={screenshotCropSource && backdropSource === getImageSource(screenshotCropSource)
+              ? getImageFocus(formData.backdropUrl)
+              : undefined}
           />
         )}
 
@@ -729,6 +722,7 @@ export function MediaFields({
           onClose={() => setScreenshotDialogOpen(false)}
           onSelect={handleScreenshotSelect}
           screenshots={screenshotOptions}
+          selectedUrl={formData.backdropUrl}
         />
 
         {/* Local Files Crop Modal Queue */}

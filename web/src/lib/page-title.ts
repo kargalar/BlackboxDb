@@ -6,6 +6,7 @@ const CONTENT_TYPE_TITLES: Record<string, string> = {
   'board-game': 'Masa Oyunları',
   concert: 'Konser',
   theater: 'Tiyatro',
+  music: 'Müzik',
 };
 
 const STATIC_ROUTE_TITLES: Record<string, string> = {
@@ -51,12 +52,17 @@ const PROFILE_TAB_TITLES: Record<string, string> = {
   tv: 'TV',
   games: 'Games',
   books: 'Books',
+  boardgames: 'Board Games',
+  music: 'Music',
+  concerts: 'Concerts',
+  theater: 'Theater',
   stats: 'Stats',
   lists: 'Lists',
   reviews: 'Reviews',
   discussions: 'Discussions',
   network: 'Network',
   activity: 'Activity',
+  contributions: 'Contributions',
 };
 
 function normalizeSegment(value?: string): string {

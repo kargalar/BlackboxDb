@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { Route } from 'next';
-import { ArrowRight, Dice5, Drama, Film, Mic2, Search, Star } from 'lucide-react';
+import { ArrowRight, Dice5, Disc3, Drama, Film, Mic2, Search, Star } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslations } from 'next-intl';
 import DashboardPage from './dashboard/page';
@@ -15,6 +15,7 @@ type LandingPageProps = {
 
 function LandingPage({ user, loading }: LandingPageProps) {
   const t = useTranslations('Landing');
+  const tMusic = useTranslations('Music');
 
   const features = [
     {
@@ -39,6 +40,7 @@ function LandingPage({ user, loading }: LandingPageProps) {
     { icon: TvIcon, label: t('contentTypes.tvShows'), href: '/explore/tv' },
     { icon: GamepadIcon, label: t('contentTypes.games'), href: '/explore/game' },
     { icon: BookIcon, label: t('contentTypes.books'), href: '/explore/book' },
+    { icon: Disc3, label: tMusic('category'), href: '/explore/music' },
     { icon: Dice5, label: t('contentTypes.boardGames'), href: '/explore/board-game' },
     { icon: Mic2, label: t('contentTypes.concerts'), href: '/explore/concert' },
     { icon: Drama, label: t('contentTypes.theaters'), href: '/explore/theater' },

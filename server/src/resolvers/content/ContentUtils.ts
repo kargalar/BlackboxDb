@@ -136,6 +136,7 @@ export function convertContentForGraphQL(content: any, overridePosterId?: number
   return {
     ...content,
     setlist: readConcertSetlist(content.setlist),
+    musicAlbum: content.musicAlbum ? { ...content.musicAlbum, albumTitle: content.title } : null,
     boardGameGeek: content.boardGameGeek
       ? bggPresentation(content.boardGameGeek.bggId, content.boardGameGeek.details)
       : null,

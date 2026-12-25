@@ -6,7 +6,15 @@ import { ReleaseRegionFlag, useReleaseRegionLabel } from '@/components/atoms/Rel
 import { type ContentRelease, formatReleaseDate, releaseKey } from '@/lib/contentReleases';
 import { GET_CONTENT_RELEASES } from '@/services/graphql/contentReleases';
 
-export function ContentReleaseTab({ contentId }: { contentId: string }) {
+export function ContentReleaseTab({
+  contentId,
+  hideEmpty = false,
+  excludeUnscopedDate,
+}: {
+  contentId: string;
+  hideEmpty?: boolean;
+  excludeUnscopedDate?: string;
+}) {
   const t = useTranslations('ContentReleases');
   const locale = useLocale();
   const regionName = useReleaseRegionLabel();
@@ -14,9 +22,12 @@ export function ContentReleaseTab({ contentId }: { contentId: string }) {
     GET_CONTENT_RELEASES,
     { variables: { id: contentId }, fetchPolicy: 'cache-and-network' }
   );
-  const releases = data?.contentReleases ?? [];
+  const releases = (data?.contentReleases ?? []).filter(
+    ({ date, regionCode }) => date !== excludeUnscopedDate || Boolean(regionCode)
+  );
 
   if (releases.length === 0) {
+    if (hideEmpty && !loading && !error) return null;
     return (
       <p role="status" className="py-2 text-sm text-white/65">
         {loading ? t('loading') : error ? t('loadFailed') : t('empty')}
@@ -32,8 +43,13 @@ export function ContentReleaseTab({ contentId }: { contentId: string }) {
           className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 p-2 text-sm font-medium text-white"
         >
           <ReleaseRegionFlag code={release.regionCode} label={regionName(release.regionCode)} />
-          <time dateTime={release.date.includes('-Q') ? undefined : release.date} className="tabular-nums">
-            {formatReleaseDate(release.date, locale, (year, quarter) => t('quarter', { year, quarter }))}
+          <time
+            dateTime={release.date.includes('-Q') ? undefined : release.date}
+            className="tabular-nums"
+          >
+            {formatReleaseDate(release.date, locale, (year, quarter) =>
+              t('quarter', { year, quarter })
+            )}
           </time>
         </li>
       ))}

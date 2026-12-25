@@ -21,10 +21,10 @@ import { BookmarkIcon } from '@/components/atoms/icons/BookmarkIcon';
 type SizeVariant = 'small' | 'medium' | 'large';
 
 // Action type - içerik tipine göre farklı etiketler
-type ActionType = 'watch' | 'read' | 'play' | 'attend';
+type ActionType = 'watch' | 'read' | 'play' | 'attend' | 'listen';
 
 // Content type - filmler için devam ediyor butonu gizlenecek
-type ContentType = 'movie' | 'tv' | 'game' | 'book' | 'board-game' | 'concert' | 'theater';
+type ContentType = 'movie' | 'tv' | 'game' | 'book' | 'board-game' | 'concert' | 'theater' | 'music';
 
 interface ContentActionButtonsProps {
   size?: SizeVariant;
@@ -57,7 +57,7 @@ const sizeClasses: Record<SizeVariant, { buttons: string; icons: string }> = {
 };
 
 // Action type'a göre etiketler
-const actionLabels: Record<ActionType, { watched: string; notWatched: string }> = {
+const actionLabels: Record<Exclude<ActionType, 'listen'>, { watched: string; notWatched: string }> = {
   watch: { watched: 'İzlendi', notWatched: 'İzle' },
   read: { watched: 'Okundu', notWatched: 'Oku' },
   play: { watched: 'Oynandı', notWatched: 'Oyna' },
@@ -89,8 +89,11 @@ export function ContentActionButtons({
   onAddToList,
 }: ContentActionButtonsProps) {
   const translateUi = useUiTranslations('Ui');
+  const tMusic = useUiTranslations('Music');
   const sizeClass = sizeClasses[size];
-  const labels = actionLabels[actionType];
+  const labels = actionType === 'listen'
+    ? { watched: tMusic('listened'), notWatched: tMusic('markListened') }
+    : actionLabels[actionType];
   const isWatchLaterActive = Boolean(isConsumeLater || watchLater || isWatchLater);
 
   const inactiveButtonClass = 'bg-black/60 text-white';
@@ -125,7 +128,9 @@ export function ContentActionButtons({
         className={`${sizeClass.buttons} flex items-center justify-center rounded-full backdrop-blur-sm poster-action-button ${
           isWatchLaterActive ? 'poster-watch-later-active text-white' : inactiveButtonClass
         } transition-colors`}
-        title={isWatchLaterActive ? translateUi("sonra_izle_listesinden_cikar_24a2592") : translateUi("sonra_izle_c348497")}
+          title={contentType === 'music'
+            ? tMusic(isWatchLaterActive ? 'removeListenLater' : 'listenLater')
+            : isWatchLaterActive ? translateUi("sonra_izle_listesinden_cikar_24a2592") : translateUi("sonra_izle_c348497")}
       >
         <BookmarkIcon className={sizeClass.icons} solid={isWatchLaterActive} />
       </button>

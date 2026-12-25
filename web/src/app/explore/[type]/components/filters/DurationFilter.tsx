@@ -1,4 +1,4 @@
-import { Clock } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { FilterSection } from './FilterSection';
 
 interface DurationFilterProps {
@@ -26,6 +26,7 @@ export function DurationFilter({
   onScroll,
   onClear,
 }: DurationFilterProps) {
+  const t = useTranslations('Explore.FilterSidebar');
   const minVal = duration.min === '' ? 0 : duration.min;
   const maxVal = duration.max === '' ? defaultMax : duration.max;
   const isFiltered = minVal > 0 || duration.max !== '';
@@ -43,37 +44,36 @@ export function DurationFilter({
   return (
     <FilterSection
       title={title}
-      icon={<Clock className="w-4 h-4 text-emerald-400" />}
       isExpanded={isExpanded}
       onToggle={onToggleSection}
       activeCount={isFiltered ? 1 : 0}
       onClear={onClear}
-      colorClass="text-emerald-400"
     >
       <div className="flex items-center gap-2">
         <input
           type="number"
           min="0"
+          placeholder={t('minPlaceholder')}
           value={duration.min}
           onChange={handleMinChange}
           onWheel={(e) => onScroll(e, true)}
-          className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/30 transition-all cursor-ns-resize"
+          className="filter-input w-full px-3 py-1.5 text-xs placeholder:text-zinc-500 cursor-ns-resize tabular-nums"
         />
-        <span className="text-white/40 font-bold">-</span>
+        <span className="text-zinc-600 text-xs shrink-0">–</span>
         <input
           type="number"
           min="0"
+          placeholder={t('maxPlaceholder')}
           value={duration.max}
           onChange={handleMaxChange}
           onWheel={(e) => onScroll(e, false)}
-          className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/30 transition-all cursor-ns-resize"
+          className="filter-input w-full px-3 py-1.5 text-xs placeholder:text-zinc-500 cursor-ns-resize tabular-nums"
         />
       </div>
-      <div className="flex items-center justify-between text-xs text-white/40 px-1">
+      <div className="flex items-center justify-between text-[11px] text-zinc-500 px-1 tabular-nums">
         <span>
           {minVal} {unitLabel}
         </span>
-        <div className="h-1 flex-1 mx-2 bg-emerald-500/30 rounded-full" />
         <span>{duration.max === '' ? emptyMaxLabel : `${maxVal} ${unitLabel}`}</span>
       </div>
     </FilterSection>

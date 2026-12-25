@@ -21,7 +21,7 @@ import {
   LIST_GAME_ENGINES,
   LIST_PERSPECTIVES,
 } from '@/services/graphql/admin';
-import { Filter, X, Pin, PinOff, ChevronLeft } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, SlidersHorizontal, X } from 'lucide-react';
 import { GenreFilter } from './filters/GenreFilter';
 import { ThemeFilter } from './filters/ThemeFilter';
 import { MoodFilter } from './filters/MoodFilter';
@@ -133,7 +133,6 @@ type ListFilterKey =
   | 'actors' | 'directors' | 'companies' | 'gameModes' | 'gameEngines'
   | 'perspectives' | 'language' | 'publicationLanguage';
 
-const FILTER_SIDEBAR_PINNED_STORAGE_KEY = 'explore-filter-sidebar-pinned';
 const CONTENT_TYPE_IDS: Partial<Record<FilterSidebarProps['contentType'], number>> = {
   movie: 1,
   tv: 2,
@@ -142,6 +141,8 @@ const CONTENT_TYPE_IDS: Partial<Record<FilterSidebarProps['contentType'], number
 };
 
 const EMPTY_RESULT = Promise.resolve({ data: undefined as any });
+
+const FILTER_SIDEBAR_COLLAPSED_KEY = 'explore-filter-sidebar-collapsed';
 
 export function FilterSidebar({
   contentType,
@@ -152,11 +153,32 @@ export function FilterSidebar({
 }: FilterSidebarProps) {
   const translateUi = useUiTranslations('Ui');
   const locale = useLocale();
-  const [isPinned, setIsPinned] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [hasInitializedPinnedState, setHasInitializedPinnedState] = useState(false);
-  const [transitionsEnabled, setTransitionsEnabled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [hasRestoredCollapsed, setHasRestoredCollapsed] = useState(false);
   const t = useTranslations('Explore.FilterSidebar');
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(FILTER_SIDEBAR_COLLAPSED_KEY);
+      if (saved !== null) {
+        setIsCollapsed(saved === 'true');
+      }
+    } catch {
+      // Ignore storage errors
+    } finally {
+      setHasRestoredCollapsed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasRestoredCollapsed) return;
+    try {
+      localStorage.setItem(FILTER_SIDEBAR_COLLAPSED_KEY, String(isCollapsed));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [hasRestoredCollapsed, isCollapsed]);
   const tEmotions = useTranslations('EmotionReactions');
   const { user } = useAuth();
   const [taggedUsersMap, setTaggedUsersMap] = useState<Record<string, TaggedUserInfo>>({});
@@ -165,14 +187,14 @@ export function FilterSidebar({
     genre: true,
     themes: false,
     moods: false,
-    emotions: true,
+    emotions: false,
     userTags: false,
     userTaggedPeople: false,
     ageRatings: false,
     platforms: false,
     rating: true,
     year: true,
-    duration: true,
+    duration: false,
     gameModes: false,
     gameEngines: false,
     perspectives: false,
@@ -197,40 +219,6 @@ export function FilterSidebar({
   const [gameEnginesList, setGameEnginesList] = useState<GenreData[]>([]);
   const [perspectivesList, setPerspectivesList] = useState<GenreData[]>([]);
   const [loadingData, setLoadingData] = useState(true);
-
-  useEffect(() => {
-    let frameId: number | null = null;
-
-    try {
-      const savedPinnedState = localStorage.getItem(FILTER_SIDEBAR_PINNED_STORAGE_KEY);
-      if (savedPinnedState !== null) {
-        setIsPinned(savedPinnedState === 'true');
-      }
-    } catch (error) {
-      console.error('[FilterSidebar] Failed to restore pinned state:', error);
-    } finally {
-      setHasInitializedPinnedState(true);
-      frameId = window.requestAnimationFrame(() => {
-        setTransitionsEnabled(true);
-      });
-    }
-
-    return () => {
-      if (frameId !== null) {
-        window.cancelAnimationFrame(frameId);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!hasInitializedPinnedState) return;
-
-    try {
-      localStorage.setItem(FILTER_SIDEBAR_PINNED_STORAGE_KEY, String(isPinned));
-    } catch (error) {
-      console.error('[FilterSidebar] Failed to persist pinned state:', error);
-    }
-  }, [hasInitializedPinnedState, isPinned]);
 
   // Load filter data from database
   useEffect(() => {
@@ -811,393 +799,432 @@ export function FilterSidebar({
     });
   }
 
-  const isVisible = isPinned || isHovered;
-  const transitionClass = transitionsEnabled ? 'transition-all duration-300' : 'transition-none';
-
-  return (
-    <div
-      className={`relative ${transitionClass} z-20 ${isPinned ? 'w-80' : 'w-12'}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div
-        className={`absolute top-0 right-0 h-full ${transitionClass} bg-zinc-950/95 backdrop-blur-xl border-l border-zinc-800 overflow-hidden flex flex-col ${
-          isVisible
-            ? 'w-80 opacity-100 shadow-2xl'
-            : 'w-12 opacity-80 cursor-pointer hover:bg-zinc-900'
-        }`}
-      >
-        {!isVisible ? (
-          <div className="flex flex-col items-center py-6 gap-6 h-full text-white/50 hover:text-white/90">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-white/5">
-              <Filter className="w-4 h-4" />
-            </div>
-            {activeFiltersCount > 0 && (
-              <span className="bg-violet-500 text-white text-xs font-bold px-2 py-0.5 rounded-full absolute top-3 right-1">
-                {activeFiltersCount}
-              </span>
-            )}
-            <div
-              className="flex flex-col items-center gap-2 mt-4 opacity-50"
-              style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+  const panelContent = (
+    <div className="filter-panel flex flex-col lg:max-h-[calc(100vh-2rem)] overflow-hidden">
+      {/* Header */}
+      <div className="filter-panel-header flex items-center justify-between px-4 py-3.5 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <SlidersHorizontal className="w-4 h-4 text-rose-500 shrink-0" />
+          <h2 className="text-sm font-semibold text-white tracking-tight truncate">
+            {t('title')}
+          </h2>
+          {activeFiltersCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-[11px] font-semibold rounded-full bg-white text-zinc-950 tabular-nums">
+              {activeFiltersCount}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleClearFilters}
+            disabled={activeFiltersCount === 0}
+            className={`text-xs font-medium transition-colors ${
+              activeFiltersCount > 0
+                ? 'text-rose-400 hover:text-rose-300 cursor-pointer'
+                : 'text-zinc-600 cursor-default'
+            }`}
+          >
+            {t('clearAll')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsCollapsed(true)}
+            className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+            title={t('hideFilters')}
+            aria-label={t('hideFilters')}
+          >
+            <PanelLeftClose className="w-4 h-4" />
+          </button>
+          {mobileOpen && (
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="lg:hidden p-1 text-zinc-400 hover:text-white transition-colors"
+              aria-label="Close"
             >
-              <span className="tracking-widest uppercase text-xs font-semibold">{t('title')}</span>
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Scrollable Filter Sections */}
+      <div className="px-4 py-3 overflow-y-auto filter-scrollbar flex-1">
+        {/* Active Filters Summary */}
+        {activeFilterChips.length > 0 && (
+          <div className="mb-3 pb-3 border-b border-white/[0.06]">
+            <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto filter-scrollbar pr-0.5">
+              {activeFilterChips.map((chip) => (
+                <span
+                  key={chip.key}
+                  className="inline-flex items-center gap-1 text-[11px] bg-white/[0.08] text-zinc-200 px-2 py-0.5 rounded-md"
+                >
+                  <span className="truncate max-w-[180px]">{chip.label}</span>
+                  <button
+                    type="button"
+                    onClick={chip.onRemove}
+                    className="text-zinc-400 hover:text-white transition-colors shrink-0"
+                    title={t('removeFilter')}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
             </div>
           </div>
+        )}
+
+        {loadingData ? (
+          <div className="flex flex-col items-center justify-center py-10 gap-3">
+            <div className="w-6 h-6 border-2 border-zinc-400 border-t-transparent rounded-full animate-spin" />
+            <p className="text-xs text-zinc-500">{t('loading')}</p>
+          </div>
         ) : (
-          <div className="p-5 h-full overflow-y-auto w-80">
-            {/* Header */}
-            <div className="sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between bg-zinc-950/95 px-5 py-4 backdrop-blur-xl border-b border-zinc-800/60">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-violet-500 rounded-lg flex items-center justify-center">
-                  <Filter className="w-4 h-4 text-white" />
-                </div>
-                <h2 className="text-xl font-bold gradient-text">{t('title')}</h2>
-                {activeFiltersCount > 0 && (
-                  <span className="bg-violet-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-                    {activeFiltersCount}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                {activeFiltersCount > 0 && (
-                  <button
-                    onClick={handleClearFilters}
-                    className="flex items-center gap-1 text-sm text-white/50 hover:text-white transition-colors bg-white/5 hover:bg-white/10 px-2 py-1 rounded-lg"
-                    title={t('clearAll')}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-                <button
-                  onClick={() => setIsPinned(!isPinned)}
-                  className={`flex items-center justify-center w-8 h-8 rounded-lg transition-colors ${
-                    isPinned
-                      ? 'bg-violet-500/20 text-violet-400'
-                      : 'bg-white/5 text-white/50 hover:text-white hover:bg-white/10'
-                  }`}
-                  title={isPinned ? t('unpin') : t('pin')}
-                >
-                  {isPinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
+          <div>
+            <GenreFilter
+              genres={genres}
+              selectedGenres={filters.genres}
+              isExpanded={isExpanded.genre}
+              onToggleSection={() => toggleSection('genre')}
+              onToggleGenre={handleGenreToggle}
+              onSelectAll={selectAllGenres}
+              onClear={clearGenres}
+              filterCounts={filterCounts?.genres}
+              otherFilterId={OTHER_FILTER_ID}
+              contentTypeId={contentTypeId}
+            />
 
-            {/* Active Filters Badge */}
-            {activeFilterChips.length > 0 && (
-              <div className="mb-4 px-3 py-2 bg-violet-500/20 border border-violet-500/30 rounded-xl">
-                <div className="text-sm text-white/80 mb-2">
-                  <span className="font-bold text-violet-400">{activeFiltersCount}</span>{' '}
-                  {t('activeFilters')}
-                </div>
-                <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
-                  {activeFilterChips.map((chip) => (
-                    <span
-                      key={chip.key}
-                      className="inline-flex items-center gap-1 text-xs bg-white/10 text-white/90 px-2 py-1 rounded-md"
-                    >
-                      <span>{chip.label}</span>
-                      <button
-                        type="button"
-                        onClick={chip.onRemove}
-                        className="text-white/60 hover:text-white transition-colors"
-                        title={t('removeFilter')}
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              </div>
+            <LanguageFilter
+              languages={languages}
+              selectedLanguages={filters.language || []}
+              isExpanded={isExpanded.language}
+              onToggleSection={() => toggleSection('language')}
+              onToggleLanguage={(langName) => toggleIn('language', langName)}
+              onClear={clearLanguage}
+              filterCounts={filterCounts?.languages}
+              otherFilterId={OTHER_FILTER_ID}
+              title={
+                contentType === 'book' ? t('labels.originalLanguage') : t('labels.language')
+              }
+              placeholder={
+                contentType === 'book'
+                  ? t('placeholders.originalLanguage')
+                  : t('placeholders.language')
+              }
+              otherLabel={
+                contentType === 'book'
+                  ? t('otherLabels.noOriginalLanguage')
+                  : t('otherLabels.noLanguage')
+              }
+            />
+
+            {contentType === 'book' && (
+              <LanguageFilter
+                languages={languages}
+                selectedLanguages={filters.publicationLanguage || []}
+                isExpanded={isExpanded.publicationLanguage}
+                onToggleSection={() => toggleSection('publicationLanguage')}
+                onToggleLanguage={(langName) => toggleIn('publicationLanguage', langName)}
+                onClear={clearPublicationLanguage}
+                filterCounts={filterCounts?.publicationLanguages}
+                otherFilterId={OTHER_FILTER_ID}
+                title={t('labels.publicationLanguage')}
+                placeholder={t('placeholders.publicationLanguage')}
+                otherLabel={t('otherLabels.noPublicationLanguage')}
+              />
             )}
 
-            {loadingData ? (
-              <div className="flex flex-col items-center justify-center py-8 gap-3">
-                <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm text-white/40">{t('loading')}</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <GenreFilter
-                  genres={genres}
-                  selectedGenres={filters.genres}
-                  isExpanded={isExpanded.genre}
-                  onToggleSection={() => toggleSection('genre')}
-                  onToggleGenre={handleGenreToggle}
-                  onSelectAll={selectAllGenres}
-                  onClear={clearGenres}
-                  filterCounts={filterCounts?.genres}
-                  otherFilterId={OTHER_FILTER_ID}
-                  contentTypeId={contentTypeId}
+            <RatingFilter
+              rating={filters.rating}
+              isExpanded={isExpanded.rating}
+              onToggleSection={() => toggleSection('rating')}
+              onChange={handleRatingChange}
+              onScroll={handleRatingScroll}
+              onClear={clearRating}
+            />
+
+            <YearFilter
+              year={filters.year}
+              isExpanded={isExpanded.year}
+              onToggleSection={() => toggleSection('year')}
+              onChange={handleYearChange}
+              onScroll={handleYearScroll}
+              onClear={clearYear}
+            />
+
+            <DurationFilter
+              duration={filters.duration}
+              isExpanded={isExpanded.duration}
+              title={durationTitle}
+              defaultMax={durationDefaultMax}
+              emptyMaxLabel={t('duration.noLimit')}
+              unitLabel={durationUnit}
+              onToggleSection={() => toggleSection('duration')}
+              onChange={handleDurationChange}
+              onScroll={handleDurationScroll}
+              onClear={clearDuration}
+            />
+
+            <ThemeFilter
+              themes={themes}
+              selectedThemes={filters.themes || []}
+              isExpanded={isExpanded.themes}
+              onToggleSection={() => toggleSection('themes')}
+              onToggleTheme={handleThemeToggle}
+              onClear={clearThemes}
+              filterCounts={filterCounts?.themes}
+              otherFilterId={OTHER_FILTER_ID}
+              contentTypeId={contentTypeId}
+            />
+
+            <MoodFilter
+              moods={moods}
+              selectedMoods={filters.moods || []}
+              isExpanded={isExpanded.moods}
+              onToggleSection={() => toggleSection('moods')}
+              onToggleMood={handleMoodToggle}
+              onClear={clearMoods}
+              filterCounts={filterCounts?.moods}
+              otherFilterId={OTHER_FILTER_ID}
+              contentTypeId={contentTypeId}
+            />
+
+            <EmotionFilter
+              selectedEmotions={filters.emotions || []}
+              isExpanded={isExpanded.emotions}
+              onToggleSection={() => toggleSection('emotions')}
+              onToggleEmotion={handleEmotionToggle}
+              onClear={clearEmotions}
+              filterCounts={filterCounts?.emotions}
+            />
+
+            {user && (
+              <>
+                <UserTagFilter
+                  selectedTags={filters.userTags || []}
+                  isExpanded={isExpanded.userTags}
+                  onToggleSection={() => toggleSection('userTags')}
+                  onToggleTag={handleUserTagToggle}
+                  onClear={clearUserTags}
+                  filterCounts={filterCounts?.userTags}
                 />
 
-                <ThemeFilter
-                  themes={themes}
-                  selectedThemes={filters.themes || []}
-                  isExpanded={isExpanded.themes}
-                  onToggleSection={() => toggleSection('themes')}
-                  onToggleTheme={handleThemeToggle}
-                  onClear={clearThemes}
-                  filterCounts={filterCounts?.themes}
-                  otherFilterId={OTHER_FILTER_ID}
-                  contentTypeId={contentTypeId}
+                <UserTaggedPersonFilter
+                  selectedPeople={filters.userTaggedPeople || []}
+                  taggedUsersMap={taggedUsersMap}
+                  isExpanded={isExpanded.userTaggedPeople}
+                  onToggleSection={() => toggleSection('userTaggedPeople')}
+                  onTogglePerson={handleUserTaggedPersonToggle}
+                  onClear={clearUserTaggedPeople}
+                  filterCounts={filterCounts?.userTaggedPeople}
                 />
+              </>
+            )}
 
-                <MoodFilter
-                  moods={moods}
-                  selectedMoods={filters.moods || []}
-                  isExpanded={isExpanded.moods}
-                  onToggleSection={() => toggleSection('moods')}
-                  onToggleMood={handleMoodToggle}
-                  onClear={clearMoods}
-                  filterCounts={filterCounts?.moods}
-                  otherFilterId={OTHER_FILTER_ID}
-                  contentTypeId={contentTypeId}
-                />
+            <AgeRatingFilter
+              ageRatings={ageRatings}
+              selectedAgeRatings={filters.ageRatings || []}
+              isExpanded={isExpanded.ageRatings}
+              onToggleSection={() => toggleSection('ageRatings')}
+              onToggleAgeRating={handleAgeRatingToggle}
+              onClear={clearAgeRatings}
+              filterCounts={filterCounts?.ageRatings}
+              otherFilterId={OTHER_FILTER_ID}
+            />
 
-                <EmotionFilter
-                  selectedEmotions={filters.emotions || []}
-                  isExpanded={isExpanded.emotions}
-                  onToggleSection={() => toggleSection('emotions')}
-                  onToggleEmotion={handleEmotionToggle}
-                  onClear={clearEmotions}
-                  filterCounts={filterCounts?.emotions}
-                />
+            {contentType === 'game' && (
+              <PlatformFilter
+                platforms={platforms}
+                selectedPlatforms={filters.platforms || []}
+                isExpanded={isExpanded.platforms}
+                onToggleSection={() => toggleSection('platforms')}
+                onTogglePlatform={handlePlatformToggle}
+                onClear={clearPlatforms}
+                filterCounts={filterCounts?.platforms}
+              />
+            )}
 
-                {user && (
-                  <>
-                    <UserTagFilter
-                      selectedTags={filters.userTags || []}
-                      isExpanded={isExpanded.userTags}
-                      onToggleSection={() => toggleSection('userTags')}
-                      onToggleTag={handleUserTagToggle}
-                      onClear={clearUserTags}
-                      filterCounts={filterCounts?.userTags}
-                    />
+            {contentType === 'game' && (
+              <GameModeFilter
+                gameModes={gameModesList}
+                selectedGameModes={filters.gameModes || []}
+                isExpanded={isExpanded.gameModes}
+                onToggleSection={() => toggleSection('gameModes')}
+                onToggleGameMode={handleGameModeToggle}
+                onClear={clearGameModes}
+                filterCounts={filterCounts?.gameModes}
+                otherFilterId={OTHER_FILTER_ID}
+              />
+            )}
 
-                    <UserTaggedPersonFilter
-                      selectedPeople={filters.userTaggedPeople || []}
-                      taggedUsersMap={taggedUsersMap}
-                      isExpanded={isExpanded.userTaggedPeople}
-                      onToggleSection={() => toggleSection('userTaggedPeople')}
-                      onTogglePerson={handleUserTaggedPersonToggle}
-                      onClear={clearUserTaggedPeople}
-                      filterCounts={filterCounts?.userTaggedPeople}
-                    />
-                  </>
-                )}
+            {contentType === 'game' && (
+              <GameEngineFilter
+                gameEngines={gameEnginesList}
+                selectedGameEngines={filters.gameEngines || []}
+                isExpanded={isExpanded.gameEngines}
+                onToggleSection={() => toggleSection('gameEngines')}
+                onToggleGameEngine={handleGameEngineToggle}
+                onClear={clearGameEngines}
+                filterCounts={filterCounts?.gameEngines}
+                otherFilterId={OTHER_FILTER_ID}
+              />
+            )}
 
-                <AgeRatingFilter
-                  ageRatings={ageRatings}
-                  selectedAgeRatings={filters.ageRatings || []}
-                  isExpanded={isExpanded.ageRatings}
-                  onToggleSection={() => toggleSection('ageRatings')}
-                  onToggleAgeRating={handleAgeRatingToggle}
-                  onClear={clearAgeRatings}
-                  filterCounts={filterCounts?.ageRatings}
-                  otherFilterId={OTHER_FILTER_ID}
-                />
+            {contentType === 'game' && (
+              <PerspectiveFilter
+                perspectives={perspectivesList}
+                selectedPerspectives={filters.perspectives || []}
+                isExpanded={isExpanded.perspectives}
+                onToggleSection={() => toggleSection('perspectives')}
+                onTogglePerspective={handlePerspectiveToggle}
+                onClear={clearPerspectives}
+                filterCounts={filterCounts?.perspectives}
+                otherFilterId={OTHER_FILTER_ID}
+              />
+            )}
 
-                {contentType === 'game' && (
-                  <PlatformFilter
-                    platforms={platforms}
-                    selectedPlatforms={filters.platforms || []}
-                    isExpanded={isExpanded.platforms}
-                    onToggleSection={() => toggleSection('platforms')}
-                    onTogglePlatform={handlePlatformToggle}
-                    onClear={clearPlatforms}
-                    filterCounts={filterCounts?.platforms}
-                  />
-                )}
+            {(contentType === 'movie' ||
+              contentType === 'tv' ||
+              contentType === 'theater' ||
+              contentType === 'concert') && (
+              <PersonFilter
+                title={
+                  contentType === 'concert' ? t('labels.performer') : t('labels.actor')
+                }
+                type="actor"
+                persons={actors}
+                selectedPersons={filters.actors || []}
+                isExpanded={isExpanded.actors}
+                onToggleSection={() => toggleSection('actors')}
+                onTogglePerson={handleActorToggle}
+                onClear={clearActors}
+                filterCounts={filterCounts?.actors}
+                otherFilterId={OTHER_FILTER_ID}
+              />
+            )}
 
-                <div className="px-1 py-2">
-                  <label className="flex items-center justify-between cursor-pointer group p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/10">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl">🏆</span>
-                      <span className="text-sm font-medium text-white/90 group-hover:text-white transition-colors">
-                        {translateUi("sadece_odulluler_0678c71")}
-                      </span>
-                    </div>
-                    <div className="relative">
-                      <input
-                        type="checkbox"
-                        checked={filters.hasAwards === true}
-                        onChange={(e) =>
-                          onFilterChange({
-                            ...filters,
-                            hasAwards: e.target.checked ? true : undefined,
-                          })
-                        }
-                        className="sr-only peer"
-                      />
-                      <div className="w-9 h-5 bg-white/10 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-violet-500/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-violet-500"></div>
-                    </div>
-                  </label>
-                </div>
+            {(contentType === 'movie' ||
+              contentType === 'tv' ||
+              contentType === 'theater') && (
+              <PersonFilter
+                title={t('labels.director')}
+                type="director"
+                persons={directors}
+                selectedPersons={filters.directors || []}
+                isExpanded={isExpanded.directors}
+                onToggleSection={() => toggleSection('directors')}
+                onTogglePerson={handleDirectorToggle}
+                onClear={clearDirectors}
+                filterCounts={filterCounts?.directors}
+                otherFilterId={OTHER_FILTER_ID}
+              />
+            )}
 
-                <RatingFilter
-                  rating={filters.rating}
-                  isExpanded={isExpanded.rating}
-                  onToggleSection={() => toggleSection('rating')}
-                  onChange={handleRatingChange}
-                  onScroll={handleRatingScroll}
-                  onClear={clearRating}
-                />
+            <CompanyFilter
+              companies={companies}
+              selectedCompanies={filters.companies || []}
+              isExpanded={isExpanded.companies}
+              onToggleSection={() => toggleSection('companies')}
+              onToggleCompany={handleCompanyToggle}
+              onClear={clearCompanies}
+              filterCounts={filterCounts?.companies}
+              otherFilterId={OTHER_FILTER_ID}
+              contentTypeId={contentTypeId}
+            />
 
-                <YearFilter
-                  year={filters.year}
-                  isExpanded={isExpanded.year}
-                  onToggleSection={() => toggleSection('year')}
-                  onChange={handleYearChange}
-                  onScroll={handleYearScroll}
-                  onClear={clearYear}
-                />
-
-                <DurationFilter
-                  duration={filters.duration}
-                  isExpanded={isExpanded.duration}
-                  title={durationTitle}
-                  defaultMax={durationDefaultMax}
-                  emptyMaxLabel={t('duration.noLimit')}
-                  unitLabel={durationUnit}
-                  onToggleSection={() => toggleSection('duration')}
-                  onChange={handleDurationChange}
-                  onScroll={handleDurationScroll}
-                  onClear={clearDuration}
-                />
-
-                {contentType === 'game' && (
-                  <GameModeFilter
-                    gameModes={gameModesList}
-                    selectedGameModes={filters.gameModes || []}
-                    isExpanded={isExpanded.gameModes}
-                    onToggleSection={() => toggleSection('gameModes')}
-                    onToggleGameMode={handleGameModeToggle}
-                    onClear={clearGameModes}
-                    filterCounts={filterCounts?.gameModes}
-                    otherFilterId={OTHER_FILTER_ID}
-                  />
-                )}
-
-                {contentType === 'game' && (
-                  <GameEngineFilter
-                    gameEngines={gameEnginesList}
-                    selectedGameEngines={filters.gameEngines || []}
-                    isExpanded={isExpanded.gameEngines}
-                    onToggleSection={() => toggleSection('gameEngines')}
-                    onToggleGameEngine={handleGameEngineToggle}
-                    onClear={clearGameEngines}
-                    filterCounts={filterCounts?.gameEngines}
-                    otherFilterId={OTHER_FILTER_ID}
-                  />
-                )}
-
-                {contentType === 'game' && (
-                  <PerspectiveFilter
-                    perspectives={perspectivesList}
-                    selectedPerspectives={filters.perspectives || []}
-                    isExpanded={isExpanded.perspectives}
-                    onToggleSection={() => toggleSection('perspectives')}
-                    onTogglePerspective={handlePerspectiveToggle}
-                    onClear={clearPerspectives}
-                    filterCounts={filterCounts?.perspectives}
-                    otherFilterId={OTHER_FILTER_ID}
-                  />
-                )}
-
-                {(contentType === 'movie' ||
-                  contentType === 'tv' ||
-                  contentType === 'theater' ||
-                  contentType === 'concert') && (
-                  <PersonFilter
-                    title={
-                      contentType === 'concert' ? t('labels.performer') : t('labels.actor')
+            <div className="filter-section py-3.5">
+              <label className="flex items-center justify-between cursor-pointer group">
+                <span className="text-[13.5px] font-medium text-zinc-200 group-hover:text-white transition-colors">
+                  {translateUi('sadece_odulluler_0678c71')}
+                </span>
+                <div className="relative">
+                  <input
+                    type="checkbox"
+                    checked={filters.hasAwards === true}
+                    onChange={(e) =>
+                      onFilterChange({
+                        ...filters,
+                        hasAwards: e.target.checked ? true : undefined,
+                      })
                     }
-                    type="actor"
-                    persons={actors}
-                    selectedPersons={filters.actors || []}
-                    isExpanded={isExpanded.actors}
-                    onToggleSection={() => toggleSection('actors')}
-                    onTogglePerson={handleActorToggle}
-                    onClear={clearActors}
-                    filterCounts={filterCounts?.actors}
-                    otherFilterId={OTHER_FILTER_ID}
+                    className="sr-only peer"
                   />
-                )}
-
-                {(contentType === 'movie' ||
-                  contentType === 'tv' ||
-                  contentType === 'theater') && (
-                  <PersonFilter
-                    title={t('labels.director')}
-                    type="director"
-                    persons={directors}
-                    selectedPersons={filters.directors || []}
-                    isExpanded={isExpanded.directors}
-                    onToggleSection={() => toggleSection('directors')}
-                    onTogglePerson={handleDirectorToggle}
-                    onClear={clearDirectors}
-                    filterCounts={filterCounts?.directors}
-                    otherFilterId={OTHER_FILTER_ID}
-                  />
-                )}
-
-                <CompanyFilter
-                  companies={companies}
-                  selectedCompanies={filters.companies || []}
-                  isExpanded={isExpanded.companies}
-                  onToggleSection={() => toggleSection('companies')}
-                  onToggleCompany={handleCompanyToggle}
-                  onClear={clearCompanies}
-                  filterCounts={filterCounts?.companies}
-                  otherFilterId={OTHER_FILTER_ID}
-                  contentTypeId={contentTypeId}
-                />
-
-                <LanguageFilter
-                  languages={languages}
-                  selectedLanguages={filters.language || []}
-                  isExpanded={isExpanded.language}
-                  onToggleSection={() => toggleSection('language')}
-                  onToggleLanguage={(langName) => toggleIn('language', langName)}
-                  onClear={clearLanguage}
-                  filterCounts={filterCounts?.languages}
-                  otherFilterId={OTHER_FILTER_ID}
-                  title={
-                    contentType === 'book' ? t('labels.originalLanguage') : t('labels.language')
-                  }
-                  placeholder={
-                    contentType === 'book'
-                      ? t('placeholders.originalLanguage')
-                      : t('placeholders.language')
-                  }
-                  otherLabel={
-                    contentType === 'book'
-                      ? t('otherLabels.noOriginalLanguage')
-                      : t('otherLabels.noLanguage')
-                  }
-                />
-
-                {contentType === 'book' && (
-                  <LanguageFilter
-                    languages={languages}
-                    selectedLanguages={filters.publicationLanguage || []}
-                    isExpanded={isExpanded.publicationLanguage}
-                    onToggleSection={() => toggleSection('publicationLanguage')}
-                    onToggleLanguage={(langName) => toggleIn('publicationLanguage', langName)}
-                    onClear={clearPublicationLanguage}
-                    filterCounts={filterCounts?.publicationLanguages}
-                    otherFilterId={OTHER_FILTER_ID}
-                    title={t('labels.publicationLanguage')}
-                    placeholder={t('placeholders.publicationLanguage')}
-                    otherLabel={t('otherLabels.noPublicationLanguage')}
-                  />
-                )}
-              </div>
-            )}
+                  <div className="w-9 h-5 bg-white/10 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-zinc-950 after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-white" />
+                </div>
+              </label>
+            </div>
           </div>
         )}
       </div>
     </div>
+  );
+
+  return (
+    <>
+      {/* Mobile / Tablet Trigger */}
+      <div className="lg:hidden px-3 pt-3 sm:px-6">
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="filter-chip inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 text-rose-500" />
+          <span>{t('title')}</span>
+          {activeFiltersCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[1.125rem] h-[1.125rem] px-1 text-[10px] font-semibold rounded-full bg-white text-zinc-950 tabular-nums">
+              {activeFiltersCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Mobile Drawer Overlay */}
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="relative z-10 w-[300px] max-w-[85vw] h-full p-3 flex flex-col">
+            <div className="flex-1 min-h-0 flex flex-col [&>.filter-panel]:h-full">
+              {panelContent}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Desktop Left Floating Sidebar (does not shift centered content) */}
+      <div className="hidden lg:block absolute inset-y-0 left-4 z-30 pointer-events-none">
+        <div className="sticky top-4 pointer-events-auto">
+          {isCollapsed ? (
+            <button
+              type="button"
+              onClick={() => setIsCollapsed(false)}
+              className="filter-panel relative flex flex-col items-center justify-center gap-2.5 w-11 py-3.5 text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer shadow-xl shadow-black/50"
+              title={t('showFilters')}
+              aria-label={t('showFilters')}
+            >
+              <PanelLeftOpen className="w-4 h-4 text-rose-500" />
+              {activeFiltersCount > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 text-[10px] font-semibold rounded-full bg-white text-zinc-950 tabular-nums">
+                  {activeFiltersCount}
+                </span>
+              )}
+              <span
+                className="text-[11px] font-medium tracking-wider uppercase text-zinc-400"
+                style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+              >
+                {t('title')}
+              </span>
+            </button>
+          ) : (
+            <aside className="w-[276px] xl:w-[292px] shadow-2xl shadow-black/60 rounded-2xl">
+              {panelContent}
+            </aside>
+          )}
+        </div>
+      </div>
+    </>
   );
 }

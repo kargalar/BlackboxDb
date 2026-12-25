@@ -322,6 +322,11 @@ export const GET_USER_WATCHED_CONTENT = gql`
       consumeCount
       favoriteCount
       releaseDate
+      venueName
+      venueCity
+      musicAlbum {
+        artist
+      }
       contentTypeId
       contentType {
         id
@@ -355,6 +360,11 @@ export const GET_USER_FAVORITE_CONTENT = gql`
       consumeCount
       favoriteCount
       releaseDate
+      venueName
+      venueCity
+      musicAlbum {
+        artist
+      }
       contentTypeId
       contentType {
         id

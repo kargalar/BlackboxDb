@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 
 interface FilterSectionProps {
   title: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   isExpanded: boolean;
   onToggle: () => void;
   activeCount?: number;
@@ -16,56 +16,50 @@ interface FilterSectionProps {
 
 export function FilterSection({
   title,
-  icon,
   isExpanded,
   onToggle,
   activeCount = 0,
-  totalCount,
   onClear,
   children,
-  colorClass = 'text-violet-400',
 }: FilterSectionProps) {
   const translateUi = useUiTranslations('Ui');
-  const hasTotalCount = typeof totalCount === 'number' && totalCount > 0;
-  const showCountBadge = activeCount > 0 || hasTotalCount;
-  const countText = hasTotalCount ? `${activeCount}/${totalCount}` : `${activeCount}`;
 
   return (
-    <div className="bg-zinc-900/80 border border-zinc-800/50 rounded-xl p-4 shadow-sm">
+    <div className="filter-section py-3.5 first:pt-1">
       <div
         onClick={onToggle}
-        className="flex items-center justify-between w-full text-white font-semibold group cursor-pointer"
+        className="flex items-center justify-between w-full text-[13.5px] font-semibold text-zinc-100 group cursor-pointer select-none"
       >
-        <div className="flex items-center gap-2">
-          {icon}
-          <span>{title}</span>
-          {showCountBadge && (
-            <span className={`text-xs ${colorClass} bg-white/10 px-1.5 py-0.5 rounded-full`}>
-              {countText}
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="truncate">{title}</span>
+          {activeCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-[11px] font-semibold rounded-full bg-white text-zinc-950 tabular-nums">
+              {activeCount}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           {activeCount > 0 && onClear && (
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onClear();
               }}
-              className="p-1 hover:bg-white/10 rounded-md transition-colors"
-              title={translateUi("temizle_021e622")}
+              className="p-1 text-zinc-500 hover:text-white rounded-md transition-colors"
+              title={translateUi('temizle_021e622')}
             >
-              <X className="w-3.5 h-3.5 text-white/40 hover:text-white" />
+              <X className="w-3.5 h-3.5" />
             </button>
           )}
           {isExpanded ? (
-            <ChevronUp className="w-4 h-4 text-white/40 group-hover:text-white transition-colors" />
+            <ChevronUp className="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 transition-colors" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-white/40 group-hover:text-white transition-colors" />
+            <ChevronDown className="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 transition-colors" />
           )}
         </div>
       </div>
-      {isExpanded && <div className="mt-3 space-y-1.5">{children}</div>}
+      {isExpanded && <div className="mt-3 space-y-2.5">{children}</div>}
     </div>
   );
 }

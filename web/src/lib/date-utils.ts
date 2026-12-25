@@ -32,6 +32,38 @@ export function formatDaysUntil(dateInput: string, locale = 'en', now = new Date
   return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days, 'day');
 }
 
+export interface CountdownParts {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  totalMs: number;
+  isReleased: boolean;
+}
+
+export function getCountdownParts(dateInput: string, now: Date = new Date()): CountdownParts | null {
+  if (!dateInput) return null;
+
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(dateInput);
+  const date = isDateOnly ? new Date(`${dateInput}T00:00:00.000Z`) : new Date(dateInput);
+
+  if (Number.isNaN(date.getTime())) return null;
+
+  const diffMs = date.getTime() - now.getTime();
+  if (diffMs <= 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0, totalMs: 0, isReleased: true };
+  }
+
+  const days = Math.floor(diffMs / MS_PER_DAY);
+  const remainingAfterDays = diffMs % MS_PER_DAY;
+  const hours = Math.floor(remainingAfterDays / (1000 * 60 * 60));
+  const remainingAfterHours = remainingAfterDays % (1000 * 60 * 60);
+  const minutes = Math.floor(remainingAfterHours / (1000 * 60));
+  const seconds = Math.floor((remainingAfterHours % (1000 * 60)) / 1000);
+
+  return { days, hours, minutes, seconds, totalMs: diffMs, isReleased: false };
+}
+
 export function getPreciseTimeUntil(
   dateInput: string,
   now: Date = new Date()

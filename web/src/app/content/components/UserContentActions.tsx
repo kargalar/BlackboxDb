@@ -118,6 +118,7 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
   const { isPrivileged, user } = useAuth();
   const { showLoginDialog } = useLoginRequired();
   const t = useTranslations('UserContentActions');
+  const tMusic = useTranslations('Music');
 
   const requireAuth = (action: string) => {
     showLoginDialog(
@@ -294,13 +295,15 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
                   </svg>
                 }
                 label={
-                  type === 'book'
-                    ? t('buttons.read')
-                    : type === 'game' || type === 'board-game'
-                      ? t('buttons.played')
-                      : type === 'concert'
-                        ? t('buttons.attended')
-                        : t('buttons.watched')
+                  type === 'music'
+                    ? tMusic(isConsumed ? 'listened' : 'markListened')
+                    : type === 'book'
+                      ? t('buttons.read')
+                      : type === 'game' || type === 'board-game'
+                        ? t('buttons.played')
+                        : type === 'concert'
+                          ? t('buttons.attended')
+                          : t('buttons.watched')
                 }
                 active={isConsumed}
                 tone="consumed"
@@ -334,7 +337,11 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
                   </svg>
                 }
                 label={
-                  type === 'concert' ? t('buttons.wantToAttend') : t('buttons.watchLater')
+                  type === 'music'
+                    ? tMusic('listenLater')
+                    : type === 'concert'
+                      ? t('buttons.wantToAttend')
+                      : t('buttons.watchLater')
                 }
                 active={isLater}
                 tone="later"
@@ -472,34 +479,39 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
           )}
 
           <div>
-            <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              {t('titles.yourRating')}
-            </h4>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                {t('titles.yourRating')}
+              </h4>
+              {user && (
+                <QuickTagsEditor
+                  userTags={userTags ?? []}
+                  userTaggedUsers={userTaggedUsers ?? []}
+                  onSave={async (tags, taggedUserIds) => {
+                    const result = await updateUserContentLog(id, { tags, taggedUserIds });
+                    if (result?.error) {
+                      throw new Error(result.error.message || t('quickTags.saveFailed'));
+                    }
+                  }}
+                  onGlobalUpdate={refreshUserLog}
+                />
+              )}
+            </div>
             <div className="bg-neutral-900/50 rounded-2xl p-4 border border-neutral-800 flex items-center w-full">
               <Stars size="md" value={userRating} onChange={handleRatingChange} />
             </div>
-
-            {user && (
-              <QuickTagsEditor
-                userTags={userTags ?? []}
-                userTaggedUsers={userTaggedUsers ?? []}
-                onSave={async (tags, taggedUserIds) => {
-                  await updateUserContentLog(id, { tags, taggedUserIds });
-                }}
-              />
-            )}
 
             {((userTags && userTags.length > 0) ||
               (userTaggedUsers && userTaggedUsers.length > 0)) && (
               <div className="mt-3 flex flex-col gap-2">
                 {userTags && userTags.filter((t) => !t.startsWith('with:')).length > 0 && (
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {userTags
                       .filter((t) => !t.startsWith('with:'))
                       .map((tag: string, index: number) => (
                         <span
                           key={index}
-                          className="bg-purple-900/30 text-purple-300 border border-purple-800 px-2 py-0.5 rounded text-xs"
+                          className="rounded-full bg-purple-900/30 text-purple-300 border border-purple-800/80 px-2.5 py-0.5 text-xs"
                         >
                           #{tag}
                         </span>
@@ -672,6 +684,7 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
           await refreshUserLog();
           await refreshStats();
           if (refreshEpisodes) await refreshEpisodes();
+          window.dispatchEvent(new Event('refetchComments'));
         }}
       />
 

@@ -195,6 +195,11 @@ export function buildContentInput({
     tmdbId: undefined,
     igdbId: undefined,
     description: formData.description.trim() || undefined,
+    ...(formData.contentTypeSlug === 'music' && { musicAlbum: {
+      artist: formData.musicAlbum.artist,
+      spotifyUrl: formData.musicAlbum.spotifyUrl,
+      tracks: formData.musicAlbum.tracks,
+    } }),
     ...(isBoardGame && {
       howToPlay: formData.howToPlay.trim() || undefined,
       minPlayers: formData.minPlayers ? Number(formData.minPlayers) : undefined,

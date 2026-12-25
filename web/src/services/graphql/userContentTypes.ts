@@ -123,6 +123,7 @@ export interface Content {
   contentType: {
     id: number;
     name: string;
+    slug?: string;
   };
   additionalRatingCategories?: string[];
   homepage?: string;

@@ -9,6 +9,7 @@ import { ContentCitation } from "./ContentCitation";
 import { GraphQLJSONObject } from "graphql-scalars";
 import type { bggPresentation } from "../lib/boardGameGeek";
 import { ConcertSetlistItem } from "./ConcertSetlist";
+import { MusicAlbum } from "./MusicAlbum";
 
 // ======================================
 // Updated Content Type - Phase 2
@@ -300,6 +301,12 @@ export class Content {
 
   @Field(() => [ConcertSetlistItem], { nullable: true })
   setlist?: ConcertSetlistItem[] | null;
+
+  @Field(() => MusicAlbum, { nullable: true })
+  musicAlbum?: MusicAlbum | null;
+
+  @Field(() => Int, { nullable: true })
+  musicChartRank?: number | null;
 
   @Field(() => Int, { nullable: true })
   actCount?: number;

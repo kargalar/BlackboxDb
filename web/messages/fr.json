@@ -689,6 +689,15 @@
       "clearRating": "Échec de l'effacement de la note",
       "rate": "Échec de l'évaluation",
       "readFormat": "Échec de la mise à jour du format de lecture"
+    },
+    "quickTags": {
+      "addButton": "Ajouter des tags",
+      "editButton": "Modifier les tags",
+      "dialogTitle": "Tags et personnes",
+      "dialogSubtitle": "Ajoutez des tags personnels ou indiquez avec qui vous avez vécu cela.",
+      "close": "Fermer",
+      "summary": "{tagCount} tags · {userCount} personnes",
+      "saveFailed": "Impossible d'enregistrer les tags"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "Émissions de télévision",
     "Games": "Jeux",
     "Books": "Livres",
+    "BoardGames": "Jeux de société",
     "Music": "Musique",
+    "Concerts": "Concerts",
+    "Theater": "Théâtre",
     "Stats": "Statistiques",
     "Lists": "Listes",
     "Reviews": "Avis",
@@ -1211,7 +1223,11 @@
       "usernameLength": "Le nom d'utilisateur doit comporter au moins 3 caractères.",
       "updateError": "Échec de la mise à jour du profil.",
       "unexpected": "Une erreur inattendue s'est produite."
-    }
+    },
+    "recentSectionsTitle": "Sections d'activité récente",
+    "recentSectionsHelper": "Choisissez les catégories affichées sur l'onglet d'accueil de votre profil.",
+    "recentVisible": "Visible",
+    "recentHidden": "Masqué"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "Aucune modification apportée",
       "featuredSaved": "Contenu en vedette enregistré",
       "featuredSaveError": "Impossible d'enregistrer le contenu sélectionné"
+    },
+    "boardGame": {
+      "title": "Jeux de société récents",
+      "empty": "Aucun jeu de société joué pour le moment.",
+      "explore": "Explorer les jeux de société"
+    },
+    "concert": {
+      "title": "Concerts récents",
+      "empty": "Aucun concert enregistré pour le moment.",
+      "explore": "Explorer les concerts"
+    },
+    "theater": {
+      "title": "Théâtre récent",
+      "empty": "Aucune pièce de théâtre vue pour le moment.",
+      "explore": "Explorer le théâtre"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "Année",
         "performer": "Artiste",
         "userTag": "Mes tags",
-        "userTaggedPerson": "Personnes taguées"
+        "userTaggedPerson": "Personnes taguées",
+        "gameEngine": "Moteur de jeu"
       },
       "duration": {
         "avgGame": "Durée moyenne (min)",
@@ -2692,6 +2724,20 @@
         "userTags": "Vous n'avez pas encore ajouté de tags",
         "userTaggedPeople": "Vous n'avez encore tagué personne",
         "noResults": "Aucun résultat correspondant"
+      },
+      "all": "Tous",
+      "showFilters": "Afficher les filtres",
+      "hideFilters": "Masquer les filtres",
+      "minPlaceholder": "Min",
+      "maxPlaceholder": "Max",
+      "startYearPlaceholder": "Début",
+      "endYearPlaceholder": "Fin",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "Années 2010",
+        "range2000s": "Années 2000",
+        "before2000": "Avant 2000"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "Entrez le nom du joueur",
     "yapim_ekibi_7087fb3": "👥 L'équipe de production",
     "kisi_adini_girin_d06df34": "Entrez le nom du contact",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "La taille de l'image doit être inférieure à 5 Mo.",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "La taille de l'image doit être inférieure à 1 Go.",
     "gorsel_yukleniyor_3d98135": "Chargement des images...",
     "gorsel_basariyla_yuklendi_108e82f": "L'image a été téléchargée avec succès.",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "Une erreur s'est produite lors du chargement de l'image.",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "Visuel de la scène de citation (facultatif)",
     "atif_gorseli_751bc7d": "Image de citation",
     "gorsel_sec_surukle_9fceffa": "Sélectionner/glisser une image",
-    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (maximum 5 Mo)",
+    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (maximum 1 Go)",
     "atifi_kaldir_088a40b": "Supprimer l'attribution",
     "orijinal_baslik_402b5ea": "Titre original",
     "baslik_5fef031": "Titre",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "Aperçu",
     "hizala_28e63ee": "aligner",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "Glisser-déposer ou cliquer pour sélectionner",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • 10 Mo maximum",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • 1 Go maximum",
+    "screenshot_upload_formats": "PNG, JPG, WebP • Max {maxSizeGb} Go • Vous pouvez sélectionner plusieurs fichiers",
     "mevcut_gorsel_a9ee28a": "✅ Image disponible",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "Vous devez d'abord écrire le nom de la personne !",
     "tmdb_den_araniyor_738b7a3": "Recherche depuis TMDB...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "À quelle liste souhaitez-vous ajouter son contenu ?",
     "ekli_2a2df47": "ci-joint",
     "resimleri_e7f6249": "des photos",
-    "max_10mb_1abde06": "10 Mo maximum •",
+    "max_10mb_1abde06": "1 Go maximum •",
     "secili_f684e9a": "Sélectionné :",
     "turunde_e5b8351": "en caractères.",
     "senin_859936d": "Votre :",
@@ -4221,6 +4268,76 @@
       "experimental": "Expérimental",
       "children": "Jeune public",
       "other": "Autre"
+    }
+  },
+  "Music": {
+    "category": "Musique",
+    "albums": "Albums",
+    "description": "Découvrez des albums musicaux, listes de pistes et notes.",
+    "albumDetails": "Détails de l'album",
+    "artist": "Artiste",
+    "albumLink": "Lien Spotify de l'album",
+    "tracks": "Pistes",
+    "trackTitle": "Titre de la piste",
+    "trackLink": "Lien Spotify de la piste",
+    "addTrack": "Ajouter une piste",
+    "removeTrack": "Supprimer la piste",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "artistRequired": "Le nom de l'artiste est requis",
+    "albumLinkRequired": "Un lien d'album Spotify valide est requis",
+    "trackRequired": "Au moins une piste est requise",
+    "invalidTrack": "Chaque piste doit avoir un titre et un lien Spotify valide",
+    "listened": "Écouté",
+    "markListened": "Marquer comme écouté",
+    "listenLater": "Écouter plus tard",
+    "playerTitle": "Lecteur Spotify pour {title}",
+    "openSpotify": "Ouvrir dans Spotify",
+    "save": "Enregistrer sur Spotify",
+    "saving": "Enregistrement...",
+    "saved": "Enregistré sur Spotify",
+    "saveFailed": "Impossible d'enregistrer sur Spotify",
+    "spotifySaveHint": "Connectez Spotify pour enregistrer cet album dans votre bibliothèque.",
+    "catalog": {
+      "overviewIdentity": "{title} par {artist}.",
+      "overviewGenres": "Genres : {genres}.",
+      "genre": "Genre",
+      "trackCount": "Pistes",
+      "streams": "{count, number} écoutes",
+      "releaseDate": "Date de sortie",
+      "originalReleaseDate": "Date de sortie originale",
+      "format": "Format",
+      "edition": "Édition",
+      "media": "Support",
+      "catalogNumbers": "Numéros de catalogue",
+      "barcode": "Code-barres",
+      "country": "Pays",
+      "alternateEdition": "Les détails affichés peuvent appartenir à une autre édition.",
+      "label": "Label",
+      "disc": "Disque {number}",
+      "findSpotify": "Trouver sur Spotify",
+      "albumPlayer": "Lecteur d'album"
+    },
+    "feedback": {
+      "lyricsTitle": "Paroles",
+      "commentsTab": "Commentaires de la piste",
+      "loginToRate": "Connectez-vous pour noter les pistes.",
+      "loginToComment": "Connectez-vous pour commenter les pistes.",
+      "ratingFailed": "Impossible d'enregistrer la note.",
+      "commentFailed": "Impossible d'enregistrer le commentaire.",
+      "loadFailed": "Impossible de charger les retours.",
+      "ratingCount": "{count, number} notes",
+      "rateTrack": "Noter {title}",
+      "writeComment": "Écrire un commentaire sur cette piste",
+      "editComment": "Modifier le commentaire",
+      "postComment": "Publier le commentaire",
+      "saveComment": "Enregistrer le commentaire",
+      "cancel": "Annuler",
+      "deleteComment": "Supprimer",
+      "confirmDelete": "Confirmer la suppression",
+      "loadingComments": "Chargement des commentaires...",
+      "noComments": "Aucun commentaire pour le moment.",
+      "moreComments": "Charger plus de commentaires"
     }
   }
 }

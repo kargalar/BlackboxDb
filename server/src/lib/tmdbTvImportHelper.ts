@@ -190,6 +190,7 @@ export async function ensureTvContentFromTmdb(
         name: company.name,
         logoUrl: company.logoPath,
         companyRoleId: 6,
+        tmdbId: company.id,
       })),
     );
   }

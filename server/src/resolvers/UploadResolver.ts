@@ -1,13 +1,48 @@
 import { Resolver, Mutation, Arg, Ctx, Authorized } from 'type-graphql';
 import { GraphQLUpload, FileUpload } from 'graphql-upload-minimal';
+import { GraphQLError } from 'graphql';
 import { GraphQLContext } from '../context';
 import { requireAuth, requireAdminOrModerator } from '../lib/authGuard';
 import { ContentImage } from '../types/ContentImage';
-import { saveLocalScreenshot } from '../lib/localScreenshot';
+import {
+  MAX_SCREENSHOT_FILE_SIZE_LABEL,
+  saveLocalScreenshot,
+  ScreenshotFileError,
+  stageScreenshotUpload,
+} from '../lib/localScreenshot';
 import { saveLocalContentImage, type ContentImageKind } from '../lib/localContentImage';
 
 @Resolver()
 export class UploadResolver {
+  @Authorized()
+  @Mutation(() => String)
+  async uploadScreenshot(
+    @Arg('file', () => GraphQLUpload) file: Promise<FileUpload>,
+    @Arg('uploadId', () => String) uploadId: string,
+    @Ctx() { user }: GraphQLContext,
+  ): Promise<string> {
+    requireAdminOrModerator(user);
+    if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(uploadId)) {
+      throw new GraphQLError('Invalid screenshot upload ID', { extensions: { code: 'BAD_USER_INPUT' } });
+    }
+
+    try {
+      const { createReadStream } = await file;
+      return await stageScreenshotUpload(createReadStream(), user.id, uploadId);
+    } catch (error) {
+      if (error instanceof ScreenshotFileError) {
+        throw new GraphQLError(error.message, { extensions: { code: 'BAD_USER_INPUT' } });
+      }
+      if (error && typeof error === 'object' && 'statusCode' in error && error.statusCode === 413) {
+        throw new GraphQLError(`Screenshot size exceeds ${MAX_SCREENSHOT_FILE_SIZE_LABEL} limit`, { extensions: { code: 'BAD_USER_INPUT' } });
+      }
+      console.error('[Upload] Screenshot upload failed:', error);
+      throw new GraphQLError('Screenshot upload could not finish', {
+        extensions: { code: 'SCREENSHOT_UPLOAD_FAILED' },
+      });
+    }
+  }
+
   // ==========================================
   // UPLOAD ALTERNATIVE CONTENT IMAGE
   // ==========================================

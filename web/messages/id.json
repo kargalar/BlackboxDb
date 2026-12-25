@@ -689,6 +689,15 @@
       "clearRating": "Gagal menghapus peringkat",
       "rate": "Gagal memberi peringkat",
       "readFormat": "Gagal memperbarui format bacaan"
+    },
+    "quickTags": {
+      "addButton": "Tambah tag",
+      "editButton": "Edit tag",
+      "dialogTitle": "Tag & Orang",
+      "dialogSubtitle": "Tambahkan tag pribadi atau tandai dengan siapa Anda menikmati ini.",
+      "close": "Tutup",
+      "summary": "{tagCount} tag · {userCount} orang",
+      "saveFailed": "Gagal menyimpan tag"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "Acara TV",
     "Games": "Permainan",
     "Books": "Buku",
+    "BoardGames": "Permainan Papan",
     "Music": "Musik",
+    "Concerts": "Konser",
+    "Theater": "Teater",
     "Stats": "Statistik",
     "Lists": "Daftar",
     "Reviews": "Ulasan",
@@ -1211,7 +1223,11 @@
       "usernameLength": "Nama pengguna minimal harus 3 karakter.",
       "updateError": "Gagal memperbarui profil.",
       "unexpected": "Terjadi kesalahan yang tidak terduga."
-    }
+    },
+    "recentSectionsTitle": "Bagian Aktivitas Terbaru",
+    "recentSectionsHelper": "Pilih kategori konten yang ditampilkan di tab beranda profil Anda.",
+    "recentVisible": "Terlihat",
+    "recentHidden": "Tersembunyi"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "Tidak ada perubahan yang dilakukan",
       "featuredSaved": "Konten unggulan disimpan",
       "featuredSaveError": "Tidak dapat menyimpan konten unggulan"
+    },
+    "boardGame": {
+      "title": "Permainan Papan Terbaru",
+      "empty": "Belum ada permainan papan yang dimainkan.",
+      "explore": "Jelajahi Permainan Papan"
+    },
+    "concert": {
+      "title": "Konser Terbaru",
+      "empty": "Belum ada konser yang dihadiri.",
+      "explore": "Jelajahi Konser"
+    },
+    "theater": {
+      "title": "Teater Terbaru",
+      "empty": "Belum ada pertunjukan teater yang ditonton.",
+      "explore": "Jelajahi Teater"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "Tahun",
         "performer": "Penampil",
         "userTag": "Tag Saya",
-        "userTaggedPerson": "Orang yang Ditandai"
+        "userTaggedPerson": "Orang yang Ditandai",
+        "gameEngine": "Mesin Game"
       },
       "duration": {
         "avgGame": "Durasi rata-rata (menit)",
@@ -2692,6 +2724,20 @@
         "userTags": "Anda belum menambahkan tag apa pun",
         "userTaggedPeople": "Anda belum menandai siapa pun",
         "noResults": "Tidak ada hasil yang cocok"
+      },
+      "all": "Semua",
+      "showFilters": "Tampilkan filter",
+      "hideFilters": "Sembunyikan filter",
+      "minPlaceholder": "Min",
+      "maxPlaceholder": "Maks",
+      "startYearPlaceholder": "Mulai",
+      "endYearPlaceholder": "Akhir",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "2010-an",
+        "range2000s": "2000-an",
+        "before2000": "Sebelum 2000"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "Masukkan nama pemain",
     "yapim_ekibi_7087fb3": "👥 Tim Produksi",
     "kisi_adini_girin_d06df34": "Masukkan nama kontak",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "Ukuran gambar harus kurang dari 5MB.",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "Ukuran gambar harus kurang dari 1GB.",
     "gorsel_yukleniyor_3d98135": "Memuat gambar...",
     "gorsel_basariyla_yuklendi_108e82f": "Gambar telah berhasil diunggah.",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "Terjadi kesalahan saat memuat gambar.",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "Visual Adegan Kutipan (Opsional)",
     "atif_gorseli_751bc7d": "Gambar Kutipan",
     "gorsel_sec_surukle_9fceffa": "Pilih / Tarik Gambar",
-    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (Maks. 5MB)",
+    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (Maks. 1GB)",
     "atifi_kaldir_088a40b": "Hapus atribusi",
     "orijinal_baslik_402b5ea": "Judul Asli",
     "baslik_5fef031": "Judul",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "Pratinjau",
     "hizala_28e63ee": "menyelaraskan",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "Seret dan lepas atau klik untuk memilih",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • Maks 10MB",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • Maks 1GB",
+    "screenshot_upload_formats": "PNG, JPG, WebP • Maks {maxSizeGb}GB • Anda dapat memilih banyak file",
     "mevcut_gorsel_a9ee28a": "✅ Gambar yang tersedia",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "Anda harus menulis nama orang tersebut terlebih dahulu!",
     "tmdb_den_araniyor_738b7a3": "Mencari dari TMDB...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "Daftar mana yang ingin Anda tambahkan isinya?",
     "ekli_2a2df47": "terlampir",
     "resimleri_e7f6249": "gambar",
-    "max_10mb_1abde06": "Maks 10 MB •",
+    "max_10mb_1abde06": "Maks 1 GB •",
     "secili_f684e9a": "Dipilih:",
     "turunde_e5b8351": "dalam tipe.",
     "senin_859936d": "Anda:",
@@ -4221,6 +4268,76 @@
       "experimental": "Experimental",
       "children": "Children's Theater",
       "other": "Other"
+    }
+  },
+  "Music": {
+    "category": "Musik",
+    "albums": "Album",
+    "description": "Jelajahi album musik, daftar lagu, dan rating.",
+    "albumDetails": "Detail Album",
+    "artist": "Artis",
+    "albumLink": "Tautan Album Spotify",
+    "tracks": "Lagu",
+    "trackTitle": "Judul Lagu",
+    "trackLink": "Tautan Lagu Spotify",
+    "addTrack": "Tambah Lagu",
+    "removeTrack": "Hapus Lagu",
+    "moveUp": "Pindah ke Atas",
+    "moveDown": "Pindah ke Bawah",
+    "artistRequired": "Nama artis wajib diisi",
+    "albumLinkRequired": "Tautan album Spotify yang valid wajib diisi",
+    "trackRequired": "Minimal satu lagu wajib diisi",
+    "invalidTrack": "Setiap lagu harus memiliki judul dan tautan Spotify yang valid",
+    "listened": "Sudah didengar",
+    "markListened": "Tandai sudah didengar",
+    "listenLater": "Dengar Nanti",
+    "playerTitle": "Pemutar Spotify untuk {title}",
+    "openSpotify": "Buka di Spotify",
+    "save": "Simpan ke Spotify",
+    "saving": "Menyimpan...",
+    "saved": "Tersimpan di Spotify",
+    "saveFailed": "Gagal menyimpan ke Spotify",
+    "spotifySaveHint": "Hubungkan Spotify untuk menyimpan album ini ke koleksi Anda.",
+    "catalog": {
+      "overviewIdentity": "{title} oleh {artist}.",
+      "overviewGenres": "Genre: {genres}.",
+      "genre": "Genre",
+      "trackCount": "Jumlah Lagu",
+      "streams": "{count, number} pemutaran",
+      "releaseDate": "Tanggal Rilis",
+      "originalReleaseDate": "Tanggal Rilis Asli",
+      "format": "Format",
+      "edition": "Edisi",
+      "media": "Media",
+      "catalogNumbers": "Nomor Katalog",
+      "barcode": "Barcode",
+      "country": "Negara",
+      "alternateEdition": "Detail rilis yang ditampilkan mungkin milik edisi lain.",
+      "label": "Label",
+      "disc": "Disk {number}",
+      "findSpotify": "Cari di Spotify",
+      "albumPlayer": "Pemutar Album"
+    },
+    "feedback": {
+      "lyricsTitle": "Lirik",
+      "commentsTab": "Komentar lagu",
+      "loginToRate": "Masuk untuk memberi rating lagu.",
+      "loginToComment": "Masuk untuk mengomentari lagu.",
+      "ratingFailed": "Gagal menyimpan rating lagu.",
+      "commentFailed": "Gagal menyimpan komentar.",
+      "loadFailed": "Gagal memuat umpan balik lagu.",
+      "ratingCount": "{count, number} rating",
+      "rateTrack": "Beri rating {title}",
+      "writeComment": "Tulis komentar tentang lagu ini",
+      "editComment": "Edit komentar",
+      "postComment": "Kirim komentar",
+      "saveComment": "Simpan komentar",
+      "cancel": "Batal",
+      "deleteComment": "Hapus",
+      "confirmDelete": "Konfirmasi hapus",
+      "loadingComments": "Memuat komentar...",
+      "noComments": "Belum ada komentar.",
+      "moreComments": "Muat lebih banyak komentar"
     }
   }
 }

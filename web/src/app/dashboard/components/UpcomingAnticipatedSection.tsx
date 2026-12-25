@@ -2,11 +2,12 @@
 
 import { useTranslations as useUiTranslations } from 'next-intl';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import InteractivePoster from '@/components/organisms/InteractivePoster';
 import { useHorizontalDragScroll } from '@/hooks/useHorizontalDragScroll';
 import { SkeletonGrid, EmptyState } from './DashboardUI';
-import { getPreciseTimeUntil } from '@/lib/date-utils';
+import UpcomingDeskClock from './UpcomingDeskClock';
+import { getCountdownParts } from '@/lib/date-utils';
 import type { UnifiedContent } from '@/types/unified-content';
 import type { ItemState, ContentType } from '../types';
 import { DEFAULT_ITEM_STATE } from '../types';
@@ -89,10 +90,25 @@ export default function UpcomingAnticipatedSection({
       ? 'all'
       : activeTab;
 
+  const hasSubHourCountdown = useMemo(() => {
+    const allItems = [
+      ...anticipatedMovies,
+      ...anticipatedTv,
+      ...anticipatedGames,
+      ...anticipatedBooks,
+    ];
+    return allItems.some((item) => {
+      if (!item.releaseDate) return false;
+      const parts = getCountdownParts(item.releaseDate, now);
+      return Boolean(parts && !parts.isReleased && parts.days === 0 && parts.hours === 0);
+    });
+  }, [anticipatedMovies, anticipatedTv, anticipatedGames, anticipatedBooks, now]);
+
   useEffect(() => {
-    const interval = window.setInterval(() => setNow(new Date()), 60000);
+    const tickMs = hasSubHourCountdown ? 1000 : 60000;
+    const interval = window.setInterval(() => setNow(new Date()), tickMs);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [hasSubHourCountdown]);
 
   const { dragScrollProps } = useHorizontalDragScroll();
 
@@ -161,6 +177,41 @@ export default function UpcomingAnticipatedSection({
           dashboardContentType: getContentTypeFromItem(item),
         }));
 
+  const renderUpcomingCard = (item: UnifiedContent & { dashboardContentType: ContentType }) => {
+    const state = itemStates[item.id] || DEFAULT_ITEM_STATE;
+    const count = item.consumeLaterCount || 0;
+    const contentType = item.dashboardContentType;
+
+    return (
+      <div
+        key={`${contentType}-${item.id}`}
+        draggable={false}
+        className="upcoming-desk-card w-[136px] min-w-[136px] sm:w-[146px] sm:min-w-[146px] lg:w-[154px] lg:min-w-[154px] flex-none transition-transform duration-300 hover:scale-[1.02] flex flex-col"
+      >
+        <InteractivePoster
+          content={item}
+          contentType={contentType}
+          subtitleOverride={null}
+          isConsumed={state.isConsumed}
+          isFavorite={state.isFavorite}
+          isConsumeLater={state.isConsumeLater}
+          isContinuing={state.isContinuing}
+          rating={state.rating}
+          hasReview={state.hasReview}
+          onWatch={() => onWatchToggle(item, contentType)}
+          onToggleFavorite={() => onFavoriteToggle(item, contentType)}
+          onToggleWatchlist={() => onWatchlistToggle(item, contentType)}
+          onAddToList={() => onAddToList(item, contentType)}
+          showActions={true}
+          context="dashboard"
+          useNextImage={contentType !== 'game'}
+        />
+
+        <UpcomingDeskClock releaseDate={item.releaseDate} now={now} waitingCount={count} />
+      </div>
+    );
+  };
+
   if (splitByContentType) {
     return (
       <section className="dashboard-upcoming-section space-y-6">
@@ -180,67 +231,8 @@ export default function UpcomingAnticipatedSection({
               {isLoading ? (
                 <SkeletonGrid />
               ) : (
-                <div className="flex gap-3 overflow-x-auto pb-2 pr-1 scrollbar-hide">
-                  {typeItems.map((item) => {
-                    const state = itemStates[item.id] || DEFAULT_ITEM_STATE;
-                    const timeUntil = item.releaseDate
-                      ? getPreciseTimeUntil(item.releaseDate, now)
-                      : null;
-                    const count = item.consumeLaterCount || 0;
-                    const contentType = item.dashboardContentType;
-                    return (
-                      <div
-                        key={`${contentType}-${item.id}`}
-                        draggable={false}
-                        className="w-[120px] min-w-[120px] sm:w-[130px] sm:min-w-[130px] lg:w-[138px] lg:min-w-[138px] flex-none transition-transform duration-300 hover:scale-[1.02] flex flex-col"
-                      >
-                        <InteractivePoster
-                          content={item}
-                          contentType={contentType}
-                          subtitleOverride={null}
-                          isConsumed={state.isConsumed}
-                          isFavorite={state.isFavorite}
-                          isConsumeLater={state.isConsumeLater}
-                          isContinuing={state.isContinuing}
-                          rating={state.rating}
-                          hasReview={state.hasReview}
-                          onWatch={() => onWatchToggle(item, contentType)}
-                          onToggleFavorite={() => onFavoriteToggle(item, contentType)}
-                          onToggleWatchlist={() => onWatchlistToggle(item, contentType)}
-                          onAddToList={() => onAddToList(item, contentType)}
-                          showActions={true}
-                          context="dashboard"
-                          useNextImage={contentType !== 'game'}
-                        />
-                        <div className="mt-2 flex items-center justify-between gap-1 px-1">
-                          {timeUntil && (
-                            <span
-                              className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded border ${
-                                timeUntil.isReleased
-                                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                                  : 'bg-white/[0.07] text-white/85 border-white/10'
-                              }`}
-                            >
-                              {timeUntil.isReleased
-                                ? translateUi("released_35d9bc5")
-                                : timeUntil.days === 0 && timeUntil.hours === 0
-                                  ? `${timeUntil.minutes}m`
-                                  : `${timeUntil.days}d ${timeUntil.hours}h`}
-                            </span>
-                          )}
-                          {count > 0 && (
-                            <span
-                              className="text-white/60 text-[10px] font-medium flex items-center gap-0.5 bg-white/[0.04] px-1.5 py-0.5 rounded border border-white/5"
-                              title={translateUi("value1_waiting_5edad48", { value1: String(count) })}
-                            >
-                              <span className="opacity-70">👤</span>
-                              <span className="font-semibold text-white/80">{count}</span>
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="flex gap-3.5 overflow-x-auto pb-2 pr-1 scrollbar-hide">
+                  {typeItems.map(renderUpcomingCard)}
                 </div>
               )}
             </div>
@@ -285,69 +277,9 @@ export default function UpcomingAnticipatedSection({
       ) : currentTypedItems.length > 0 ? (
         <div
           {...dragScrollProps}
-          className="flex gap-3 overflow-x-auto pb-2 pr-1 scrollbar-hide cursor-grab active:cursor-grabbing select-none"
+          className="flex gap-3.5 overflow-x-auto pb-2 pr-1 scrollbar-hide cursor-grab active:cursor-grabbing select-none"
         >
-          {currentTypedItems.map((item) => {
-            const state = itemStates[item.id] || DEFAULT_ITEM_STATE;
-            const timeUntil = item.releaseDate ? getPreciseTimeUntil(item.releaseDate, now) : null;
-            const count = item.consumeLaterCount || 0;
-            const contentType = item.dashboardContentType;
-
-            return (
-              <div
-                key={`${contentType}-${item.id}`}
-                draggable={false}
-                className="w-[120px] min-w-[120px] sm:w-[130px] sm:min-w-[130px] lg:w-[138px] lg:min-w-[138px] flex-none transition-transform duration-300 hover:scale-[1.02] flex flex-col"
-              >
-                <InteractivePoster
-                  content={item}
-                  contentType={contentType}
-                  subtitleOverride={null}
-                  isConsumed={state.isConsumed}
-                  isFavorite={state.isFavorite}
-                  isConsumeLater={state.isConsumeLater}
-                  isContinuing={state.isContinuing}
-                  rating={state.rating}
-                  hasReview={state.hasReview}
-                  onWatch={() => onWatchToggle(item, contentType)}
-                  onToggleFavorite={() => onFavoriteToggle(item, contentType)}
-                  onToggleWatchlist={() => onWatchlistToggle(item, contentType)}
-                  onAddToList={() => onAddToList(item, contentType)}
-                  showActions={true}
-                  context="dashboard"
-                  useNextImage={contentType !== 'game'} // Match the main config
-                />
-
-                <div className="mt-2 flex items-center justify-between gap-1 px-1">
-                  {timeUntil && (
-                    <span
-                      className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded border ${
-                        timeUntil.isReleased
-                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                          : 'bg-white/[0.07] text-white/85 border-white/10'
-                      }`}
-                    >
-                      {timeUntil.isReleased
-                        ? translateUi("released_35d9bc5")
-                        : timeUntil.days === 0 && timeUntil.hours === 0
-                          ? `${timeUntil.minutes}m`
-                          : `${timeUntil.days}d ${timeUntil.hours}h`}
-                    </span>
-                  )}
-
-                  {count > 0 && (
-                    <span
-                      className="text-white/60 text-[10px] font-medium flex items-center gap-0.5 bg-white/[0.04] px-1.5 py-0.5 rounded border border-white/5"
-                      title={translateUi("value1_waiting_5edad48", { value1: String(count) })}
-                    >
-                      <span className="opacity-70">👤</span>
-                      <span className="font-semibold text-white/80">{count}</span>
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          {currentTypedItems.map(renderUpcomingCard)}
         </div>
       ) : (
         <EmptyState message={translateUi("no_upcoming_content_found_83692d8")} />

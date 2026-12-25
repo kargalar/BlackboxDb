@@ -15,6 +15,7 @@ const ICONS: Record<string, string> = {
   tv: '📺',
   game: '🎮',
   book: '📚',
+  music: '💿',
   concert: '🎤',
   theater: '🎭',
 };
@@ -25,6 +26,7 @@ const LABEL_KEYS: Record<string, string> = {
   tv: 'types.tv',
   game: 'types.game',
   book: 'types.book',
+  music: 'types.music',
   concert: 'types.concert',
   theater: 'types.theater',
 };

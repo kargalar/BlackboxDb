@@ -17,10 +17,14 @@ export default function ProfilePage() {
   useEffect(() => {
     const redirectToUserProfile = async () => {
       if (user) {
+        if (user.username) {
+          router.replace(`/profile/${encodeURIComponent(user.username)}`);
+          return;
+        }
         try {
           const userProfileResult = await getCurrentUserProfile();
           if (userProfileResult.data?.username) {
-            router.replace(`/profile/${userProfileResult.data.username}`);
+            router.replace(`/profile/${encodeURIComponent(userProfileResult.data.username)}`);
           } else {
             // If no username, fallback to a default or show error
             console.error('User profile has no username');
@@ -38,7 +42,11 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="profile-gate page-loading min-h-screen" role="status" aria-label={translateUi("loading_8f26c65")}>
+      <div
+        className="profile-gate page-loading min-h-screen"
+        role="status"
+        aria-label={translateUi('loading_8f26c65')}
+      >
         <div className="loading-spinner h-12 w-12 rounded-full border-4 border-violet-500 border-t-transparent" />
       </div>
     );
@@ -67,7 +75,11 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="profile-gate page-loading min-h-screen" role="status" aria-label={translateUi("loading_8f26c65")}>
+    <div
+      className="profile-gate page-loading min-h-screen"
+      role="status"
+      aria-label={translateUi('loading_8f26c65')}
+    >
       <div className="loading-spinner h-16 w-16 rounded-full border-4 border-violet-500 border-t-transparent" />
     </div>
   );

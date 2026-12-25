@@ -1,6 +1,6 @@
 'use client';
 
-import { MutableRefObject } from 'react';
+import { useRef, type Dispatch, type SetStateAction } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -27,9 +27,11 @@ import {
 } from '@/services/graphql/contribution';
 import { compareFormData } from '@/utils/diffUtils';
 import { changedContentTranslations } from '@/types/content-translation';
+import { applyScreenshotUploads, uploadScreenshots } from '../utils/uploadScreenshots';
 
 interface UseAddContentSubmitParams {
   formData: AddContentFormData;
+  setFormData: Dispatch<SetStateAction<AddContentFormData>>;
   pendingPoster: PendingImageUpload | null;
   pendingBackdrop: PendingImageUpload | null;
   resetForm: () => void;
@@ -60,7 +62,8 @@ const fileToBase64 = (file: File): Promise<string> => {
 };
 
 export function useAddContentSubmit({
-  formData,
+  formData: initialFormData,
+  setFormData,
   pendingPoster,
   pendingBackdrop,
   resetForm,
@@ -80,11 +83,12 @@ export function useAddContentSubmit({
   const [createContribution] = useMutation(CREATE_CONTRIBUTION);
   const [updateContribution] = useMutation(UPDATE_CONTRIBUTION);
   const [reviewContribution] = useMutation(REVIEW_CONTRIBUTION);
+  const submitting = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    console.log('🚀 [AddContent] Form submitted:', formData);
+    if (submitting.current) return;
+    let formData = initialFormData;
 
     if (!validateForm()) {
       console.log('❌ [AddContent] Validation failed');
@@ -92,6 +96,7 @@ export function useAddContentSubmit({
       return;
     }
 
+    submitting.current = true;
     try {
       setLoading(true);
 
@@ -161,86 +166,32 @@ export function useAddContentSubmit({
           setUploadProgress('');
           return;
         }
-      } else if (backdropUrl?.startsWith('data:') && !pendingBackdrop) {
-        console.warn(
-          '⚠️ [AddContent] Backdrop is base64 but pendingBackdrop is null - upload will be skipped!'
-        );
       }
 
-      // Screenshots upload (yeni olanlar için)
-      const newScreenshots =
-        formData.contentTypeId === '4'
-          ? []
-          : formData.screenshots.filter((s) => s.isNew && (s.base64 || s.file));
-      if (newScreenshots.length > 0) {
-        setUploadProgress(t('uploadingScreenshots', { completed: 0, total: newScreenshots.length }));
-        console.log(`📤 [AddContent] Uploading ${newScreenshots.length} screenshots...`);
+      if (formData.contentTypeId !== '4') {
+        const { completed, remaining, failure } = await uploadScreenshots(
+          formData.screenshots,
+          (completed, total) => setUploadProgress(t('uploadingScreenshots', { completed, total }))
+        );
 
-        let completedCount = 0;
-        const chunkSize = 3; // Upload 3 images at a time
-
-        for (let i = 0; i < newScreenshots.length; i += chunkSize) {
-          const chunk = newScreenshots.slice(i, i + chunkSize);
-
-          try {
-            const results = await Promise.allSettled(
-              chunk.map(async (screenshot, chunkIndex) => {
-                // JIT (Just In Time) Base64 conversion to avoid OOM
-                let base64Data = screenshot.base64;
-                if (!base64Data && screenshot.file) {
-                  base64Data = await fileToBase64(screenshot.file);
-                }
-
-                if (!base64Data) {
-                  throw new Error(`${screenshot.fileName || 'Ekran görüntüsü'}: Görsel verisi bulunamadı`);
-                }
-
-                const uploadedUrl = await uploadContentImage(
-                  base64Data,
-                  screenshot.fileName ||
-                    screenshot.file?.name ||
-                    `screenshot-${i + chunkIndex + 1}.jpg`,
-                  'screenshot'
-                );
-
-                // Eğer varsa ObjectURL belleğini temizle
-                if (screenshot.imageUrl.startsWith('blob:')) {
-                  URL.revokeObjectURL(screenshot.imageUrl);
-                }
-
-                // Update the screenshot URL in formData
-                const idx = formData.screenshots.findIndex((s) => s === screenshot);
-                if (idx !== -1) {
-                  formData.screenshots[idx] = {
-                    ...formData.screenshots[idx],
-                    imageUrl: uploadedUrl,
-                    base64: undefined,
-                    file: undefined,
-                    fileName: undefined,
-                    isNew: false,
-                  };
-                }
-
-                completedCount++;
-                setUploadProgress(
-                  t('uploadingScreenshots', { completed: completedCount, total: newScreenshots.length })
-                );
-                console.log(
-                  `✅ [AddContent] Screenshot ${i + chunkIndex + 1} uploaded:`,
-                  uploadedUrl
-                );
-              })
-            );
-            const failure = results.find((result) => result.status === 'rejected');
-            if (failure?.status === 'rejected') throw failure.reason;
-          } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : 'Bilinmeyen yükleme hatası';
-            console.error(`❌ [AddContent] Screenshot chunk upload failed:`, message);
-            toast.error(t('screenshotsFailed'));
-            setLoading(false);
-            setUploadProgress('');
-            return;
+        if (completed.size) {
+          const applyUploads = (data: AddContentFormData) => applyScreenshotUploads(data, completed, !pendingBackdrop);
+          formData = applyUploads(formData);
+          if (!pendingBackdrop) backdropUrl = formData.backdropUrl;
+          setFormData(applyUploads);
+          for (const screenshot of completed.keys()) {
+            if (screenshot.imageUrl.startsWith('blob:')) URL.revokeObjectURL(screenshot.imageUrl);
           }
+        }
+
+        if (failure) {
+          console.error('[AddContent] Screenshot upload incomplete:', failure.name, failure.error);
+          const reason = failure.error instanceof Error ? failure.error.message : t('screenshotsFailed');
+          const message = failure.pause ? 'screenshotUploadIncomplete' : 'screenshotUploadFileRejected';
+          toast.error(t(message, { remaining, name: failure.name, reason }), {
+            duration: 10_000,
+          });
+          return;
         }
       }
 
@@ -392,11 +343,7 @@ export function useAddContentSubmit({
       if (!canDirectCreate && !isEditMode) {
         // Normal kullanıcı - talep olarak kaydet
         console.log('📝 [AddContent] Normal user - creating content request');
-        const payload = {
-          ...formData,
-          // Ensure screenshots are persisted as uploaded-only list
-          ...(allScreenshots.length > 0 ? { screenshots: allScreenshots } : {}),
-        };
+        const payload = normalizedPayloadFormData;
         const requestInput = {
           title: formData.title.trim(),
           contentTypeId: parseInt(formData.contentTypeId),
@@ -586,6 +533,7 @@ export function useAddContentSubmit({
       console.error('❌ [AddContent] Exception:', error);
       toast.error(t('genericError'));
     } finally {
+      submitting.current = false;
       setLoading(false);
       setUploadProgress('');
     }

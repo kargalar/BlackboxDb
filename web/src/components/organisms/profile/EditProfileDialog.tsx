@@ -3,6 +3,25 @@
 import { useState } from 'react';
 import { AppUser, updateUserProfile } from '@/services/database/userService';
 import { useTranslations } from 'next-intl';
+import type { CatalogContentType } from '@/types/unified-content';
+
+const RECENT_CONTENT_TYPE_OPTIONS: Array<{
+  slug: CatalogContentType;
+  tabKey: 'Movies' | 'TV' | 'Games' | 'Books' | 'BoardGames' | 'Music' | 'Concerts' | 'Theater';
+}> = [
+  { slug: 'movie', tabKey: 'Movies' },
+  { slug: 'tv', tabKey: 'TV' },
+  { slug: 'game', tabKey: 'Games' },
+  { slug: 'book', tabKey: 'Books' },
+  { slug: 'board-game', tabKey: 'BoardGames' },
+  { slug: 'music', tabKey: 'Music' },
+  { slug: 'concert', tabKey: 'Concerts' },
+  { slug: 'theater', tabKey: 'Theater' },
+];
+
+function normalizeHiddenTypes(types?: string[]): string[] {
+  return Array.from(new Set((types ?? []).map((type) => type.trim().toLowerCase()).filter(Boolean))).sort();
+}
 
 interface EditProfileDialogProps {
   isOpen: boolean;
@@ -21,11 +40,23 @@ export default function EditProfileDialog({
   const [bio, setBio] = useState(user.bio || '');
   const [location, setLocation] = useState(user.location || '');
   const [website, setWebsite] = useState(user.website || '');
+  const [hiddenRecentTypes, setHiddenRecentTypes] = useState<string[]>(() =>
+    normalizeHiddenTypes(user.hiddenProfileRecentTypes)
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const t = useTranslations('ProfileEditDialog');
+  const tTabs = useTranslations('ProfileTabs');
 
   if (!isOpen) return null;
+
+  const toggleRecentType = (slug: CatalogContentType) => {
+    setHiddenRecentTypes((previous) =>
+      previous.includes(slug)
+        ? previous.filter((item) => item !== slug)
+        : normalizeHiddenTypes([...previous, slug])
+    );
+  };
 
   const handleSave = async () => {
     setError(null);
@@ -46,6 +77,12 @@ export default function EditProfileDialog({
       if (bio !== user.bio) updates.bio = bio || null;
       if (location !== user.location) updates.location = location || null;
       if (website !== user.website) updates.website = website || null;
+
+      const initialHiddenTypes = normalizeHiddenTypes(user.hiddenProfileRecentTypes);
+      const nextHiddenTypes = normalizeHiddenTypes(hiddenRecentTypes);
+      if (JSON.stringify(initialHiddenTypes) !== JSON.stringify(nextHiddenTypes)) {
+        updates.hiddenProfileRecentTypes = nextHiddenTypes;
+      }
 
       if (Object.keys(updates).length === 0) {
         console.log('ℹ️ No changes to save');
@@ -145,6 +182,44 @@ export default function EditProfileDialog({
               className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
             />
             <p className="text-xs text-white/40 mt-1">{t('websiteHelper')}</p>
+          </div>
+
+          {/* Profile Home Recent Sections Visibility */}
+          <div>
+            <label className="block text-sm font-medium text-white/80 mb-1">
+              {t('recentSectionsTitle')}
+            </label>
+            <p className="text-xs text-white/50 mb-3">{t('recentSectionsHelper')}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {RECENT_CONTENT_TYPE_OPTIONS.map((option) => {
+                const isVisible = !hiddenRecentTypes.includes(option.slug);
+                return (
+                  <button
+                    key={option.slug}
+                    type="button"
+                    role="switch"
+                    aria-checked={isVisible}
+                    onClick={() => toggleRecentType(option.slug)}
+                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left transition-colors ${
+                      isVisible
+                        ? 'bg-violet-500/15 border-violet-400/40 text-white'
+                        : 'bg-white/[0.03] border-white/10 text-white/50 hover:text-white/80'
+                    }`}
+                  >
+                    <span className="text-sm font-medium">{tTabs(option.tabKey)}</span>
+                    <span
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                        isVisible
+                          ? 'bg-violet-500/30 text-violet-100'
+                          : 'bg-white/10 text-white/50'
+                      }`}
+                    >
+                      {isVisible ? t('recentVisible') : t('recentHidden')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Error Message */}

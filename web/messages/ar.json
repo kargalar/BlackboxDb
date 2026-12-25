@@ -689,6 +689,15 @@
       "clearRating": "فشل في مسح التقييم",
       "rate": "فشل التقييم",
       "readFormat": "فشل تحديث تنسيق القراءة"
+    },
+    "quickTags": {
+      "addButton": "إضافة وسوم",
+      "editButton": "تعديل الوسوم",
+      "dialogTitle": "الوسوم والأشخاص",
+      "dialogSubtitle": "أضف وسومًا شخصية أو اذكر من شاركك هذه التجربة.",
+      "close": "إغلاق",
+      "summary": "{tagCount} وسوم · {userCount} أشخاص",
+      "saveFailed": "فشل حفظ الوسوم"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "البرامج التلفزيونية",
     "Games": "العاب",
     "Books": "كتب",
+    "BoardGames": "ألعاب الطاولة",
     "Music": "موسيقى",
+    "Concerts": "الحفلات",
+    "Theater": "المسرح",
     "Stats": "احصائيات",
     "Lists": "القوائم",
     "Reviews": "التعليقات",
@@ -1211,7 +1223,11 @@
       "usernameLength": "يجب أن يكون اسم المستخدم 3 أحرف على الأقل.",
       "updateError": "فشل في تحديث الملف الشخصي.",
       "unexpected": "حدث خطأ غير متوقع."
-    }
+    },
+    "recentSectionsTitle": "أقسام النشاط الأخير",
+    "recentSectionsHelper": "اختر فئات المحتوى التي تظهر في الصفحة الرئيسية لملفك الشخصي.",
+    "recentVisible": "مرئي",
+    "recentHidden": "مخفي"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "لم يتم إجراء أي تغييرات",
       "featuredSaved": "تم حفظ المحتوى المميز",
       "featuredSaveError": "لا يمكن حفظ المحتوى المميز"
+    },
+    "boardGame": {
+      "title": "أحدث ألعاب الطاولة",
+      "empty": "لم يتم لعب أي ألعاب طاولة بعد.",
+      "explore": "استكشف ألعاب الطاولة"
+    },
+    "concert": {
+      "title": "أحدث الحفلات الموسيقية",
+      "empty": "لم يتم حضور أي حفلات بعد.",
+      "explore": "استكشف الحفلات"
+    },
+    "theater": {
+      "title": "أحدث المسرحيات",
+      "empty": "لم تتم مشاهدة أي مسرحيات بعد.",
+      "explore": "استكشف المسرح"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "سنة",
         "performer": "الفنان",
         "userTag": "وسومي",
-        "userTaggedPerson": "الأشخاص المُشار إليهم"
+        "userTaggedPerson": "الأشخاص المُشار إليهم",
+        "gameEngine": "محرك اللعبة"
       },
       "duration": {
         "avgGame": "متوسط المدة (دقيقة)",
@@ -2692,6 +2724,20 @@
         "userTags": "لم تضف أي وسوم بعد",
         "userTaggedPeople": "لم تشر إلى أي أشخاص بعد",
         "noResults": "لا توجد نتائج مطابقة"
+      },
+      "all": "الكل",
+      "showFilters": "إظهار الفلاتر",
+      "hideFilters": "إخفاء الفلاتر",
+      "minPlaceholder": "الحد الأدنى",
+      "maxPlaceholder": "الحد الأقصى",
+      "startYearPlaceholder": "البداية",
+      "endYearPlaceholder": "النهاية",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "2010s",
+        "range2000s": "2000s",
+        "before2000": "قبل 2000"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "أدخل اسم اللاعب",
     "yapim_ekibi_7087fb3": "👥فريق الإنتاج",
     "kisi_adini_girin_d06df34": "أدخل اسم جهة الاتصال",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "يجب أن يكون حجم الصورة أقل من 5 ميغابايت.",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "يجب أن يكون حجم الصورة أقل من 1 غيغابايت.",
     "gorsel_yukleniyor_3d98135": "جارٍ تحميل الصورة...",
     "gorsel_basariyla_yuklendi_108e82f": "تم تحميل الصورة بنجاح.",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "حدث خطأ أثناء تحميل الصورة.",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "مشهد الاقتباس المرئي (اختياري)",
     "atif_gorseli_751bc7d": "صورة الاقتباس",
     "gorsel_sec_surukle_9fceffa": "حدد / اسحب الصورة",
-    "png_jpg_maks_5mb_bff61ca": "PNG، JPG (الحد الأقصى 5 ميجابايت)",
+    "png_jpg_maks_5mb_bff61ca": "PNG، JPG (الحد الأقصى 1 غيغابايت)",
     "atifi_kaldir_088a40b": "إزالة الإسناد",
     "orijinal_baslik_402b5ea": "العنوان الأصلي",
     "baslik_5fef031": "العنوان",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "معاينة",
     "hizala_28e63ee": "محاذاة",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "قم بالسحب والإسقاط أو انقر للتحديد",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG، PNG، WebP • الحد الأقصى 10 ميغابايت",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG، PNG، WebP • الحد الأقصى 1 غيغابايت",
+    "screenshot_upload_formats": "PNG، JPG، WebP • الحد الأقصى {maxSizeGb} غيغابايت • يمكنك تحديد ملفات متعددة",
     "mevcut_gorsel_a9ee28a": "✅ الصورة المتوفرة",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "يجب عليك كتابة اسم الشخص أولا!",
     "tmdb_den_araniyor_738b7a3": "البحث من TMDB...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "ما هي القائمة التي تريد إضافة محتوياتها إليها؟",
     "ekli_2a2df47": "مرفق",
     "resimleri_e7f6249": "صور",
-    "max_10mb_1abde06": "الحد الأقصى 10 ميجا بايت •",
+    "max_10mb_1abde06": "الحد الأقصى 1 غيغابايت •",
     "secili_f684e9a": "المحدد:",
     "turunde_e5b8351": "في النوع.",
     "senin_859936d": "الخاص بك:",
@@ -4221,6 +4268,76 @@
       "experimental": "Experimental",
       "children": "Children's Theater",
       "other": "Other"
+    }
+  },
+  "Music": {
+    "category": "موسيقى",
+    "albums": "ألبومات",
+    "description": "استكشف ألبومات الموسيقى وقوائم الأغاني والتقييمات.",
+    "albumDetails": "تفاصيل الألبوم",
+    "artist": "الفنان",
+    "albumLink": "رابط الألبوم على Spotify",
+    "tracks": "المقاطع",
+    "trackTitle": "عنوان المقطع",
+    "trackLink": "رابط المقطع على Spotify",
+    "addTrack": "إضافة مقطع",
+    "removeTrack": "إزالة المقطع",
+    "moveUp": "نقل للأعلى",
+    "moveDown": "نقل للأسفل",
+    "artistRequired": "اسم الفنان مطلوب",
+    "albumLinkRequired": "مطلوب رابط ألبوم Spotify صالح",
+    "trackRequired": "مطلوب مقطع واحد على الأقل",
+    "invalidTrack": "يجب أن يحتوي كل مقطع على عنوان ورابط Spotify صالح",
+    "listened": "تم الاستماع",
+    "markListened": "تحديد كمستمع",
+    "listenLater": "الاستماع لاحقًا",
+    "playerTitle": "مشغل Spotify لـ {title}",
+    "openSpotify": "فتح في Spotify",
+    "save": "حفظ في Spotify",
+    "saving": "جارٍ الحفظ...",
+    "saved": "تم الحفظ في Spotify",
+    "saveFailed": "تعذر الحفظ في Spotify",
+    "spotifySaveHint": "اربط Spotify لحفظ هذا الألبوم في مكتبتك.",
+    "catalog": {
+      "overviewIdentity": "{title} من أداء {artist}.",
+      "overviewGenres": "الأنواع: {genres}.",
+      "genre": "النوع",
+      "trackCount": "عدد المقاطع",
+      "streams": "{count, number} استماع",
+      "releaseDate": "تاريخ الإصدار",
+      "originalReleaseDate": "تاريخ الإصدار الأصلي",
+      "format": "الصيغة",
+      "edition": "الإصدار",
+      "media": "الوسيط",
+      "catalogNumbers": "أرقام الكتالوج",
+      "barcode": "الباركود",
+      "country": "الدولة",
+      "alternateEdition": "قد تخص تفاصيل الإصدار المعروضة نسخة أخرى.",
+      "label": "شركة الإنتاج",
+      "disc": "القرص {number}",
+      "findSpotify": "ابحث في Spotify",
+      "albumPlayer": "مشغل الألبوم"
+    },
+    "feedback": {
+      "lyricsTitle": "كلمات الأغاني",
+      "commentsTab": "تعليقات المقطع",
+      "loginToRate": "سجل الدخول لتقييم المقاطع.",
+      "loginToComment": "سجل الدخول للتعليق على المقاطع.",
+      "ratingFailed": "تعذر حفظ تقييم المقطع.",
+      "commentFailed": "تعذر حفظ التعليق.",
+      "loadFailed": "تعذر تحميل بيانات المقطع.",
+      "ratingCount": "{count, number} تقييمات",
+      "rateTrack": "قيّم {title}",
+      "writeComment": "اكتب تعليقًا حول هذا المقطع",
+      "editComment": "تعديل التعليق",
+      "postComment": "نشر التعليق",
+      "saveComment": "حفظ التعليق",
+      "cancel": "إلغاء",
+      "deleteComment": "حذف",
+      "confirmDelete": "تأكيد الحذف",
+      "loadingComments": "جارٍ تحميل التعليقات...",
+      "noComments": "لا توجد تعليقات بعد.",
+      "moreComments": "تحميل المزيد من التعليقات"
     }
   }
 }

@@ -5,6 +5,7 @@ import { useTranslations as useUiTranslations } from 'next-intl';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { ContentSearchSelector } from '@/components/molecules/ContentSearchSelector';
 import { uploadContentImage } from '@/services/admin/uploadService';
+import { DEFAULT_MAX_IMAGE_FILE_SIZE_MB } from '@/lib/image-validation';
 import { CitationItem } from '@/app/add-content/types';
 import {
   Image as ImageIcon,
@@ -76,7 +77,7 @@ export function CitationsFields({ formData, setFormData }: CitationsFieldsProps)
   const handleImageUpload = async (id: string, file: File) => {
     if (!file) return;
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > DEFAULT_MAX_IMAGE_FILE_SIZE_MB * 1024 * 1024) {
       toast.error(translateUi("gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008"));
       return;
     }

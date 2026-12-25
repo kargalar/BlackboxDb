@@ -1,7 +1,11 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { Content } from '@/types/content';
 import { useAuth } from '@/contexts/AuthContext';
-import { getUserContentLogs, setFeaturedContent } from '@/services/database/contentService';
+import {
+  getUserContentLogs,
+  getUserWatchedContent,
+  setFeaturedContent,
+} from '@/services/database/contentService';
 import { toast } from 'react-hot-toast';
 import {
   logContentWatch,
@@ -15,43 +19,33 @@ import { DEFAULT_ITEM_STATE } from '../HomeTabTypes';
 import { useTranslations } from 'next-intl';
 
 interface UseHomeTabStateParams {
-  recentMovies: Content[];
-  recentTv: Content[];
-  recentGames: Content[];
-  recentBooks: Content[];
+  recentItems: Content[];
   continuingItems: Content[];
   featuredMovies: Content[];
   featuredTv: Content[];
   featuredGames: Content[];
   featuredBooks: Content[];
-  allConsumedMovies: Content[];
-  allConsumedTv: Content[];
-  allConsumedGames: Content[];
-  allConsumedBooks: Content[];
   isOwnProfile: boolean;
   onFeaturedUpdate?: () => void;
+  onLibraryChanged?: (content: Content) => void;
 }
+
+const contentTypeMap = { movies: 'MOVIE', tv: 'TV', games: 'GAME', books: 'BOOK' } as const;
 
 /**
  * Custom hook encapsulating all state management and action handlers
  * for the HomeTab component.
  */
 export function useHomeTabState({
-  recentMovies,
-  recentTv,
-  recentGames,
-  recentBooks,
+  recentItems,
   continuingItems,
   featuredMovies,
   featuredTv,
   featuredGames,
   featuredBooks,
-  allConsumedMovies,
-  allConsumedTv,
-  allConsumedGames,
-  allConsumedBooks,
   isOwnProfile,
   onFeaturedUpdate,
+  onLibraryChanged,
 }: UseHomeTabStateParams) {
   const { user } = useAuth();
   const t = useTranslations('ProfileHomeTab');
@@ -67,6 +61,26 @@ export function useHomeTabState({
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredType, setFeaturedType] = useState<FeaturedType>('movies');
+  const [catalog, setCatalog] = useState<{
+    type: FeaturedType;
+    status: 'ready' | 'error';
+    items: Content[];
+  }>();
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!showFeaturedDialog || !isOwnProfile || !userId) return;
+    let cancelled = false;
+    void getUserWatchedContent(userId, contentTypeMap[featuredType]).then(({ data, error }) => {
+      if (!cancelled) {
+        setCatalog({ type: featuredType, status: error ? 'error' : 'ready', items: data });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [showFeaturedDialog, isOwnProfile, userId, featuredType, catalogAttempt]);
   const [itemStates, setItemStates] = useState<ItemStatesMap>({});
   const [isSaving, setIsSaving] = useState(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -101,26 +115,7 @@ export function useHomeTabState({
 
   // ─── Derived data ──────────────────────────────────────────
 
-  const getConsumedContent = useCallback((): Content[] => {
-    switch (featuredType) {
-      case 'movies':
-        return allConsumedMovies;
-      case 'tv':
-        return allConsumedTv;
-      case 'games':
-        return allConsumedGames;
-      case 'books':
-        return allConsumedBooks;
-      default:
-        return [];
-    }
-  }, [
-    featuredType,
-    allConsumedMovies,
-    allConsumedTv,
-    allConsumedGames,
-    allConsumedBooks,
-  ]);
+  const currentCatalog = catalog?.type === featuredType ? catalog : undefined;
 
   const getFeaturedContent = useCallback((): Content[] => {
     switch (featuredType) {
@@ -137,7 +132,7 @@ export function useHomeTabState({
     }
   }, [featuredType, featuredMovies, featuredTv, featuredGames, featuredBooks]);
 
-  const filteredContent = getConsumedContent().filter((content) =>
+  const filteredContent = (currentCatalog?.items ?? []).filter((content) =>
     content.title?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -145,10 +140,7 @@ export function useHomeTabState({
     const uniqueIds = new Set<string>();
 
     [
-      ...recentMovies,
-      ...recentTv,
-      ...recentGames,
-      ...recentBooks,
+      ...recentItems,
       ...continuingItems,
       ...featuredMovies,
       ...featuredTv,
@@ -162,10 +154,7 @@ export function useHomeTabState({
 
     return Array.from(uniqueIds).sort().join('|');
   }, [
-    recentMovies,
-    recentTv,
-    recentGames,
-    recentBooks,
+    recentItems,
     continuingItems,
     featuredMovies,
     featuredTv,
@@ -292,6 +281,7 @@ export function useHomeTabState({
         : await unlogContentWatch(contentId);
       if (result.success) {
         toast.success(newConsumedState ? t('toasts.consumedAdded') : t('toasts.consumedRemoved'));
+        onLibraryChanged?.(item);
       } else {
         toast.error(t('toasts.consumedError'));
         setItemStates((prev) => ({
@@ -332,6 +322,7 @@ export function useHomeTabState({
       const result = await toggleContentFavorite(item.id.toString());
       if (result.isFavorite !== undefined) {
         toast.success(newFavoriteState ? t('toasts.favoriteAdded') : t('toasts.favoriteRemoved'));
+        onLibraryChanged?.(item);
       } else {
         toast.error(t('toasts.favoriteError'));
         setItemStates((prev) => ({
@@ -366,6 +357,7 @@ export function useHomeTabState({
         toast.success(
           newConsumeLaterState ? t('toasts.consumeLaterAdded') : t('toasts.consumeLaterRemoved')
         );
+        onLibraryChanged?.(item);
       } else {
         toast.error(t('toasts.consumeLaterError'));
         setItemStates((prev) => ({
@@ -412,6 +404,7 @@ export function useHomeTabState({
         toast.success(
           newContinuingState ? t('toasts.continuingAdded') : t('toasts.continuingRemoved')
         );
+        onLibraryChanged?.(item);
       } else {
         toast.error(t('toasts.continuingError'));
         setItemStates((prev) => ({
@@ -499,7 +492,7 @@ export function useHomeTabState({
   };
 
   const getSelectedContentItems = () => {
-    const allContent = getConsumedContent();
+    const allContent = [...getFeaturedContent(), ...(currentCatalog?.items ?? [])];
     return selectedContentIds
       .map((id) => allContent.find((c: any) => c.id.toString() === id))
       .filter(Boolean);
@@ -508,13 +501,6 @@ export function useHomeTabState({
   const handleSaveFeatured = async () => {
     setIsSaving(true);
     try {
-      const contentTypeMap = {
-        movies: 'MOVIE',
-        tv: 'TV',
-        games: 'GAME',
-        books: 'BOOK',
-      } as const;
-
       // Save current tab's selection to pendingSelections before saving
       const finalSelections = {
         ...pendingSelections,
@@ -602,6 +588,11 @@ export function useHomeTabState({
     selectedContentIds,
     toggleContentSelection,
     filteredContent,
+    catalogStatus: currentCatalog?.status ?? ('loading' as const),
+    retryCatalog: () => {
+      setCatalog(undefined);
+      setCatalogAttempt((attempt) => attempt + 1);
+    },
     isSaving,
     handleSaveFeatured,
     // Drag & drop

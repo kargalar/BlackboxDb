@@ -132,6 +132,12 @@ export const GET_CONTENT_BY_ID = gql`
         note
         isEncore
       }
+      musicAlbum {
+        artist
+        spotifyUrl
+        tracks { title spotifyUrl }
+        chart { source asOf streams }
+      }
       actCount
       intermissionCount
       stageFormat

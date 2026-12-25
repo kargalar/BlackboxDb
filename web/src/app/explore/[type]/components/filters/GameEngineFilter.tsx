@@ -51,30 +51,27 @@ export function GameEngineFilter({
   return (
     <FilterSection
       title={translateUi("oyun_motoru_93b5e22")}
-      icon={<Cpu className="w-4 h-4 text-emerald-400" />}
       isExpanded={isExpanded}
       onToggle={onToggleSection}
       activeCount={selectedGameEngines.length}
-      totalCount={filterCounts ? Object.keys(filterCounts).length : initialGameEngines.length + 1}
       onClear={onClear}
-      colorClass="text-emerald-400"
     >
       <input
         type="text"
         value={searchTerm}
         onChange={(e) => handleSearchChange(e.target.value)}
         placeholder={translateUi("oyun_motoru_ara_fa37e5c")}
-        className="w-full px-2 py-1.5 text-xs bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/30 focus:outline-none focus:border-white/20"
+        className="filter-search-input w-full px-2.5 py-1.5 text-xs placeholder:text-zinc-500"
       />
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent space-y-1.5"
+        className="max-h-48 overflow-y-auto filter-scrollbar space-y-1 pr-0.5"
       >
         {isSearching && gameEngines.length === 0 ? (
           <div className="flex items-center justify-center py-3">
-            <Loader2 className="w-4 h-4 animate-spin text-white/40" />
-            <span className="ml-2 text-xs text-white/40">{translateUi("araniyor_1f83d73")}</span>
+            <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
+            <span className="ml-2 text-xs text-zinc-400">{translateUi("araniyor_1f83d73")}</span>
           </div>
         ) : gameEngines.length > 0 ? (
           <>
@@ -85,19 +82,19 @@ export function GameEngineFilter({
                 return (
                   <label
                     key={ge.id}
-                    className="flex items-center cursor-pointer group p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+                    className="flex items-center cursor-pointer group px-1 py-1 rounded-md hover:bg-white/[0.04] transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={selectedGameEngines.includes(ge.id.toString())}
                       onChange={() => onToggleGameEngine(ge.id.toString())}
-                      className="w-4 h-4 rounded border-emerald-500/50 bg-white/5 text-emerald-500 focus:ring-emerald-500/30 focus:ring-offset-0"
+                      className="filter-checkbox"
                     />
-                    <span className="ml-2 text-sm text-white/70 group-hover:text-white transition-colors flex-1">
+                    <span className="ml-2.5 text-[13px] text-zinc-300 group-hover:text-white transition-colors flex-1 truncate">
                       {ge.name}
                     </span>
                     {count > 0 && (
-                      <span className="text-xs text-white/30 bg-white/5 px-1.5 py-0.5 rounded-full">
+                      <span className="text-[11px] text-zinc-500 tabular-nums ml-1.5">
                         {count}
                       </span>
                     )}
@@ -106,35 +103,36 @@ export function GameEngineFilter({
               })}
             {isLoadingMore && (
               <div className="flex items-center justify-center py-2">
-                <Loader2 className="w-3 h-3 animate-spin text-white/30" />
-                <span className="ml-1 text-xs text-white/30">{translateUi("yukleniyor_317109f")}</span>
+                <Loader2 className="w-3 h-3 animate-spin text-zinc-400" />
+                <span className="ml-1 text-xs text-zinc-400">{translateUi("yukleniyor_317109f")}</span>
               </div>
             )}
             {hasMore && !isLoadingMore && (
               <button
+                type="button"
                 onClick={loadMore}
-                className="w-full text-center text-xs text-emerald-400 hover:text-emerald-300 py-1.5 hover:bg-emerald-500/10 rounded transition-colors"
+                className="w-full text-left text-xs text-rose-400 hover:text-rose-300 py-1 px-1 transition-colors"
               >
                 {translateUi("daha_fazla_yukle_d36c840")}
               </button>
             )}
           </>
         ) : (
-          <p className="text-sm text-white/30 py-2">{translateUi("oyun_motoru_bulunamadi_b92fbe3")}</p>
+          <p className="text-xs text-zinc-500 py-2">{translateUi("oyun_motoru_bulunamadi_b92fbe3")}</p>
         )}
       </div>
-      <label className="flex items-center cursor-pointer group p-1.5 rounded-lg hover:bg-white/5 transition-colors border-t border-white/5 mt-2 pt-2">
+      <label className="flex items-center cursor-pointer group px-1 py-1.5 rounded-md hover:bg-white/[0.04] transition-colors border-t border-white/[0.06] mt-1 pt-2">
         <input
           type="checkbox"
           checked={selectedGameEngines.includes(otherFilterId)}
           onChange={() => onToggleGameEngine(otherFilterId)}
-          className="w-4 h-4 rounded border-emerald-500/50 bg-white/5 text-emerald-500 focus:ring-emerald-500/30 focus:ring-offset-0"
+          className="filter-checkbox"
         />
-        <span className="ml-2 text-sm text-white/50 group-hover:text-white transition-colors flex-1 italic">
+        <span className="ml-2.5 text-xs text-zinc-400 group-hover:text-zinc-200 transition-colors flex-1 italic">
           {translateUi("diger_oyun_motoru_yok_c4cb5d4")}
         </span>
         {(filterCounts?.[otherFilterId] || 0) > 0 && (
-          <span className="text-xs text-white/30 bg-white/5 px-1.5 py-0.5 rounded-full">
+          <span className="text-[11px] text-zinc-500 tabular-nums ml-1.5">
             {filterCounts?.[otherFilterId]}
           </span>
         )}

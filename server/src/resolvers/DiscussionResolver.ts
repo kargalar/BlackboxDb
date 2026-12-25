@@ -34,7 +34,28 @@ import {
 import { createNotification } from "../lib/notifications";
 import { NOTIFICATION_TYPE_ID } from "../lib/notificationTypes";
 import { convertContentForGraphQL } from "./content/ContentUtils";
-import { findLogForReview } from "../lib/userContentReviewMatching";
+import { CONTENT_TYPE_IDS } from "./content/ContentQueryHelpers";
+import type { Prisma } from "@prisma/client";
+import { resolveReviewAuthorMetrics } from "../lib/userContentReviewMatching";
+import { getUserTotalPlaytime } from "../services/UserContentService";
+
+const AUTHOR_LOG_FILTER_OR: Prisma.UserContentLogWhereInput[] = [
+  { playtimeMinutes: { not: null } },
+  { rating: { not: null } },
+  { isFavorite: true },
+  { isAbandoned: true },
+];
+
+const AUTHOR_LOG_SELECT = {
+  id: true,
+  userId: true,
+  contentId: true,
+  date: true,
+  playtimeMinutes: true,
+  rating: true,
+  isFavorite: true,
+  isAbandoned: true,
+} as const;
 
 function uniqueUserIds(userIds: string[] | undefined, excludeUserId?: string): string[] {
   if (!userIds?.length) return [];
@@ -120,33 +141,21 @@ export class DiscussionResolver {
 
     // Fetch playtime and rating for each unique author on this content
     const authorIds = [...new Set(comments.map((c) => c.authorId))];
-    const logEntries = await prisma.userContentLog.findMany({
-      where: {
-        contentId,
-        userId: { in: authorIds },
-        OR: [{ playtimeMinutes: { not: null } }, { rating: { not: null } }, { isFavorite: true }, { isAbandoned: true }],
-      },
-      orderBy: [{ date: "asc" }, { id: "asc" }],
-      select: {
-        id: true,
-        userId: true,
-        contentId: true,
-        date: true,
-        playtimeMinutes: true,
-        rating: true,
-        isFavorite: true,
-        isAbandoned: true,
-      },
-    });
+    const logEntries = authorIds.length
+      ? await prisma.userContentLog.findMany({
+          where: {
+            contentId,
+            userId: { in: authorIds },
+            OR: AUTHOR_LOG_FILTER_OR,
+          },
+          orderBy: [{ date: "asc" }, { id: "asc" }],
+          select: AUTHOR_LOG_SELECT,
+        })
+      : [];
 
-    // Attach the author's log state from the time the review was written.
+    // Attach the author's log metrics linked to the review.
     for (const comment of commentsWithExtras as any[]) {
-      const userLog = findLogForReview(comment, logEntries);
-      comment.authorPlaytimeMinutes = userLog?.playtimeMinutes ?? null;
-      comment.authorRating =
-        userLog?.rating != null ? Number(userLog.rating) : null;
-      comment.authorIsFavorite = userLog?.isFavorite ?? false;
-      comment.authorIsAbandoned = userLog?.isAbandoned ?? false;
+      Object.assign(comment, resolveReviewAuthorMetrics(comment, logEntries));
     }
 
     let finalComments = commentsWithExtras as any[];
@@ -229,36 +238,24 @@ export class DiscussionResolver {
     );
 
     // Fetch author's playtime, rating, and favorite status for this content
-    let authorPlaytimeMinutes: number | null = null;
-    let authorRating: number | null = null;
-    let authorIsFavorite: boolean = false;
-    let authorIsAbandoned: boolean = false;
+    let authorMetrics = {
+      authorPlaytimeMinutes: null as number | null,
+      authorTotalPlaytimeMinutes: null as number | null,
+      authorRating: null as number | null,
+      authorIsFavorite: false,
+      authorIsAbandoned: false,
+    };
     if (discussion.contentId) {
       const userLogs = await prisma.userContentLog.findMany({
         where: {
           userId: discussion.authorId,
           contentId: discussion.contentId,
-          OR: [{ playtimeMinutes: { not: null } }, { rating: { not: null } }, { isFavorite: true }, { isAbandoned: true }],
+          OR: AUTHOR_LOG_FILTER_OR,
         },
         orderBy: [{ date: "asc" }, { id: "asc" }],
-        select: {
-          id: true,
-          userId: true,
-          contentId: true,
-          date: true,
-          playtimeMinutes: true,
-          rating: true,
-          isFavorite: true,
-          isAbandoned: true,
-        },
+        select: AUTHOR_LOG_SELECT,
       });
-      const userLog = findLogForReview(discussion, userLogs);
-      if (userLog) {
-        authorPlaytimeMinutes = userLog.playtimeMinutes != null ? Number(userLog.playtimeMinutes) : null;
-        authorRating = userLog.rating != null ? Number(userLog.rating) : null;
-        authorIsFavorite = userLog.isFavorite;
-        authorIsAbandoned = userLog.isAbandoned;
-      }
+      authorMetrics = resolveReviewAuthorMetrics(discussion, userLogs);
     }
 
     return {
@@ -266,10 +263,7 @@ export class DiscussionResolver {
       content: withExtras.content
         ? convertContentForGraphQL(withExtras.content)
         : null,
-      authorPlaytimeMinutes,
-      authorRating,
-      authorIsFavorite,
-      authorIsAbandoned,
+      ...authorMetrics,
     } as any;
   }
 
@@ -409,37 +403,31 @@ export class DiscussionResolver {
 
     // Fetch playtime and rating for the user on these contents
     const contentIds = [...new Set(comments.map((c) => c.contentId).filter(Boolean))];
-    const logEntries = await prisma.userContentLog.findMany({
-      where: {
-        userId,
-        contentId: { in: contentIds as string[] },
-        OR: [{ playtimeMinutes: { not: null } }, { rating: { not: null } }, { isFavorite: true }, { isAbandoned: true }],
-      },
-      orderBy: [{ date: "asc" }, { id: "asc" }],
-      select: {
-        id: true,
-        userId: true,
-        contentId: true,
-        date: true,
-        playtimeMinutes: true,
-        rating: true,
-        isFavorite: true,
-        isAbandoned: true,
-      },
-    });
+    const logEntries = contentIds.length
+      ? await prisma.userContentLog.findMany({
+          where: {
+            userId,
+            contentId: { in: contentIds as string[] },
+            OR: AUTHOR_LOG_FILTER_OR,
+          },
+          orderBy: [{ date: "asc" }, { id: "asc" }],
+          select: AUTHOR_LOG_SELECT,
+        })
+      : [];
 
-    return commentsWithExtras.map((c: any) => {
-      const userLog = c.contentId ? findLogForReview(c, logEntries) : null;
-      return {
-        ...c,
-        content: c.content ? convertContentForGraphQL(c.content) : null,
-        authorPlaytimeMinutes:
-          userLog?.playtimeMinutes != null ? Number(userLog.playtimeMinutes) : null,
-        authorRating: userLog?.rating != null ? Number(userLog.rating) : null,
-        authorIsFavorite: userLog?.isFavorite ?? false,
-        authorIsAbandoned: userLog?.isAbandoned ?? false,
-      };
-    }) as any;
+    return commentsWithExtras.map((c: any) => ({
+      ...c,
+      content: c.content ? convertContentForGraphQL(c.content) : null,
+      ...(c.contentId
+        ? resolveReviewAuthorMetrics(c, logEntries)
+        : {
+            authorPlaytimeMinutes: null,
+            authorTotalPlaytimeMinutes: null,
+            authorRating: null,
+            authorIsFavorite: false,
+            authorIsAbandoned: false,
+          }),
+    })) as any;
   }
 
   @Query(() => [Discussion])
@@ -606,9 +594,45 @@ export class DiscussionResolver {
       comments,
       user?.id,
     );
+
+    const authorContentPairMap = new Map<
+      string,
+      { userId: string; contentId: string }
+    >();
+    for (const c of comments) {
+      if (!c.contentId) continue;
+      const key = `${c.authorId}:${c.contentId}`;
+      if (!authorContentPairMap.has(key)) {
+        authorContentPairMap.set(key, {
+          userId: c.authorId,
+          contentId: c.contentId,
+        });
+      }
+    }
+    const authorContentPairs = Array.from(authorContentPairMap.values());
+    const logEntries = authorContentPairs.length
+      ? await prisma.userContentLog.findMany({
+          where: {
+            OR: authorContentPairs,
+            AND: [{ OR: AUTHOR_LOG_FILTER_OR }],
+          },
+          orderBy: [{ date: "asc" }, { id: "asc" }],
+          select: AUTHOR_LOG_SELECT,
+        })
+      : [];
+
     return commentsWithExtras.map((c) => ({
       ...c,
       content: c.content ? convertContentForGraphQL(c.content) : null,
+      ...(c.contentId
+        ? resolveReviewAuthorMetrics(c, logEntries)
+        : {
+            authorPlaytimeMinutes: null,
+            authorTotalPlaytimeMinutes: null,
+            authorRating: null,
+            authorIsFavorite: false,
+            authorIsAbandoned: false,
+          }),
     })) as any;
   }
 
@@ -661,26 +685,34 @@ export class DiscussionResolver {
   ): Promise<Discussion> {
     if (!user) throw new Error("Not authenticated");
 
-    // Check if content exists
-    const content = await prisma.content.findUnique({
-      where: { id: input.contentId },
-    });
-    if (!content) throw new Error("Content not found");
+    const comment = await prisma.$transaction(async (transaction) => {
+      const content = await transaction.content.findUnique({
+        where: { id: input.contentId },
+        select: { contentTypeId: true },
+      });
+      if (!content) throw new Error("Content not found");
 
-    const comment = await prisma.discussion.create({
-      data: {
-        contentId: input.contentId,
-        authorId: user.id,
-        type: "comment",
-        isPublic: input.isPublic ?? true,
-        isSpoiler: input.isSpoiler ?? false,
-        title: null,
-        description: input.text,
-      },
-      include: {
-        author: true,
-        content: true,
-      },
+      const authorPlaytimeAtReviewMinutes =
+        content.contentTypeId === CONTENT_TYPE_IDS.game
+          ? await getUserTotalPlaytime(transaction, user.id, input.contentId)
+          : null;
+
+      return transaction.discussion.create({
+        data: {
+          contentId: input.contentId,
+          authorId: user.id,
+          type: "comment",
+          isPublic: input.isPublic ?? true,
+          isSpoiler: input.isSpoiler ?? false,
+          title: null,
+          description: input.text,
+          authorPlaytimeAtReviewMinutes,
+        },
+        include: {
+          author: true,
+          content: true,
+        },
+      });
     });
 
     // Mention bildirimleri gönder
@@ -702,10 +734,21 @@ export class DiscussionResolver {
       }
     }
 
+    const userLogs = await prisma.userContentLog.findMany({
+      where: {
+        userId: user.id,
+        contentId: input.contentId,
+        OR: AUTHOR_LOG_FILTER_OR,
+      },
+      orderBy: [{ date: "asc" }, { id: "asc" }],
+      select: AUTHOR_LOG_SELECT,
+    });
+
     return {
       ...comment,
       score: 0,
       userVote: null,
+      ...resolveReviewAuthorMetrics(comment, userLogs),
     } as any;
   }
 

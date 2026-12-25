@@ -689,6 +689,15 @@
       "clearRating": "无法清除评级",
       "rate": "评分失败",
       "readFormat": "更新阅读格式失败"
+    },
+    "quickTags": {
+      "addButton": "添加标签",
+      "editButton": "编辑标签",
+      "dialogTitle": "标签与同伴",
+      "dialogSubtitle": "添加个人标签或标记与你一起体验的人。",
+      "close": "关闭",
+      "summary": "{tagCount} 个标签 · {userCount} 人",
+      "saveFailed": "保存标签失败"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "电视节目",
     "Games": "游戏",
     "Books": "书籍",
+    "BoardGames": "棋盘游戏",
     "Music": "音乐",
+    "Concerts": "演唱会",
+    "Theater": "戏剧",
     "Stats": "统计数据",
     "Lists": "列表",
     "Reviews": "评论",
@@ -1211,7 +1223,11 @@
       "usernameLength": "用户名必须至少包含 3 个字符。",
       "updateError": "更新个人资料失败。",
       "unexpected": "发生意外错误。"
-    }
+    },
+    "recentSectionsTitle": "近期动态板块",
+    "recentSectionsHelper": "选择要在个人主页显示的内容分类。",
+    "recentVisible": "显示",
+    "recentHidden": "隐藏"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "没有做任何改变",
       "featuredSaved": "已保存精选内容",
       "featuredSaveError": "无法保存特色内容"
+    },
+    "boardGame": {
+      "title": "近期桌游",
+      "empty": "暂无游玩记录。",
+      "explore": "探索桌游"
+    },
+    "concert": {
+      "title": "近期演唱会",
+      "empty": "暂无演唱会记录。",
+      "explore": "探索演唱会"
+    },
+    "theater": {
+      "title": "近期戏剧",
+      "empty": "暂无戏剧观看记录。",
+      "explore": "探索戏剧"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "年份",
         "performer": "表演者",
         "userTag": "我的标签",
-        "userTaggedPerson": "标记的人"
+        "userTaggedPerson": "标记的人",
+        "gameEngine": "游戏引擎"
       },
       "duration": {
         "avgGame": "平均持续时间（分钟）",
@@ -2692,6 +2724,20 @@
         "userTags": "您尚未添加任何标签",
         "userTaggedPeople": "您尚未标记任何人",
         "noResults": "没有匹配的结果"
+      },
+      "all": "全部",
+      "showFilters": "显示筛选",
+      "hideFilters": "隐藏筛选",
+      "minPlaceholder": "最小",
+      "maxPlaceholder": "最大",
+      "startYearPlaceholder": "起始",
+      "endYearPlaceholder": "结束",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "2010年代",
+        "range2000s": "2000年代",
+        "before2000": "2000年以前"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "输入玩家姓名",
     "yapim_ekibi_7087fb3": "👥 制作团队",
     "kisi_adini_girin_d06df34": "输入联系人姓名",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "图片大小必须小于 5MB。",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "图片大小必须小于 1GB。",
     "gorsel_yukleniyor_3d98135": "图片加载中...",
     "gorsel_basariyla_yuklendi_108e82f": "图片已成功上传。",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "加载图像时发生错误。",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "引文场景视觉效果（可选）",
     "atif_gorseli_751bc7d": "引文图片",
     "gorsel_sec_surukle_9fceffa": "选择/拖动图像",
-    "png_jpg_maks_5mb_bff61ca": "PNG、JPG（最大 5MB）",
+    "png_jpg_maks_5mb_bff61ca": "PNG、JPG（最大 1GB）",
     "atifi_kaldir_088a40b": "删除归因",
     "orijinal_baslik_402b5ea": "原标题",
     "baslik_5fef031": "标题",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "预览",
     "hizala_28e63ee": "对齐",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "拖放或单击以选择",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG、PNG、WebP • 最大 10MB",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG、PNG、WebP • 最大 1GB",
+    "screenshot_upload_formats": "PNG、JPG、WebP • 最大 {maxSizeGb}GB • 您可以选择多个文件",
     "mevcut_gorsel_a9ee28a": "✅ 可用图像",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "您必须先写下该人的名字！",
     "tmdb_den_araniyor_738b7a3": "从 TMDB 搜索...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "您想将其内容添加到哪个列表？",
     "ekli_2a2df47": "附上",
     "resimleri_e7f6249": "图片",
-    "max_10mb_1abde06": "最大 10MB •",
+    "max_10mb_1abde06": "最大 1GB •",
     "secili_f684e9a": "已选择：",
     "turunde_e5b8351": "在类型中。",
     "senin_859936d": "您的：",
@@ -4221,6 +4268,76 @@
       "experimental": "Experimental",
       "children": "Children's Theater",
       "other": "Other"
+    }
+  },
+  "Music": {
+    "category": "音乐",
+    "albums": "专辑",
+    "description": "探索音乐专辑、曲目列表和评分。",
+    "albumDetails": "专辑详情",
+    "artist": "艺人",
+    "albumLink": "Spotify 专辑链接",
+    "tracks": "曲目",
+    "trackTitle": "曲目标题",
+    "trackLink": "Spotify 曲目链接",
+    "addTrack": "添加曲目",
+    "removeTrack": "移除曲目",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "artistRequired": "必须填写艺人名称",
+    "albumLinkRequired": "需要有效的 Spotify 专辑链接",
+    "trackRequired": "至少需要一首曲目",
+    "invalidTrack": "每首曲目必须包含标题和有效的 Spotify 链接",
+    "listened": "已听",
+    "markListened": "标记为已听",
+    "listenLater": "稍后听",
+    "playerTitle": "{title} 的 Spotify 播放器",
+    "openSpotify": "在 Spotify 中打开",
+    "save": "保存到 Spotify",
+    "saving": "正在保存...",
+    "saved": "已保存到 Spotify",
+    "saveFailed": "无法保存到 Spotify",
+    "spotifySaveHint": "连接 Spotify 以将此专辑保存到您的音乐库。",
+    "catalog": {
+      "overviewIdentity": "{artist} 的《{title}》。",
+      "overviewGenres": "流派：{genres}。",
+      "genre": "流派",
+      "trackCount": "曲目数",
+      "streams": "{count, number} 次播放",
+      "releaseDate": "发行日期",
+      "originalReleaseDate": "首次发行日期",
+      "format": "格式",
+      "edition": "版本",
+      "media": "介质",
+      "catalogNumbers": "目录编号",
+      "barcode": "条形码",
+      "country": "国家/地区",
+      "alternateEdition": "显示的发行信息可能属于其他版本。",
+      "label": "唱片公司",
+      "disc": "碟片 {number}",
+      "findSpotify": "在 Spotify 上查找",
+      "albumPlayer": "专辑播放器"
+    },
+    "feedback": {
+      "lyricsTitle": "歌词",
+      "commentsTab": "曲目评论",
+      "loginToRate": "登录后即可为曲目评分。",
+      "loginToComment": "登录后即可评论曲目。",
+      "ratingFailed": "无法保存曲目评分。",
+      "commentFailed": "无法保存评论。",
+      "loadFailed": "无法加载曲目反馈。",
+      "ratingCount": "{count, number} 个评分",
+      "rateTrack": "为 {title} 评分",
+      "writeComment": "写下关于这首曲目的评论",
+      "editComment": "编辑评论",
+      "postComment": "发布评论",
+      "saveComment": "保存评论",
+      "cancel": "取消",
+      "deleteComment": "删除",
+      "confirmDelete": "确认删除",
+      "loadingComments": "正在加载评论...",
+      "noComments": "暂无评论。",
+      "moreComments": "加载更多评论"
     }
   }
 }

@@ -1,6 +1,7 @@
 import { ContentTranslationText } from "../ContentTranslation";
 import { ContentRelease } from "../ContentRelease";
 import { ConcertSetlistItem } from "../ConcertSetlist";
+import { MusicAlbum } from "../MusicAlbum";
 import { InputType, Field, Int } from "type-graphql";
 import {
   ContentGenreInput,
@@ -90,6 +91,9 @@ export class CreateContentInput {
 
   @Field(() => [ConcertSetlistItem], { nullable: true })
   setlist?: ConcertSetlistItem[] | null;
+
+  @Field(() => MusicAlbum, { nullable: true })
+  musicAlbum?: MusicAlbum | null;
 
   @Field(() => Int, { nullable: true })
   actCount?: number;

@@ -12,6 +12,8 @@ interface FeaturedContentDialogProps {
   selectedContentIds: string[];
   toggleContentSelection: (contentId: string) => void;
   filteredContent: Content[];
+  contentStatus: 'loading' | 'ready' | 'error';
+  onRetryContent: () => void;
   isSaving: boolean;
   onSave: () => void;
   onClose: () => void;
@@ -34,6 +36,8 @@ export default function FeaturedContentDialog({
   selectedContentIds,
   toggleContentSelection,
   filteredContent,
+  contentStatus,
+  onRetryContent,
   isSaving,
   onSave,
   onClose,
@@ -46,6 +50,7 @@ export default function FeaturedContentDialog({
   handleDrop,
 }: FeaturedContentDialogProps) {
   const translateUi = useUiTranslations('Ui');
+  const translateContent = useUiTranslations('ContentDetail');
   console.log(
     `✏️ [FeaturedContentDialog] Open — type=${featuredType}, selected=${selectedContentIds.length}, filtered=${filteredContent.length}`
   );
@@ -58,7 +63,9 @@ export default function FeaturedContentDialog({
         {/* Header */}
         <div className="p-6 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold">{translateUi("one_cikarilan_icerikleri_duzenle_944eaa7")}</h2>
+            <h2 className="text-xl font-bold">
+              {translateUi('one_cikarilan_icerikleri_duzenle_944eaa7')}
+            </h2>
             <button
               onClick={onClose}
               className="p-2 text-gray-400 hover:text-white rounded-lg transition-colors"
@@ -102,7 +109,7 @@ export default function FeaturedContentDialog({
           <div className="mt-4">
             <input
               type="text"
-              placeholder={translateUi("icerik_ara_52c83be")}
+              placeholder={translateUi('icerik_ara_52c83be')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
@@ -110,14 +117,16 @@ export default function FeaturedContentDialog({
           </div>
 
           <p className="text-sm text-gray-400 mt-2">
-            {translateUi("secili_f684e9a") + " "} {selectedContentIds.length}/5 (Tükettiğiniz içeriklerden en fazla 5 tane
-            seçebilirsiniz)
+            {translateUi('secili_f684e9a') + ' '} {selectedContentIds.length}/5 (Tükettiğiniz
+            içeriklerden en fazla 5 tane seçebilirsiniz)
           </p>
 
           {/* Selected Content Reorder Section */}
           {selectedContentIds.length > 0 && (
             <div className="mt-4">
-              <p className="text-xs text-gray-500 mb-2">{translateUi("siralamayi_degistirmek_icin_surukleyin_1c1e31d")}</p>
+              <p className="text-xs text-gray-500 mb-2">
+                {translateUi('siralamayi_degistirmek_icin_surukleyin_1c1e31d')}
+              </p>
               <div className="flex gap-2 flex-wrap">
                 {getSelectedContentItems().map((content: any, index: number) => {
                   const contentId = content.id.toString();
@@ -178,11 +187,19 @@ export default function FeaturedContentDialog({
 
         {/* Content Grid */}
         <div className="flex-1 overflow-y-auto p-6">
-          {filteredContent.length === 0 ? (
+          {contentStatus === 'loading' ? (
+            <p role="status" className="text-center text-gray-400 py-8">
+              {translateContent('loading')}
+            </p>
+          ) : contentStatus === 'error' ? (
+            <button type="button" className="btn-secondary" onClick={onRetryContent}>
+              {translateContent('retry')}
+            </button>
+          ) : filteredContent.length === 0 ? (
             <div className="text-center text-gray-400 py-8">
-              <p>{translateUi("tukettiginiz_icerik_bulunamadi_c80ca66")}</p>
+              <p>{translateUi('tukettiginiz_icerik_bulunamadi_c80ca66')}</p>
               <p className="text-sm mt-2">
-                {translateUi("once_icerik_izleyin_okuyun_oynayin_sonra_e9abfb1")}
+                {translateUi('once_icerik_izleyin_okuyun_oynayin_sonra_e9abfb1')}
               </p>
             </div>
           ) : (
@@ -254,14 +271,14 @@ export default function FeaturedContentDialog({
             onClick={onClose}
             className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white transition-colors"
           >
-            {translateUi("iptal_85e2d08")}
+            {translateUi('iptal_85e2d08')}
           </button>
           <button
             onClick={onSave}
             disabled={isSaving}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-white transition-colors disabled:opacity-50"
           >
-            {isSaving ? translateUi("kaydediliyor_5bb599b") : translateUi("kaydet_b809440")}
+            {isSaving ? translateUi('kaydediliyor_5bb599b') : translateUi('kaydet_b809440')}
           </button>
         </div>
       </div>

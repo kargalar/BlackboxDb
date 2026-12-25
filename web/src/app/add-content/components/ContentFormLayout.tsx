@@ -9,6 +9,7 @@ import { BookFields } from '@/components/molecules/ContentFormTabs/BookFields';
 import { BoardGameFields } from '@/components/molecules/ContentFormTabs/BoardGameFields';
 import { ConcertInfoFields } from '@/components/molecules/ContentFormTabs/ConcertInfoFields';
 import { ConcertSetlistFields } from '@/components/molecules/ContentFormTabs/ConcertSetlistFields';
+import { MusicAlbumFields } from '@/components/molecules/ContentFormTabs/MusicAlbumFields';
 import { TheaterInfoFields } from '@/components/molecules/ContentFormTabs/TheaterInfoFields';
 import { BookPublicationsFields } from '@/components/molecules/ContentFormTabs/BookPublicationsFields';
 import { MovieInfoFields } from '@/components/molecules/ContentFormTabs/MovieInfoFields';
@@ -35,6 +36,7 @@ import { useAutoFill } from '../hooks/useAutoFill';
 import { DiffAlert } from './DiffAlert';
 import { AdditionalRatingCategories } from './AdditionalRatingCategories';
 import { compareFormData, getDiffForTab, DiffResult } from '@/utils/diffUtils';
+import { getImageSource } from '@/lib/image-focus';
 
 interface ContentFormLayoutProps {
   formData: AddContentFormData;
@@ -73,6 +75,15 @@ function moveGroup(all: Screenshot[], screenshot: Screenshot, season: number | n
   const group = rest.filter(s => screenshotInGroup(s, season, episode));
   group.splice(index ?? group.length, 0, original);
   return mergeGroup(rest, season, episode, group);
+}
+
+function replaceScreenshots(form: AddContentFormData, screenshots: Screenshot[]): AddContentFormData {
+  const backdropSource = getImageSource(form.backdropUrl || '');
+  const removedPendingBackdrop = form.screenshots.some((s) =>
+    s.imageUrl === backdropSource && (s.isNew || s.imageUrl.startsWith('/uploads/screenshots/temp/'))
+  ) &&
+    !screenshots.some((s) => s.imageUrl === backdropSource);
+  return { ...form, screenshots, ...(removedPendingBackdrop ? { backdropUrl: '' } : {}) };
 }
 
 /**
@@ -134,17 +145,20 @@ export function ContentFormLayout({
 
   // Diffs
   const diffLabels = useTranslations('DiffUtils');
+  const tMusic = useTranslations('Music');
   const allDiffs: DiffResult[] = originalData
-    ? compareFormData(originalData, formData, (key) => diffLabels.has(key) ? diffLabels(key) : key)
+    ? compareFormData(originalData, formData, (key) => {
+        if (key === 'musicAlbum') return tMusic('albumDetails');
+        return diffLabels.has(key) ? diffLabels(key) : key;
+      })
     : [];
 
   const handleRevert = useCallback(
     (key: string) => {
       if (!originalData) return;
-      setFormData((prev) => ({
-        ...prev,
-        [key]: originalData[key as keyof AddContentFormData],
-      }));
+      setFormData((prev) => key === 'screenshots'
+        ? replaceScreenshots(prev, originalData.screenshots)
+        : { ...prev, [key]: originalData[key as keyof AddContentFormData] });
       if (key === 'posterUrl') {
         onPendingPosterChange(null);
       }
@@ -260,6 +274,10 @@ export function ContentFormLayout({
             />
             {formData.contentTypeSlug === 'board-game' && (
               <BoardGameFields formData={formData} setFormData={setFormData} errors={errors} />
+            )}
+            {formData.contentTypeSlug === 'music' && (
+              <MusicAlbumFields album={formData.musicAlbum} errors={errors}
+                onChange={(musicAlbum) => setFormData((previous) => ({ ...previous, musicAlbum }))} />
             )}
             {canDirectCreate && (
               <AdditionalRatingCategories
@@ -436,14 +454,14 @@ export function ContentFormLayout({
                   <div key={`${group.season}-${group.episode}`} className="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
                     <ScreenshotUpload title={group.title} groupKey={`${group.season}-${group.episode}`}
                       screenshots={(formData.screenshots || []).filter(s => screenshotInGroup(s, group.season, group.episode))}
-                      onScreenshotsChange={screenshots => setFormData(prev => ({ ...prev, screenshots: mergeGroup(prev.screenshots || [], group.season, group.episode, screenshots) }))}
+                      onScreenshotsChange={screenshots => setFormData(prev => replaceScreenshots(prev, mergeGroup(prev.screenshots, group.season, group.episode, screenshots)))}
                       onMoveScreenshotHere={(screenshot, index) => setFormData(prev => ({ ...prev, screenshots: moveGroup(prev.screenshots || [], screenshot, group.season, group.episode, index) }))}
                       disabled={loading} />
                   </div>
                 ))}
               </div>
             ) : (
-              <ScreenshotUpload screenshots={formData.screenshots} onScreenshotsChange={screenshots => setFormData({ ...formData, screenshots })} disabled={loading} />
+              <ScreenshotUpload screenshots={formData.screenshots} onScreenshotsChange={screenshots => setFormData(prev => replaceScreenshots(prev, screenshots))} disabled={loading} />
             )}
           </div>
         )}

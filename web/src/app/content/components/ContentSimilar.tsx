@@ -8,7 +8,7 @@ import MovieCard from '@/components/organisms/MovieCard';
 import TvCard from '@/components/organisms/TvCard';
 import GameCard from '@/components/organisms/GameCard';
 import BookCard from '@/components/organisms/BookCard';
-import EventCard from '@/components/organisms/EventCard';
+import ReleaseCard from '@/components/organisms/ReleaseCard';
 import type { UnifiedContent } from '@/types/unified-content';
 
 // Content type display config
@@ -42,6 +42,7 @@ function resolveContentTypeId(item: UnifiedContent, fallbackType: string): numbe
   if (contentTypeName === 'tv show' || contentTypeName === 'tv') return 2;
   if (contentTypeName === 'game') return 3;
   if (contentTypeName === 'book') return 4;
+  if (contentTypeName === 'music') return 5;
 
   // Fallback to parent type
   switch (fallbackType) {
@@ -53,6 +54,8 @@ function resolveContentTypeId(item: UnifiedContent, fallbackType: string): numbe
       return 3;
     case 'book':
       return 4;
+    case 'music':
+      return 5;
     default:
       return 1;
   }
@@ -74,6 +77,7 @@ export default function ContentSimilar({
   const latestRequestIdRef = useRef(0);
   const t = useTranslations('ContentSimilar');
   const tSidebar = useTranslations('Sidebar');
+  const tMusic = useTranslations('Music');
 
   // Use provided similar content or fetch local similar
   const displayContent = similarContent || localSimilar;
@@ -89,11 +93,13 @@ export default function ContentSimilar({
     if (contentTypeName === 'book') return 'book';
     if (contentTypeName === 'concert') return 'concert';
     if (contentTypeName === 'theater') return 'theater';
+    if (contentTypeName === 'music') return 'music';
 
     if (item?.contentTypeId === 1) return 'movie';
     if (item?.contentTypeId === 2) return 'tv';
     if (item?.contentTypeId === 3) return 'game';
     if (item?.contentTypeId === 4) return 'book';
+    if (item?.contentTypeId === 5) return 'music';
 
     return type;
   };
@@ -294,10 +300,11 @@ export default function ContentSimilar({
         );
       case 'concert':
       case 'theater':
+      case 'music':
         return (
-          <EventCard
+          <ReleaseCard
             key={item.id || index}
-            event={cardItem}
+            item={cardItem}
             contentType={resolvedType}
             size="medium"
             showRating={false}
@@ -331,7 +338,9 @@ export default function ContentSimilar({
             ? { label: tSidebar('concerts'), emoji: '🎤', order: 6 }
             : slug === 'theater'
               ? { label: tSidebar('theaters'), emoji: '🎭', order: 7 }
-              : getContentTypeConfig(Number(typeId));
+              : slug === 'music' || Number(typeId) === 5
+                ? { label: tMusic('albums'), emoji: '💿', order: 8 }
+                : getContentTypeConfig(Number(typeId));
       return {
         typeId: Number(typeId),
         config,

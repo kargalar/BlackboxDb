@@ -1,6 +1,7 @@
 import type { ContentTranslation } from '@/types/content-translation';
 import type { ContentRelease } from '@/lib/contentReleases';
 import type { ConcertSetlistItem } from '@/lib/concertSetlist';
+import type { MusicAlbum } from '@/lib/musicAlbum';
 // ==========================================
 // CONTENT TYPESCRIPT TYPES
 // ==========================================
@@ -31,6 +32,7 @@ export interface AdminContent {
   tourName?: string | null;
   concertType?: string | null;
   setlist?: ConcertSetlistItem[] | null;
+  musicAlbum?: MusicAlbum | null;
   actCount?: number | null;
   intermissionCount?: number | null;
   stageFormat?: string | null;
@@ -232,6 +234,7 @@ export interface UpdateContentInput {
   tourName?: string | null;
   concertType?: string | null;
   setlist?: ConcertSetlistItem[] | null;
+  musicAlbum?: MusicAlbum | null;
   actCount?: number | null;
   intermissionCount?: number | null;
   stageFormat?: string | null;
@@ -309,6 +312,7 @@ export interface CreateContentInput {
   tourName?: string | null;
   concertType?: string | null;
   setlist?: ConcertSetlistItem[] | null;
+  musicAlbum?: MusicAlbum | null;
   actCount?: number | null;
   intermissionCount?: number | null;
   stageFormat?: string | null;

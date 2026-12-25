@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 describe('EmotionReactions', () => {
-  it('renders all 8 emotion buttons in a compact 2-row 4-column grid with counts', async () => {
+  it('renders a single stacked emoji button and opens a dialog with given reactions and picker', async () => {
     mocks.getContentEmotionSummary.mockResolvedValue({
       myEmotion: 'romantic',
       counts: [
@@ -40,27 +40,46 @@ describe('EmotionReactions', () => {
       ],
     });
 
-    const { container } = render(<EmotionReactions contentId="content-1" />);
+    render(<EmotionReactions contentId="content-1" />);
 
-    const buttons = await screen.findAllByRole('button');
-    expect(buttons).toHaveLength(8);
-    expect(CONTENT_EMOTIONS).toHaveLength(8);
+    const trigger = await screen.findByRole('button', { name: 'title' });
+    await waitFor(() => {
+      expect(trigger).toHaveTextContent('😍😱🤩10');
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    const grid = container.querySelector('.grid.grid-cols-4');
-    expect(grid).toBeInTheDocument();
+    fireEvent.click(trigger);
 
-    const romanticBtn = screen.getByRole('button', { name: /emotions\.romantic/ });
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByText('description')).toBeInTheDocument();
+
+    const emotionButtons = CONTENT_EMOTIONS.map(({ id }) =>
+      screen.getByRole('button', { name: new RegExp(`emotions\\.${id}`) })
+    );
+    expect(emotionButtons).toHaveLength(8);
+
+    const romanticBtn = screen.getByRole('button', {
+      name: /"label":"emotions\.romantic","count":5/,
+    });
     expect(romanticBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(romanticBtn).toHaveTextContent('😍');
-    expect(romanticBtn).toHaveTextContent('5');
+    expect(romanticBtn).toHaveAttribute(
+      'title',
+      'reactionAria:{"label":"emotions.romantic","count":5}\ndescriptions.romantic'
+    );
 
     const inspiringBtn = screen.getByRole('button', { name: /emotions\.inspiring/ });
     expect(inspiringBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(inspiringBtn).toHaveTextContent('🤩');
-    expect(inspiringBtn).toHaveTextContent('2');
+    expect(inspiringBtn).toHaveAttribute(
+      'title',
+      'reactionAria:{"label":"emotions.inspiring","count":2}\ndescriptions.inspiring'
+    );
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('submits the selected emotion and toggles off when clicked again', async () => {
+  it('submits the selected emotion and toggles off when clicked again inside the dialog', async () => {
     mocks.getContentEmotionSummary.mockResolvedValue({
       myEmotion: 'inspiring',
       counts: [{ emotion: 'inspiring', count: 1 }],
@@ -71,6 +90,9 @@ describe('EmotionReactions', () => {
     });
 
     render(<EmotionReactions contentId="content-2" />);
+
+    const trigger = await screen.findByRole('button', { name: 'title' });
+    fireEvent.click(trigger);
 
     const inspiringBtn = await screen.findByRole('button', { name: /emotions\.inspiring/ });
     fireEvent.click(inspiringBtn);

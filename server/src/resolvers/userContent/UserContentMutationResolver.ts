@@ -18,6 +18,7 @@ import {
   syncBookPublicationRatingStats,
   adjustContentRatingStats,
   shouldEnableNotifyOnRelease,
+  getUserTotalPlaytime,
   updateGameMedianPlaytime,
   calculateContentRatingStats,
   recalculateBookPublicationAggregates,
@@ -27,8 +28,41 @@ import {
 } from "../../services/UserContentService";
 import { logger } from "../../lib/logger";
 import { saveExternalContent } from "../../services/ExternalContentSaveService";
+import { CONTENT_TYPE_IDS } from "../content/ContentQueryHelpers";
 
 const LEGACY_RECOMMENDER_TAG_PREFIX = "legacy:recommender:";
+
+async function createLogReview(
+  prisma: GraphQLContext["prisma"],
+  contentId: string,
+  authorId: string,
+  description: string,
+): Promise<void> {
+  await prisma.$transaction(async (transaction) => {
+    const content = await transaction.content.findUnique({
+      where: { id: contentId },
+      select: { contentTypeId: true },
+    });
+    const authorPlaytimeAtReviewMinutes =
+      content?.contentTypeId === CONTENT_TYPE_IDS.game
+        ? await getUserTotalPlaytime(transaction, authorId, contentId)
+        : null;
+
+    await transaction.discussion.create({
+      data: {
+        contentId,
+        authorId,
+        type: "comment",
+        description,
+        authorPlaytimeAtReviewMinutes,
+      },
+    });
+    await transaction.content.update({
+      where: { id: contentId },
+      data: { discussionCount: { increment: 1 } },
+    });
+  });
+}
 
 @Resolver()
 export class UserContentMutationResolver {
@@ -1477,18 +1511,7 @@ export class UserContentMutationResolver {
       }
 
       if (logData.review && logData.review.trim().length > 0) {
-        await prisma.discussion.create({
-          data: {
-            contentId: contentId,
-            authorId: user.id,
-            type: "comment",
-            description: logData.review.trim(),
-          },
-        });
-        await prisma.content.update({
-          where: { id: contentId },
-          data: { discussionCount: { increment: 1 } },
-        });
+        await createLogReview(prisma, contentId, user.id, logData.review.trim());
       }
 
       if (shouldCreateLog) {
@@ -1916,18 +1939,7 @@ export class UserContentMutationResolver {
             });
           }
         } else if (reviewText.length > 0) {
-          await prisma.discussion.create({
-            data: {
-              contentId,
-              authorId: user.id,
-              type: "comment",
-              description: reviewText,
-            },
-          });
-          await prisma.content.update({
-            where: { id: contentId },
-            data: { discussionCount: { increment: 1 } },
-          });
+          await createLogReview(prisma, contentId, user.id, reviewText);
         }
       }
 

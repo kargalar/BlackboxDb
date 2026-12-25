@@ -6,68 +6,58 @@
 
 'use client';
 
-import React, { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import type { SnakeCasedContentItem } from '../StatsTabTypes';
 import { getContentTypeName, normalizeTitle } from '../statsTabUtils';
+import { getProfileLibraryActivity } from '@/services/graphql/profile';
+import { useProfileResource } from '../hooks/useProfileResource';
 import { useTranslations, useLocale } from 'next-intl';
 import { Clapperboard, Tv2, Gamepad2, BookOpenText, ChevronDown } from 'lucide-react';
 
 interface Props {
-  watched: {
-    movies: SnakeCasedContentItem[];
-    tv: SnakeCasedContentItem[];
-    games: SnakeCasedContentItem[];
-    books: SnakeCasedContentItem[];
-  };
+  userId: string;
   /** If set, only show items for this specific day. undefined = show all */
-  selectedDay?: string | null | undefined;
+  selectedDay?: string;
   /** Called when user wants to clear the day filter */
   onClearDay?: () => void;
 }
 
-const PAGE_SIZE = 8;
-
-export function RecentActivityList({ watched, selectedDay, onClearDay }: Props) {
+export function RecentActivityList({ userId, selectedDay, onClearDay }: Props) {
   const t = useTranslations('ProfileStatsHeatmap');
+  const tContent = useTranslations('ContentDetail');
+  const tError = useTranslations('Explore.ContentGrid');
   const locale = useLocale();
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const loadFirstPage = useCallback(
+    () => getProfileLibraryActivity(userId, selectedDay, 0),
+    [userId, selectedDay]
+  );
+  const page = useProfileResource(loadFirstPage);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [pageError, setPageError] = useState(false);
 
-  // Build all consumed items sorted by date descending
-  const allSortedItems = useMemo(() => {
-    const all = [
-      ...watched.movies,
-      ...watched.tv,
-      ...watched.games,
-      ...watched.books,
-    ];
-    const consumed = all.filter((item) => item.is_consumed && item.user_date);
-
-    return consumed.sort((a, b) => {
-      const da = new Date(a.user_date!).getTime();
-      const db = new Date(b.user_date!).getTime();
-      return db - da;
-    });
-  }, [watched.movies, watched.tv, watched.games, watched.books]);
-
-  // Filter by selected day if provided
-  const displayItems = useMemo(() => {
-    if (selectedDay) {
-      return allSortedItems.filter((item) => {
-        if (!item.user_date) return false;
-        const key = new Date(item.user_date).toISOString().slice(0, 10);
-        return key === selectedDay;
-      });
+  async function loadMore() {
+    if (page.data?.nextOffset == null || loadingMore) return;
+    setLoadingMore(true);
+    setPageError(false);
+    try {
+      const next = await getProfileLibraryActivity(userId, selectedDay, page.data.nextOffset);
+      page.update((current) => ({
+        items: [...current.items, ...next.items],
+        nextOffset: next.nextOffset,
+      }));
+    } catch {
+      setPageError(true);
+    } finally {
+      setLoadingMore(false);
     }
-    return allSortedItems;
-  }, [allSortedItems, selectedDay]);
+  }
 
   // Group items by date
   const groupedByDate = useMemo(() => {
-    const itemsToShow = displayItems.slice(0, visibleCount);
     const groups: { date: string; items: SnakeCasedContentItem[] }[] = [];
     let currentDate = '';
 
-    for (const item of itemsToShow) {
+    for (const item of page.data?.items ?? []) {
       const dateKey = new Date(item.user_date!).toISOString().slice(0, 10);
       if (dateKey !== currentDate) {
         currentDate = dateKey;
@@ -78,18 +68,7 @@ export function RecentActivityList({ watched, selectedDay, onClearDay }: Props) 
     }
 
     return groups;
-  }, [displayItems, visibleCount]);
-
-  const hasMore = displayItems.length > visibleCount;
-
-  const loadMore = useCallback(() => {
-    setVisibleCount((prev) => prev + PAGE_SIZE);
-  }, []);
-
-  // Reset visible count when selectedDay changes
-  React.useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [selectedDay]);
+  }, [page.data]);
 
   const formatDateHeader = (dateStr: string) => {
     const date = new Date(dateStr);
@@ -130,7 +109,15 @@ export function RecentActivityList({ watched, selectedDay, onClearDay }: Props) 
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-4 pr-1 custom-scrollbar relative z-10">
-        {groupedByDate.length > 0 ? (
+        {page.status === 'error' ? (
+          <button type="button" className="btn-secondary" onClick={page.reload}>
+            {tError('retry')}
+          </button>
+        ) : !page.data ? (
+          <p role="status" className="text-sm text-white/50">
+            {tContent('loading')}
+          </p>
+        ) : groupedByDate.length > 0 ? (
           <>
             {groupedByDate.map((group) => (
               <div key={group.date}>
@@ -173,14 +160,15 @@ export function RecentActivityList({ watched, selectedDay, onClearDay }: Props) 
             ))}
 
             {/* Load More */}
-            {hasMore && (
+            {page.data.nextOffset !== null && (
               <button
                 type="button"
                 onClick={loadMore}
+                disabled={loadingMore}
                 className="w-full flex items-center justify-center gap-2 py-2.5 text-xs font-medium text-white/60 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] rounded-lg border border-white/5 transition-all group"
               >
                 <ChevronDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform" />
-                {t('loadMore')}
+                {loadingMore ? tContent('loading') : pageError ? tError('retry') : t('loadMore')}
               </button>
             )}
           </>

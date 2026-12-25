@@ -30,6 +30,7 @@ const ContentStats = ({ stats, type, contentId }: StatsProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const t = useTranslations('ContentStats');
+  const tMusic = useTranslations('Music');
 
   const handleBarClick = async (rating: number, index: number) => {
     const count = stats.rating_distribution?.[index] || 0;
@@ -61,13 +62,21 @@ const ContentStats = ({ stats, type, contentId }: StatsProps) => {
   };
 
   const consumeLabel =
-    type === 'book' ? t('labels.read') : type === 'game' ? t('labels.played') : t('labels.watched');
+    type === 'music'
+      ? tMusic('listened')
+      : type === 'book'
+        ? t('labels.read')
+        : type === 'game'
+          ? t('labels.played')
+          : t('labels.watched');
   const laterLabel =
-    type === 'book'
-      ? t('labels.toRead')
-      : type === 'game'
-        ? t('labels.toPlay')
-        : t('labels.toWatch');
+    type === 'music'
+      ? tMusic('listenLater')
+      : type === 'book'
+        ? t('labels.toRead')
+        : type === 'game'
+          ? t('labels.toPlay')
+          : t('labels.toWatch');
   const ratingScale = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   return (

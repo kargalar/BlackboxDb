@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
-import { BookOpen, Dice5, Drama, Film, Gamepad2, Mic2, Tv, type LucideIcon } from 'lucide-react';
+import { BookOpen, Dice5, Disc3, Drama, Film, Gamepad2, Mic2, Tv, type LucideIcon } from 'lucide-react';
 import { AddContentFormData } from '../types';
 import { useGlobalSettings } from '@/contexts/GlobalSettingsContext';
 
@@ -29,6 +29,7 @@ const CONTENT_TYPE_ICONS: Record<string, LucideIcon> = {
   'board-game': Dice5,
   concert: Mic2,
   theater: Drama,
+  music: Disc3,
 };
 
 interface ContentTypeSelectorProps {
@@ -46,12 +47,14 @@ export function ContentTypeSelector({
 }: ContentTypeSelectorProps) {
   const { settings } = useGlobalSettings();
   const t = useTranslations('AddContent.typeSelector');
+  const tMusic = useTranslations('Music');
   const tSidebar = useTranslations('Sidebar');
   const { data, loading, error } = useQuery<{ contentTypes: ContentTypeOption[] }>(
     GET_CONTENT_TYPES
   );
 
   const getLocalizedLabel = (type: ContentTypeOption) => {
+    if (type.slug === 'music') return tMusic('category');
     const sidebarKeys: Record<string, string> = {
       movie: 'movies',
       tv: 'tvShows',
@@ -70,7 +73,7 @@ export function ContentTypeSelector({
     .filter((type) => Object.hasOwn(CONTENT_TYPE_ICONS, type.slug))
     .filter(
       (type) =>
-        !bulkMode || (type.slug !== 'board-game' && type.slug !== 'concert' && type.slug !== 'theater')
+        !bulkMode || !['board-game', 'concert', 'theater', 'music'].includes(type.slug)
     )
     .filter((type) => type.slug !== 'book' || settings?.isBookEnabled !== false);
 
@@ -120,6 +123,7 @@ export function ContentTypeSelector({
                   tourName: '',
                   concertType: '',
                   setlist: [],
+                  musicAlbum: { artist: '', spotifyUrl: '', tracks: [] },
                   organizerCompanies: [],
                   actCount: '',
                   intermissionCount: '',

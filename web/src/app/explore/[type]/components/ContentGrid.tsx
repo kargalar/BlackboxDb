@@ -53,7 +53,7 @@ export function ContentGrid({
     return (
       <div className={`grid ${gridClassName} gap-4`}>
         {Array.from({ length: skeletonCount }).map((_, i) => (
-          <div key={i} className="aspect-[2/3] bg-gray-800 rounded-lg animate-pulse" />
+          <div key={i} className={`${contentType === 'music' ? 'aspect-square' : 'aspect-[2/3]'} bg-gray-800 rounded-lg animate-pulse`} />
         ))}
       </div>
     );

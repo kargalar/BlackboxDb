@@ -1,7 +1,7 @@
 import { useTranslations as useUiTranslations } from 'next-intl';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { getPersonImageUrl, getPosterUrl } from '@/lib/image-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { MoreVertical, Edit2, Trash2, Check, X } from 'lucide-react';
@@ -10,10 +10,33 @@ import Stars from '@/app/content/components/Stars';
 import LogHistoryModal from '@/app/content/components/LogHistoryModal';
 import { useRelativeTime } from '@/i18n/use-relative-time';
 import { useTranslations } from 'next-intl';
+import { resolveProfileContentTypeSlug } from './profileContentUtils';
+import ProfileContentTypeFilter, {
+  type ProfileContentTypeFilterValue,
+} from './components/ProfileContentTypeFilter';
 
 interface ActivityTabProps {
   activities: any[];
   onActivityUpdate: () => void; // Callback to refresh activities in parent
+}
+
+function resolveActivityContentTypeSlug(activity: any) {
+  if (activity?.content) {
+    return resolveProfileContentTypeSlug({
+      slug: activity.content.contentType?.slug,
+      name: activity.content.contentType?.name,
+      id: activity.content.contentType?.id ?? activity.content.contentTypeId,
+      contentId: activity.content.id,
+    });
+  }
+  if (activity?.userList) {
+    return resolveProfileContentTypeSlug({
+      slug: activity.userList.contentType?.slug,
+      name: activity.userList.contentType?.name,
+      id: activity.userList.contentType?.id ?? activity.userList.contentTypeId,
+    });
+  }
+  return null;
 }
 
 export default function ActivityTab({ activities, onActivityUpdate }: ActivityTabProps) {
@@ -21,7 +44,31 @@ export default function ActivityTab({ activities, onActivityUpdate }: ActivityTa
     id: string;
     type: string;
   } | null>(null);
+  const [selectedContentType, setSelectedContentType] =
+    useState<ProfileContentTypeFilterValue>('all');
   const t = useTranslations('ProfileActivity');
+
+  const contentTypeCounts = useMemo(() => {
+    const counts: Partial<Record<ProfileContentTypeFilterValue, number>> = {
+      all: activities.length,
+    };
+    for (const activity of activities) {
+      const slug = resolveActivityContentTypeSlug(activity);
+      if (slug) {
+        counts[slug] = (counts[slug] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }, [activities]);
+
+  const filteredActivities = useMemo(() => {
+    if (selectedContentType === 'all') {
+      return activities;
+    }
+    return activities.filter(
+      (activity) => resolveActivityContentTypeSlug(activity) === selectedContentType
+    );
+  }, [activities, selectedContentType]);
 
   if (activities.length === 0) {
     return (
@@ -57,7 +104,18 @@ export default function ActivityTab({ activities, onActivityUpdate }: ActivityTa
 
   return (
     <div className="space-y-4">
-      {activities.map((activity) => (
+      <ProfileContentTypeFilter
+        selectedType={selectedContentType}
+        onChange={setSelectedContentType}
+        counts={contentTypeCounts}
+      />
+
+      {filteredActivities.length === 0 ? (
+        <div className="text-center text-gray-400 py-8">
+          <p>{t('empty')}</p>
+        </div>
+      ) : (
+        filteredActivities.map((activity) => (
         <ActivityItem
           key={activity.id}
           activity={activity}
@@ -66,7 +124,7 @@ export default function ActivityTab({ activities, onActivityUpdate }: ActivityTa
             setHistoryModalContent({ id: contentId, type: contentType })
           }
         />
-      ))}
+      )))}
 
       {historyModalContent && (
         <LogHistoryModal
@@ -473,6 +531,8 @@ const ActivityItem = ({
 
   const getContentLink = () => {
     const contentId = activity.content.id;
+    const slug = activity.content?.contentType?.slug;
+    if (slug) return `/content/${slug}/${contentId}`;
     switch (contentType) {
       case 1:
         return `/content/movie/${contentId}`;

@@ -1,4 +1,5 @@
 import { ObjectType, InputType, Field, Int, Float } from "type-graphql";
+import type { Prisma } from "@prisma/client";
 import GraphQLJSON from "graphql-type-json";
 import { UserContentLog } from "../types/UserContentLog";
 import { Content } from "../types/Content";
@@ -10,6 +11,18 @@ import {
 } from "../resolvers/content/ContentUtils";
 import { isUpcomingRelease } from "../lib/releaseNotificationHelper";
 import { logger } from "../lib/logger";
+
+export async function getUserTotalPlaytime(
+  prisma: Pick<Prisma.TransactionClient, "userContentLog">,
+  userId: string,
+  contentId: string,
+): Promise<number> {
+  const result = await prisma.userContentLog.aggregate({
+    where: { userId, contentId, playtimeMinutes: { not: null } },
+    _sum: { playtimeMinutes: true },
+  });
+  return result._sum.playtimeMinutes ?? 0;
+}
 
 export async function updateGameMedianPlaytime(
   prisma: any,

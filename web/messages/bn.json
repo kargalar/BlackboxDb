@@ -689,6 +689,15 @@
       "clearRating": "রেটিং পরিষ্কার করতে ব্যর্থ হয়েছে৷",
       "rate": "রেট দিতে ব্যর্থ",
       "readFormat": "পড়ার বিন্যাস আপডেট করতে ব্যর্থ হয়েছে৷"
+    },
+    "quickTags": {
+      "addButton": "ট্যাগ যোগ করুন",
+      "editButton": "ট্যাগ সম্পাদনা করুন",
+      "dialogTitle": "ট্যাগ ও মানুষ",
+      "dialogSubtitle": "ব্যক্তিগত ট্যাগ যোগ করুন বা কার সাথে এটি উপভোগ করেছেন তা ট্যাগ করুন।",
+      "close": "বন্ধ করুন",
+      "summary": "{tagCount} ট্যাগ · {userCount} জন",
+      "saveFailed": "ট্যাগ সংরক্ষণ করতে ব্যর্থ হয়েছে"
     }
   },
   "ContentDetailTab": {
@@ -1069,7 +1078,10 @@
     "TV": "টিভি শো",
     "Games": "গেমস",
     "Books": "বই",
+    "BoardGames": "বোর্ড গেম",
     "Music": "সঙ্গীত",
+    "Concerts": "কনসার্ট",
+    "Theater": "থিয়েটার",
     "Stats": "পরিসংখ্যান",
     "Lists": "তালিকা",
     "Reviews": "রিভিউ",
@@ -1211,7 +1223,11 @@
       "usernameLength": "ব্যবহারকারীর নাম কমপক্ষে 3 অক্ষরের হতে হবে।",
       "updateError": "প্রোফাইল আপডেট করতে ব্যর্থ হয়েছে.",
       "unexpected": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে৷"
-    }
+    },
+    "recentSectionsTitle": "সাম্প্রতিক কার্যকলাপ বিভাগ",
+    "recentSectionsHelper": "আপনার প্রোফাইল হোম ট্যাবে কোন বিভাগগুলো দেখাবে তা বেছে নিন।",
+    "recentVisible": "দৃশ্যমান",
+    "recentHidden": "লুকানো"
   },
   "ProfileHomeTab": {
     "librarySummary": {
@@ -1271,6 +1287,21 @@
       "noChanges": "কোনো পরিবর্তন করা হয়নি",
       "featuredSaved": "বৈশিষ্ট্যযুক্ত বিষয়বস্তু সংরক্ষিত",
       "featuredSaveError": "বৈশিষ্ট্যযুক্ত বিষয়বস্তু সংরক্ষণ করা যায়নি"
+    },
+    "boardGame": {
+      "title": "সাম্প্রতিক বোর্ড গেম",
+      "empty": "এখনও কোনো বোর্ড গেম খেলা হয়নি।",
+      "explore": "বোর্ড গেম দেখুন"
+    },
+    "concert": {
+      "title": "সাম্প্রতিক কনসার্ট",
+      "empty": "এখনও কোনো কনসার্টে যাওয়া হয়নি।",
+      "explore": "কনসার্ট দেখুন"
+    },
+    "theater": {
+      "title": "সাম্প্রতিক থিয়েটার",
+      "empty": "এখনও কোনো নাটক দেখা হয়নি।",
+      "explore": "থিয়েটার দেখুন"
     }
   },
   "ProfileListsTab": {
@@ -2654,7 +2685,8 @@
         "year": "বছর",
         "performer": "শিল্পী",
         "userTag": "আমার ট্যাগ",
-        "userTaggedPerson": "ট্যাগ করা মানুষ"
+        "userTaggedPerson": "ট্যাগ করা মানুষ",
+        "gameEngine": "গেম ইঞ্জিন"
       },
       "duration": {
         "avgGame": "গড় সময়কাল (মিনিট)",
@@ -2692,6 +2724,20 @@
         "userTags": "আপনি এখনো কোনো ট্যাগ যোগ করেননি",
         "userTaggedPeople": "আপনি এখনো কাউকে ট্যাগ করেননি",
         "noResults": "কোনো মিল খুঁজে পাওয়া যায়নি"
+      },
+      "all": "সব",
+      "showFilters": "ফিল্টার দেখান",
+      "hideFilters": "ফিল্টার লুকান",
+      "minPlaceholder": "সর্বনিম্ন",
+      "maxPlaceholder": "সর্বোচ্চ",
+      "startYearPlaceholder": "শুরু",
+      "endYearPlaceholder": "শেষ",
+      "yearPresets": {
+        "since2025": "2025+",
+        "since2020": "2020+",
+        "range2010s": "২০১০-এর দশক",
+        "range2000s": "২০০০-এর দশক",
+        "before2000": "২০০০-এর আগে"
       }
     },
     "SortingBar": {
@@ -3498,7 +3544,7 @@
     "oyuncu_adini_girin_f08d66f": "প্লেয়ারের নাম লিখুন",
     "yapim_ekibi_7087fb3": "👥 প্রোডাকশন টিম",
     "kisi_adini_girin_d06df34": "যোগাযোগের নাম লিখুন",
-    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "ছবির আকার 5MB এর কম হতে হবে।",
+    "gorsel_boyutu_5mb_tan_kucuk_olmalidir_ae4a008": "ছবির আকার 1GB এর কম হতে হবে।",
     "gorsel_yukleniyor_3d98135": "ছবি লোড হচ্ছে...",
     "gorsel_basariyla_yuklendi_108e82f": "ছবিটি সফলভাবে আপলোড করা হয়েছে।",
     "gorsel_yuklenirken_bir_hata_olustu_e3673c7": "ছবিটি লোড করার সময় একটি ত্রুটি ঘটেছে৷",
@@ -3527,7 +3573,7 @@
     "atif_sahnesi_gorseli_opsiyonel_db72311": "উদ্ধৃতি দৃশ্য ভিজ্যুয়াল (ঐচ্ছিক)",
     "atif_gorseli_751bc7d": "উদ্ধৃতি চিত্র",
     "gorsel_sec_surukle_9fceffa": "ছবি নির্বাচন করুন / টেনে আনুন",
-    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (সর্বোচ্চ 5MB)",
+    "png_jpg_maks_5mb_bff61ca": "PNG, JPG (সর্বোচ্চ 1GB)",
     "atifi_kaldir_088a40b": "অ্যাট্রিবিউশন সরান",
     "orijinal_baslik_402b5ea": "মূল শিরোনাম",
     "baslik_5fef031": "শিরোনাম",
@@ -3663,7 +3709,8 @@
     "preview_f1fbb2b": "পূর্বরূপ",
     "hizala_28e63ee": "সারিবদ্ধ",
     "surukleyip_birakin_veya_tiklayarak_secin_02541a2": "টেনে আনুন এবং ড্রপ করুন বা নির্বাচন করতে ক্লিক করুন",
-    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • সর্বোচ্চ 10MB",
+    "jpg_png_webp_max_10mb_6dc15a7": "JPG, PNG, WebP • সর্বোচ্চ 1GB",
+    "screenshot_upload_formats": "PNG, JPG, WebP • সর্বোচ্চ {maxSizeGb}GB • আপনি একাধিক ফাইল নির্বাচন করতে পারেন৷",
     "mevcut_gorsel_a9ee28a": "✅ উপলব্ধ ছবি",
     "once_kisinin_adini_yazmalisiniz_6d081eb": "আপনাকে প্রথমে ব্যক্তির নাম লিখতে হবে!",
     "tmdb_den_araniyor_738b7a3": "TMDB থেকে অনুসন্ধান করা হচ্ছে...",
@@ -4091,7 +4138,7 @@
     "icerigini_hangi_listeye_eklemek_istiyorsunuz_600f4fb": "আপনি কোন তালিকার বিষয়বস্তু যোগ করতে চান?",
     "ekli_2a2df47": "সংযুক্ত",
     "resimleri_e7f6249": "ছবি",
-    "max_10mb_1abde06": "সর্বোচ্চ 10MB •",
+    "max_10mb_1abde06": "সর্বোচ্চ 1GB •",
     "secili_f684e9a": "নির্বাচিত:",
     "turunde_e5b8351": "প্রকারে",
     "senin_859936d": "আপনার:",
@@ -4221,6 +4268,76 @@
       "experimental": "Experimental",
       "children": "Children's Theater",
       "other": "Other"
+    }
+  },
+  "Music": {
+    "category": "সঙ্গীত",
+    "albums": "অ্যালবাম",
+    "description": "সঙ্গীত অ্যালবাম, ট্র্যাকলিস্ট এবং রেটিং অন্বেষণ করুন।",
+    "albumDetails": "অ্যালবামের বিবরণ",
+    "artist": "শিল্পী",
+    "albumLink": "Spotify অ্যালবাম লিংক",
+    "tracks": "ট্র্যাক",
+    "trackTitle": "ট্র্যাকের নাম",
+    "trackLink": "Spotify ট্র্যাক লিংক",
+    "addTrack": "ট্র্যাক যোগ করুন",
+    "removeTrack": "ট্র্যাক সরান",
+    "moveUp": "উপরে সরান",
+    "moveDown": "নিচে সরান",
+    "artistRequired": "শিল্পীর নাম আবশ্যক",
+    "albumLinkRequired": "একটি বৈধ Spotify অ্যালবাম লিংক আবশ্যক",
+    "trackRequired": "কমপক্ষে একটি ট্র্যাক আবশ্যক",
+    "invalidTrack": "প্রতিটি ট্র্যাকের একটি নাম এবং বৈধ Spotify লিংক থাকতে হবে",
+    "listened": "শোনা হয়েছে",
+    "markListened": "শোনা হিসেবে চিহ্নিত করুন",
+    "listenLater": "পরে শুনুন",
+    "playerTitle": "{title}-এর জন্য Spotify প্লেয়ার",
+    "openSpotify": "Spotify-তে খুলুন",
+    "save": "Spotify-তে সংরক্ষণ করুন",
+    "saving": "সংরক্ষণ করা হচ্ছে...",
+    "saved": "Spotify-তে সংরক্ষিত হয়েছে",
+    "saveFailed": "Spotify-তে সংরক্ষণ করা যায়নি",
+    "spotifySaveHint": "এই অ্যালবামটি আপনার লাইব্রেরিতে সংরক্ষণ করতে Spotify সংযুক্ত করুন।",
+    "catalog": {
+      "overviewIdentity": "{artist}-এর {title}।",
+      "overviewGenres": "ধারা: {genres}।",
+      "genre": "ধারা",
+      "trackCount": "ট্র্যাক",
+      "streams": "{count, number} স্ট্রিম",
+      "releaseDate": "প্রকাশের তারিখ",
+      "originalReleaseDate": "মূল প্রকাশের তারিখ",
+      "format": "ফরম্যাট",
+      "edition": "সংস্করণ",
+      "media": "মাধ্যম",
+      "catalogNumbers": "ক্যাটালগ নম্বর",
+      "barcode": "বারকোড",
+      "country": "দেশ",
+      "alternateEdition": "প্রদর্শিত প্রকাশের তথ্য অন্য সংস্করণের হতে পারে।",
+      "label": "লেবেল",
+      "disc": "ডিস্ক {number}",
+      "findSpotify": "Spotify-তে খুঁজুন",
+      "albumPlayer": "অ্যালবাম প্লেয়ার"
+    },
+    "feedback": {
+      "lyricsTitle": "গানের কথা",
+      "commentsTab": "ট্র্যাক মন্তব্য",
+      "loginToRate": "ট্র্যাক রেট করতে সাইন ইন করুন।",
+      "loginToComment": "ট্র্যাকে মন্তব্য করতে সাইন ইন করুন।",
+      "ratingFailed": "ট্র্যাকের রেটিং সংরক্ষণ করা যায়নি।",
+      "commentFailed": "মন্তব্য সংরক্ষণ করা যায়নি।",
+      "loadFailed": "ট্র্যাকের তথ্য লোড করা যায়নি।",
+      "ratingCount": "{count, number} রেটিং",
+      "rateTrack": "{title} রেট করুন",
+      "writeComment": "এই ট্র্যাক সম্পর্কে মন্তব্য লিখুন",
+      "editComment": "মন্তব্য সম্পাদনা করুন",
+      "postComment": "মন্তব্য পোস্ট করুন",
+      "saveComment": "মন্তব্য সংরক্ষণ করুন",
+      "cancel": "বাতিল",
+      "deleteComment": "মুছুন",
+      "confirmDelete": "মোছা নিশ্চিত করুন",
+      "loadingComments": "মন্তব্য লোড হচ্ছে...",
+      "noComments": "এখনও কোনো মন্তব্য নেই।",
+      "moreComments": "আরও মন্তব্য লোড করুন"
     }
   }
 }

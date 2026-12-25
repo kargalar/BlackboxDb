@@ -48,6 +48,9 @@ export class AppUser {
   @Field(() => Boolean, { nullable: true })
   splitHomePopularSections?: boolean;
 
+  @Field(() => [String], { nullable: true })
+  hiddenProfileRecentTypes?: string[];
+
   @Field(() => Int, { nullable: true })
   gridColumns?: number;
 

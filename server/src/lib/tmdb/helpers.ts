@@ -168,11 +168,35 @@ export function pickPreferredTvCertification(
 
 export async function tmdbFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
   const url = `${TMDB_BASE_URL}${path}`;
-  logger.debug(`[TmdbFetcher] Fetching: ${url}`);
+  const maxRetries = 4;
 
-  const response = await fetch(url, { headers: TMDB_HEADERS, signal });
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    logger.debug(`[TmdbFetcher] Fetching: ${url}`);
+    const response = await fetch(url, { headers: TMDB_HEADERS, signal });
 
-  if (!response.ok) {
+    if (response.ok) {
+      return response.json() as Promise<T>;
+    }
+
+    const isRetryable =
+      response.status === 429 ||
+      response.status === 502 ||
+      response.status === 503 ||
+      response.status === 504;
+
+    if (isRetryable && attempt < maxRetries) {
+      const retryAfterSec = Number(response.headers.get("retry-after"));
+      const delayMs =
+        Number.isFinite(retryAfterSec) && retryAfterSec > 0
+          ? retryAfterSec * 1000
+          : Math.min(10_000, 500 * Math.pow(2, attempt));
+      logger.warn(
+        `[TmdbFetcher] Retryable HTTP ${response.status} for ${path}; retrying in ${delayMs}ms (attempt ${attempt + 1}/${maxRetries})`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      continue;
+    }
+
     const errorText = await response.text().catch(() => "Unknown error");
     logger.error(`[TmdbFetcher] API error ${response.status}: ${errorText}`);
     throw new Error(
@@ -180,5 +204,5 @@ export async function tmdbFetch<T>(path: string, signal?: AbortSignal): Promise<
     );
   }
 
-  return response.json() as Promise<T>;
+  throw new Error(`TMDB API error: max retries exceeded for ${path}`);
 }

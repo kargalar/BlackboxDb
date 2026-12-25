@@ -2,10 +2,24 @@ import { useTranslations as useUiTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useHorizontalDragScroll } from '@/hooks/useHorizontalDragScroll';
 import type { Content } from '@/types/content';
-import type { ItemStatesMap, ContentType, ContentActionHandlers } from '../HomeTabTypes';
+import type {
+  ItemStatesMap,
+  ContentType,
+  ContentActionHandlers,
+  ProfileContentTabName,
+} from '../HomeTabTypes';
 import { DEFAULT_ITEM_STATE } from '../HomeTabTypes';
 import InteractivePoster from '@/components/organisms/InteractivePoster';
-import { BookOpenText, Clapperboard, Gamepad2, Tv2 } from 'lucide-react';
+import {
+  BookOpenText,
+  Clapperboard,
+  Dices,
+  Disc3,
+  Gamepad2,
+  Mic2,
+  Theater,
+  Tv2,
+} from 'lucide-react';
 
 interface ActivitySectionProps {
   title: string;
@@ -16,11 +30,11 @@ interface ActivitySectionProps {
   exploreLink: string;
   exploreLinkText: string;
   /** Tab name for "show all" navigation */
-  showAllTabName?: 'Movies' | 'TV' | 'Games' | 'Books';
+  showAllTabName?: ProfileContentTabName;
   itemStates: ItemStatesMap;
   isOwnProfile: boolean;
   handlers: ContentActionHandlers;
-  onShowAll?: (tabName: 'Movies' | 'TV' | 'Games' | 'Books') => void;
+  onShowAll?: (tabName: ProfileContentTabName) => void;
   /** Optional subtitle shown above the grid */
   subtitle?: string;
 }
@@ -47,6 +61,22 @@ const SECTION_META: Record<
   book: {
     icon: BookOpenText,
     accentLabel: 'Kitap akışı',
+  },
+  'board-game': {
+    icon: Dices,
+    accentLabel: 'Masa oyunu akışı',
+  },
+  music: {
+    icon: Disc3,
+    accentLabel: 'Müzik akışı',
+  },
+  concert: {
+    icon: Mic2,
+    accentLabel: 'Konser akışı',
+  },
+  theater: {
+    icon: Theater,
+    accentLabel: 'Tiyatro akışı',
   },
 };
 

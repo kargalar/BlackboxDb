@@ -77,6 +77,7 @@ const CONTENT_FIELDS = `
   title
   description
   posterUrl
+  musicAlbum { artist }
   backdropUrl
   releaseDate
   runtime

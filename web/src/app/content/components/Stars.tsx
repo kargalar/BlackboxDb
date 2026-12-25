@@ -7,12 +7,22 @@ interface StarsProps {
   onChange?: (v: number | null) => void;
   size?: 'sm' | 'md';
   disabled?: boolean;
+  allowHalfSteps?: boolean;
+  ariaLabel?: string;
 }
 
-const Stars = ({ value = 0, onChange, size = 'md', disabled = false }: StarsProps) => {
+const Stars = ({
+  value = 0,
+  onChange,
+  size = 'md',
+  disabled = false,
+  allowHalfSteps = false,
+  ariaLabel,
+}: StarsProps) => {
   const [hoverValue, setHoverValue] = useState<number | null>(null);
 
   const displayPoints: number = !disabled && hoverValue !== null ? hoverValue : Number(value ?? 0);
+  const displayedScore = allowHalfSteps ? displayPoints : Number(value ?? 0);
 
   const getBlockStyles = (index: number, isActive: boolean) => {
     if (!isActive) return 'text-neutral-600 bg-transparent hover:bg-white/5';
@@ -60,7 +70,11 @@ const Stars = ({ value = 0, onChange, size = 'md', disabled = false }: StarsProp
   };
 
   return (
-    <div className={`flex items-center group w-full ${size === 'sm' ? 'gap-2' : 'gap-3'}`}>
+    <div
+      role={ariaLabel ? 'group' : undefined}
+      aria-label={ariaLabel}
+      className={`flex items-center group w-full ${size === 'sm' ? 'gap-2' : 'gap-3'}`}
+    >
       {/* 10 Numbered Blocks Container */}
       <div
         className="flex flex-1 items-center bg-black/40 backdrop-blur-md border border-white/5 shadow-inner w-full overflow-hidden"
@@ -68,18 +82,52 @@ const Stars = ({ value = 0, onChange, size = 'md', disabled = false }: StarsProp
       >
         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => {
           const isActive = displayPoints >= i;
+          const blockClass = `relative flex flex-1 items-center justify-center rounded-none font-semibold transition-colors duration-300
+            ${size === 'sm' ? 'h-7 text-[10px]' : 'h-9 text-xs'}
+            ${getBlockStyles(i, isActive)}
+            ${disabled ? 'cursor-default opacity-50' : ''}`;
+
+          if (allowHalfSteps) {
+            return (
+              <div key={i} className={blockClass}>
+                {displayPoints === i - 0.5 && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-y-0 left-0 w-1/2 ${getBlockStyles(i, true)}`}
+                  />
+                )}
+                <span
+                  aria-hidden="true"
+                  className={`relative ${displayPoints === i - 0.5 ? getTextColor(i) : ''}`}
+                >
+                  {i}
+                </span>
+                <div className="absolute inset-0 flex">
+                  {[i - 0.5, i].map((score) => (
+                    <button
+                      key={score}
+                      type="button"
+                      aria-label={String(score)}
+                      aria-pressed={value === score}
+                      disabled={disabled}
+                      onMouseEnter={() => !disabled && setHoverValue(score)}
+                      onClick={() => handleRatingClick(score)}
+                      className="min-w-0 flex-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-white"
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          }
 
           return (
             <button
               key={i}
+              type="button"
+              disabled={disabled}
               onMouseEnter={() => !disabled && setHoverValue(i)}
               onClick={() => handleRatingClick(i)}
-              className={`
-                relative flex-1 flex items-center justify-center rounded-none font-semibold transition-colors duration-300
-                ${size === 'sm' ? 'h-7 text-[10px]' : 'h-9 text-xs'}
-                ${getBlockStyles(i, isActive)}
-                ${disabled ? 'cursor-default opacity-50' : ''}
-              `}
+              className={blockClass}
             >
               {i}
             </button>
@@ -92,9 +140,9 @@ const Stars = ({ value = 0, onChange, size = 'md', disabled = false }: StarsProp
         className={`flex items-center justify-end ${size === 'sm' ? 'min-w-[1.5rem]' : 'min-w-[2rem]'}`}
       >
         <span
-          className={`font-black tabular-nums tracking-tighter transition-all duration-300 ${size === 'sm' ? 'text-xl' : 'text-2xl'} ${getTextColor(value ?? 0)}`}
+          className={`font-black tabular-nums tracking-tighter transition-all duration-300 ${size === 'sm' ? 'text-xl' : 'text-2xl'} ${getTextColor(allowHalfSteps ? Math.ceil(displayedScore) : displayedScore)}`}
         >
-          {(value ?? 0) > 0 ? value : '-'}
+          {displayedScore > 0 ? displayedScore : '-'}
         </span>
       </div>
     </div>

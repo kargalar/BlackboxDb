@@ -1,5 +1,4 @@
-import { useTranslations as useUiTranslations } from 'next-intl';
-import { Star } from 'lucide-react';
+import { useTranslations, useTranslations as useUiTranslations } from 'next-intl';
 import { FilterSection } from './FilterSection';
 
 interface RatingFilterProps {
@@ -11,6 +10,8 @@ interface RatingFilterProps {
   onClear: () => void;
 }
 
+const RATING_PRESETS = [6, 7, 8, 8.5, 9];
+
 export function RatingFilter({
   rating,
   isExpanded,
@@ -20,6 +21,7 @@ export function RatingFilter({
   onClear,
 }: RatingFilterProps) {
   const translateUi = useUiTranslations('Ui');
+  const t = useTranslations('Explore.FilterSidebar');
   const minVal = rating.min === '' ? 0 : rating.min;
   const maxVal = rating.max === '' ? 10 : rating.max;
   const isFiltered = minVal > 0 || maxVal < 10;
@@ -36,41 +38,61 @@ export function RatingFilter({
 
   return (
     <FilterSection
-      title={translateUi("puan_cb061dd")}
-      icon={<Star className="w-4 h-4 text-amber-400" />}
+      title={translateUi('puan_cb061dd')}
       isExpanded={isExpanded}
       onToggle={onToggleSection}
       activeCount={isFiltered ? 1 : 0}
       onClear={onClear}
-      colorClass="text-amber-400"
     >
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          data-active={!isFiltered}
+          onClick={onClear}
+          className="filter-chip px-2.5 py-1 text-xs leading-tight"
+        >
+          {t('all')}
+        </button>
+        {RATING_PRESETS.map((preset) => {
+          const isActive = minVal === preset && maxVal === 10;
+          return (
+            <button
+              key={preset}
+              type="button"
+              data-active={isActive}
+              onClick={() => (isActive ? onClear() : onChange(preset, 10))}
+              className="filter-chip px-2.5 py-1 text-xs leading-tight tabular-nums"
+            >
+              {preset}+
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center gap-2 pt-0.5">
         <input
           type="number"
           min="0"
           max="10"
-          step="1"
-          value={rating.min}
+          step="0.5"
+          placeholder={t('minPlaceholder')}
+          value={rating.min === 0 && !isFiltered ? '' : rating.min}
           onChange={handleMinChange}
           onWheel={(e) => onScroll(e, true)}
-          className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/30 transition-all cursor-ns-resize"
+          className="filter-input w-full px-3 py-1.5 text-xs placeholder:text-zinc-500 cursor-ns-resize tabular-nums"
         />
-        <span className="text-white/40 font-bold">-</span>
+        <span className="text-zinc-600 text-xs shrink-0">–</span>
         <input
           type="number"
           min="0"
           max="10"
-          step="1"
-          value={rating.max}
+          step="0.5"
+          placeholder={t('maxPlaceholder')}
+          value={rating.max === 10 && !isFiltered ? '' : rating.max}
           onChange={handleMaxChange}
           onWheel={(e) => onScroll(e, false)}
-          className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/30 transition-all cursor-ns-resize"
+          className="filter-input w-full px-3 py-1.5 text-xs placeholder:text-zinc-500 cursor-ns-resize tabular-nums"
         />
-      </div>
-      <div className="flex items-center justify-between text-xs text-white/40 px-1">
-        <span>{minVal}</span>
-        <div className="h-1 flex-1 mx-2 bg-amber-500/30 rounded-full" />
-        <span>{maxVal}</span>
       </div>
     </FilterSection>
   );

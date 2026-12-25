@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
-import { Dice5, Drama, Mic2, TrendingUp, Network } from 'lucide-react';
+import { Dice5, Disc3, Drama, Mic2, TrendingUp, Network } from 'lucide-react';
 import {
   FilmIcon,
   TvIcon,
@@ -71,6 +71,7 @@ export default function Sidebar({ isOpen: isOpenProp = true, onClose }: SidebarP
   const router = useRouter();
   const { user, isPrivileged, signOut } = useAuth();
   const t = useTranslations('Sidebar');
+  const tMusic = useTranslations('Music');
   const { preferredContentTypes } = useUserPreferences();
   const { count: unreadNotifications } = useUnreadNotificationsCount();
   const { count: unthankedRecommendations } = useUnthankedRecommendationsCount();
@@ -110,6 +111,7 @@ export default function Sidebar({ isOpen: isOpenProp = true, onClose }: SidebarP
     ...(settings?.isBookEnabled !== false
       ? [{ href: '/explore/book' as Route, icon: BookIcon, label: t('books'), typeId: 4 }]
       : []),
+    { href: '/explore/music' as Route, icon: Disc3, label: tMusic('category') },
     { href: '/explore/board-game' as Route, icon: Dice5, label: t('boardGames') },
     { href: '/explore/concert' as Route, icon: Mic2, label: t('concerts') },
     { href: '/explore/theater' as Route, icon: Drama, label: t('theaters') },

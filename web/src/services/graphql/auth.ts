@@ -112,6 +112,7 @@ export const GET_ME = gql`
       preferredGamePlatformId
       preferredGamePlatformIds
       splitHomePopularSections
+      hiddenProfileRecentTypes
       notifyOnFollows
       notifyOnContentRequestUpdates
       notifyOnCommentVotes
@@ -142,6 +143,7 @@ export const GET_USER = gql`
       isAdmin
       isModerator
       contributionScore
+      hiddenProfileRecentTypes
       createdAt
     }
   }
@@ -205,6 +207,7 @@ export const UPDATE_PROFILE = gql`
     $picturePath: String
     $location: String
     $website: String
+    $hiddenProfileRecentTypes: [String!]
   ) {
     updateProfile(
       username: $username
@@ -212,6 +215,7 @@ export const UPDATE_PROFILE = gql`
       picturePath: $picturePath
       location: $location
       website: $website
+      hiddenProfileRecentTypes: $hiddenProfileRecentTypes
     ) {
       id
       username
@@ -220,6 +224,7 @@ export const UPDATE_PROFILE = gql`
       location
       website
       picturePath
+      hiddenProfileRecentTypes
       updatedAt
     }
   }
@@ -307,6 +312,7 @@ export const UPDATE_PREFERENCES = gql`
       preferredGamePlatformId
       preferredGamePlatformIds
       splitHomePopularSections
+      hiddenProfileRecentTypes
       notifyOnFollows
       notifyOnContentRequestUpdates
       notifyOnCommentVotes

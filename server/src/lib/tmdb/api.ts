@@ -899,3 +899,145 @@ export async function fetchTmdbImages(
     throw error;
   }
 }
+
+export interface TmdbCreditIdsResult {
+  movieIds: number[];
+  tvIds: number[];
+}
+
+/**
+ * TMDB'den bir kişinin tüm film ve dizi kredilerini (cast + crew) filtresiz getirir.
+ */
+export async function fetchTmdbPersonCombinedCredits(
+  personId: number,
+): Promise<TmdbCreditIdsResult> {
+  logger.info(
+    `[TmdbFetcher] Fetching combined credits for personId=${personId}`,
+  );
+  const data = await tmdbFetch<{
+    cast?: Array<{ id?: number; media_type?: string }>;
+    crew?: Array<{ id?: number; media_type?: string }>;
+  }>(`/person/${personId}/combined_credits?language=en-US`);
+
+  const movieIdSet = new Set<number>();
+  const tvIdSet = new Set<number>();
+
+  for (const entry of [...(data.cast || []), ...(data.crew || [])]) {
+    if (typeof entry.id !== "number" || !Number.isFinite(entry.id)) continue;
+    if (entry.media_type === "movie") {
+      movieIdSet.add(entry.id);
+    } else if (entry.media_type === "tv") {
+      tvIdSet.add(entry.id);
+    }
+  }
+
+  return {
+    movieIds: Array.from(movieIdSet),
+    tvIds: Array.from(tvIdSet),
+  };
+}
+
+/**
+ * TMDB'de şirket arar; birebir isim eşleşmesini tercih eder.
+ */
+export async function searchTmdbCompany(
+  query: string,
+): Promise<TmdbCompanyItem | null> {
+  const trimmed = query.trim();
+  if (!trimmed) return null;
+
+  try {
+    const data = await tmdbFetch<{
+      results?: Array<{
+        id: number;
+        name: string;
+        logo_path?: string | null;
+        origin_country?: string;
+      }>;
+    }>(`/search/company?query=${encodeURIComponent(trimmed)}&page=1`);
+
+    const results = data.results || [];
+    if (results.length === 0) return null;
+
+    const exact = results.find(
+      (item) => item.name.trim().toLowerCase() === trimmed.toLowerCase(),
+    );
+    const chosen = exact || results[0];
+
+    return {
+      id: chosen.id,
+      name: chosen.name,
+      logoPath: chosen.logo_path
+        ? `https://image.tmdb.org/t/p/w185${chosen.logo_path}`
+        : undefined,
+      originCountry: chosen.origin_country,
+    };
+  } catch (error) {
+    logger.error(`[TmdbFetcher] Company search failed for "${trimmed}"`, error);
+    return null;
+  }
+}
+
+/**
+ * TMDB'den bir şirkete ait tüm film ve dizi ID'lerini filtresiz getirir.
+ */
+export async function fetchTmdbCompanyContents(
+  companyId: number,
+  delayMs = 60,
+): Promise<TmdbCreditIdsResult> {
+  logger.info(
+    `[TmdbFetcher] Fetching company contents for companyId=${companyId}`,
+  );
+
+  const movieIdSet = new Set<number>();
+  const tvIdSet = new Set<number>();
+  const MAX_TMDB_DISCOVER_PAGES = 500;
+
+  const paginateDiscover = async (
+    endpoint: "movie" | "tv",
+    targetSet: Set<number>,
+  ) => {
+    let page = 1;
+    let totalPages = 1;
+
+    while (page <= totalPages && page <= MAX_TMDB_DISCOVER_PAGES) {
+      const sortParam =
+        endpoint === "movie"
+          ? "primary_release_date.asc"
+          : "first_air_date.asc";
+      const extraParams =
+        endpoint === "movie"
+          ? "&include_adult=true&include_video=true"
+          : "&include_adult=true";
+
+      const data = await tmdbFetch<{
+        page?: number;
+        total_pages?: number;
+        results?: Array<{ id?: number }>;
+      }>(
+        `/discover/${endpoint}?with_companies=${companyId}${extraParams}&sort_by=${sortParam}&page=${page}`,
+      );
+
+      for (const item of data.results || []) {
+        if (typeof item.id === "number" && Number.isFinite(item.id)) {
+          targetSet.add(item.id);
+        }
+      }
+
+      totalPages = Math.min(data.total_pages || 1, MAX_TMDB_DISCOVER_PAGES);
+      page += 1;
+
+      if (page <= totalPages && delayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
+    }
+  };
+
+  await paginateDiscover("movie", movieIdSet);
+  await paginateDiscover("tv", tvIdSet);
+
+  return {
+    movieIds: Array.from(movieIdSet),
+    tvIds: Array.from(tvIdSet),
+  };
+}

@@ -40,7 +40,7 @@ export { toggleContinuingService as toggleContinuing };
  * Converts GraphQL Content (camelCase) to component format (snake_case)
  * This is a temporary adapter for backward compatibility
  */
-function adaptContentForComponents(content: Content): any {
+export function adaptContentForComponents(content: Content) {
   // userIsContinuing is the user's personal tracking status
   // isContinuing is the content's own production status (e.g. ongoing TV series)
   // For user-facing features like "Devam Edenler", we need userIsContinuing
@@ -75,10 +75,20 @@ function adaptContentForComponents(content: Content): any {
 // USER CONTENT LOG FUNCTIONS - GraphQL
 // ==========================================
 
+export type WatchedContentType =
+  | 'MOVIE'
+  | 'TV'
+  | 'GAME'
+  | 'BOOK'
+  | 'BOARD-GAME'
+  | 'MUSIC'
+  | 'CONCERT'
+  | 'THEATER';
+
 // Get user's watched content by type
 export async function getUserWatchedContent(
   userId: string,
-  contentType: 'MOVIE' | 'TV' | 'GAME' | 'BOOK'
+  contentType: WatchedContentType
 ): Promise<{ data: any[]; error?: any }> {
   try {
     console.log(

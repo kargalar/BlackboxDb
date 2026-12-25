@@ -149,11 +149,11 @@ export class AdminContentQueryResolver {
 
     return content.map((c) => {
       const posterUrl =
-        (c as any).images?.find((img: any) => img.type === "poster")
-          ?.filePath || null;
+        c.images.find((img) => img.id === c.posterImageId)?.filePath ??
+        c.images.find((img) => img.type === "poster")?.filePath ?? null;
       const backdropUrl =
-        (c as any).images?.find((img: any) => img.type === "backdrop")
-          ?.filePath || null;
+        c.images.find((img) => img.id === c.backdropImageId)?.filePath ??
+        c.images.find((img) => img.type === "backdrop")?.filePath ?? null;
 
       const genres = (c.genres as any[]).map((cg: any) => ({
         id: cg.genre.id,
@@ -271,6 +271,7 @@ export class AdminContentQueryResolver {
         contentType: { select: { slug: true } },
         releaseDate: true,
         releases: true,
+        musicAlbum: true,
         description: true,
         howToPlay: true,
         minPlayers: true,
@@ -456,11 +457,11 @@ export class AdminContentQueryResolver {
     if (!content) return null;
 
     const posterUrl =
-      (content as any).images?.find((img: any) => img.type === "poster")
-        ?.filePath || null;
+      content.images.find((img) => img.id === content.posterImageId)?.filePath ??
+      content.images.find((img) => img.type === "poster")?.filePath ?? null;
     const backdropUrl =
-      (content as any).images?.find((img: any) => img.type === "backdrop")
-        ?.filePath || null;
+      content.images.find((img) => img.id === content.backdropImageId)?.filePath ??
+      content.images.find((img) => img.type === "backdrop")?.filePath ?? null;
     const screenshots = (content as any).screenshots || [];
 
     const cast = (content.people as any[])
@@ -545,6 +546,7 @@ export class AdminContentQueryResolver {
       backdropUrl,
       releaseDate: content.releaseDate?.toISOString().split("T")[0] || null,
       releases: readContentReleases(content.releases),
+      musicAlbum: content.musicAlbum,
       setlist: readConcertSetlist((content as any).setlist),
       firstAirDate: content.firstAirDate?.toISOString().split("T")[0] || null,
       lastAirDate: content.lastAirDate?.toISOString().split("T")[0] || null,

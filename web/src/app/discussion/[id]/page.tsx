@@ -24,6 +24,8 @@ import {
   Edit2,
   Trash2,
   Flag,
+  Star,
+  Heart,
 } from 'lucide-react';
 import { getCommentCountClass, getCommentCountWeight } from '@/lib/comment-count-utils';
 import ReportModal from '@/components/organisms/ReportModal';
@@ -57,6 +59,10 @@ const GET_DISCUSSION = gql`
       score
       userVote
       authorPlaytimeMinutes
+      authorTotalPlaytimeMinutes
+      authorRating
+      authorIsFavorite
+      authorIsAbandoned
       createdAt
       author {
         id
@@ -320,6 +326,10 @@ interface Discussion {
   score: number;
   userVote: number | null;
   authorPlaytimeMinutes: number | null;
+  authorTotalPlaytimeMinutes: number | null;
+  authorRating: number | null;
+  authorIsFavorite: boolean | null;
+  authorIsAbandoned: boolean | null;
   createdAt: string;
   author: Author;
   content: {
@@ -374,6 +384,7 @@ function collectMentionedUserIds(text: string, selectedUsers: Author[]): string[
 
 export default function DiscussionDetailPage() {
   const t = useTranslations('DiscussionDetailPage');
+  const tComments = useTranslations('ContentComments');
   const locale = useLocale();
   const params = useParams();
   const router = useRouter();
@@ -1578,10 +1589,28 @@ export default function DiscussionDetailPage() {
                 {discussion.author.username}
               </Link>
               <span>{formatDate(discussion.createdAt)}</span>
+              {discussion.authorRating != null && (
+                <span
+                  className="flex items-center gap-1 text-amber-300"
+                  title={tComments('tooltips.givenRating')}
+                >
+                  <Star size={14} className="fill-current" />
+                  {discussion.authorRating}
+                </span>
+              )}
+              {discussion.authorIsFavorite && (
+                <span title={tComments('tooltips.addedToFavorites')}>
+                  <Heart size={14} className="fill-current text-pink-400" />
+                </span>
+              )}
               {discussion.authorPlaytimeMinutes != null && (
                 <span className="flex items-center gap-1" title={t('playtime')}>
                   <Clock size={14} />
-                  {formatPlaytime(discussion.authorPlaytimeMinutes)}
+                  <span>
+                    {formatPlaytime(discussion.authorPlaytimeMinutes)}
+                    {discussion.authorTotalPlaytimeMinutes != null &&
+                      ` (${formatPlaytime(discussion.authorTotalPlaytimeMinutes)})`}
+                  </span>
                 </span>
               )}
               <span

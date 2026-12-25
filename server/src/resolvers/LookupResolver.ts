@@ -40,6 +40,10 @@ import {
 } from "../types/admin/AdminInputTypes";
 import { Franchise } from "../types/Series";
 import { logger } from "../lib/logger";
+import {
+  enqueuePersonExpansion,
+  triggerBackgroundCatalogExpansion,
+} from "../services/CatalogExpansionService";
 
 function normalizeFranchiseName(name: string) {
   return name.trim().replace(/\s+/g, " ");
@@ -1885,6 +1889,11 @@ export class LookupResolver {
         },
       });
       logger.success(`[createPerson] Created person: ${person.name}`);
+      void enqueuePersonExpansion(prisma, person, 100)
+        .then(() => triggerBackgroundCatalogExpansion(prisma))
+        .catch((err) =>
+          logger.error(`[createPerson] Failed to enqueue catalog expansion:`, err),
+        );
       return {
         ...person,
         birthDate: person.birthDate?.toISOString() ?? undefined,

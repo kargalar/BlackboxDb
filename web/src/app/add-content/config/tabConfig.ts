@@ -101,6 +101,13 @@ const THEATER_TABS: TabDefinition[] = [
   { id: 'citations', messageKey: 'citations', icon: 'Quote' },
 ];
 
+const MUSIC_TABS: TabDefinition[] = [
+  { id: 'basic', messageKey: 'basic', icon: 'Info' },
+  RELEASES_TAB,
+  { id: 'media', messageKey: 'media', icon: 'Image' },
+  { id: 'similar-contents', messageKey: 'similarContents', icon: 'Link' },
+];
+
 export function getTabsForContentType(
   contentTypeId: string,
   contentTypeSlug?: string
@@ -108,5 +115,6 @@ export function getTabsForContentType(
   if (contentTypeSlug === 'board-game') return BOARD_GAME_TABS;
   if (contentTypeSlug === 'concert') return CONCERT_TABS;
   if (contentTypeSlug === 'theater') return THEATER_TABS;
+  if (contentTypeSlug === 'music') return MUSIC_TABS;
   return TAB_CONFIG[contentTypeId] ?? [];
 }

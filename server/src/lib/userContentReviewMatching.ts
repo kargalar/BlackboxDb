@@ -5,6 +5,13 @@ export type ReviewMatchLog = {
   date: Date | string | number;
 };
 
+export type AuthorReviewLog = ReviewMatchLog & {
+  playtimeMinutes?: number | null;
+  rating?: unknown;
+  isFavorite?: boolean;
+  isAbandoned?: boolean;
+};
+
 export type ReviewMatchDiscussion = {
   id: string | number;
   authorId: string;
@@ -111,6 +118,7 @@ export function pairReviewsToLogs<
   const pairedLogIds = new Set<string>();
   const pairedReviewIds = new Set<string>();
   const reviewByLogId = new Map<string, TReview>();
+  const reviewsWithoutPriorLog: TReview[] = [];
 
   const sortedReviews = reviews
     .filter(
@@ -132,7 +140,10 @@ export function pairReviewsToLogs<
 
     const reviewTime = toTime(review.createdAt);
     const latestDate = latestLogDateAtReviewTime(candidateLogs, reviewTime);
-    if (latestDate === null) continue;
+    if (latestDate === null) {
+      reviewsWithoutPriorLog.push(review);
+      continue;
+    }
 
     const unpairedLatestLogs = candidateLogs
       .filter(
@@ -142,6 +153,35 @@ export function pairReviewsToLogs<
       .sort((a, b) => compareLogsAsc(b, a));
 
     const matchedLog = unpairedLatestLogs[0];
+    if (!matchedLog) continue;
+
+    const logId = entityId(matchedLog.id);
+    pairedLogIds.add(logId);
+    pairedReviewIds.add(reviewId);
+    reviewByLogId.set(logId, review);
+  }
+
+  for (const review of reviewsWithoutPriorLog) {
+    const reviewId = entityId(review.id);
+    if (pairedReviewIds.has(reviewId)) continue;
+
+    const key = matchKey(review.authorId, review.contentId);
+    if (!key) continue;
+
+    const candidateLogs = logsByKey.get(key);
+    if (!candidateLogs?.length) continue;
+
+    const reviewTime = toTime(review.createdAt);
+    const unpairedAfterLogs = candidateLogs.filter(
+      (log) =>
+        toTime(log.date) > reviewTime && !pairedLogIds.has(entityId(log.id)),
+    );
+    if (!unpairedAfterLogs.length) continue;
+
+    const earliestAfterDate = toTime(unpairedAfterLogs[0].date);
+    const matchedLog = unpairedAfterLogs
+      .filter((log) => toTime(log.date) === earliestAfterDate)
+      .sort((a, b) => compareLogsAsc(b, a))[0];
     if (!matchedLog) continue;
 
     const logId = entityId(matchedLog.id);
@@ -171,9 +211,48 @@ export function findLogForReview<
   const candidateLogs = groupLogsByUserContent(logs).get(key);
   if (!candidateLogs?.length) return null;
 
-  return (
+  const priorMatch =
     [...candidateLogs]
       .filter((log) => toTime(log.date) <= reviewTime)
+      .sort((a, b) => compareLogsAsc(b, a))[0] ?? null;
+
+  if (priorMatch) return priorMatch;
+
+  const earliestAfterDate = toTime(candidateLogs[0].date);
+  return (
+    candidateLogs
+      .filter((log) => toTime(log.date) === earliestAfterDate)
       .sort((a, b) => compareLogsAsc(b, a))[0] ?? null
   );
+}
+
+export function resolveReviewAuthorMetrics<
+  TLog extends AuthorReviewLog,
+  TReview extends ReviewMatchDiscussion & {
+    authorPlaytimeAtReviewMinutes?: number | null;
+  },
+>(review: TReview, logs: TLog[]) {
+  const authorLogs = logs.filter(
+    (log) => log.userId === review.authorId && log.contentId === review.contentId,
+  );
+  const userLog = findLogForReview(review, authorLogs);
+  const ratedLog =
+    userLog?.rating != null
+      ? userLog
+      : findLogForReview(
+          review,
+          authorLogs.filter((log) => log.rating != null),
+        );
+
+  return {
+    authorPlaytimeMinutes:
+      review.authorPlaytimeAtReviewMinutes ?? userLog?.playtimeMinutes ?? null,
+    authorTotalPlaytimeMinutes:
+      review.authorPlaytimeAtReviewMinutes != null
+        ? authorLogs.reduce((total, log) => total + (log.playtimeMinutes ?? 0), 0)
+        : null,
+    authorRating: ratedLog?.rating != null ? Number(ratedLog.rating) : null,
+    authorIsFavorite: userLog?.isFavorite ?? false,
+    authorIsAbandoned: userLog?.isAbandoned ?? false,
+  };
 }
