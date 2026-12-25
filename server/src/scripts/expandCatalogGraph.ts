@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import {
+  getDefaultExpansionFilters,
   getExpansionQueueStats,
   resetStaleProcessingTasks,
   retryFailedExpansionTasks,
@@ -19,6 +20,7 @@ function parseArgs(argv: string[]) {
     return Number.isFinite(val) && val >= 0 ? val : undefined;
   };
 
+  const defaults = getDefaultExpansionFilters();
   return {
     statusOnly: args.has("--status"),
     seedOnly: args.has("--seed-only"),
@@ -26,6 +28,9 @@ function parseArgs(argv: string[]) {
     retryFailed: args.has("--retry-failed"),
     maxTasks: getNumber("--max-tasks"),
     delayMs: getNumber("--delay-ms") ?? 120,
+    maxDepth: getNumber("--max-depth") ?? defaults.maxDepth,
+    minTmdbVotes: getNumber("--min-tmdb-votes") ?? defaults.minTmdbVotes,
+    minIgdbVotes: getNumber("--min-igdb-votes") ?? defaults.minIgdbVotes,
   };
 }
 
@@ -96,17 +101,20 @@ async function main() {
   }
 
   console.log(
-    `[expandCatalogGraph] Starting resumable worker (delayMs=${opts.delayMs}${opts.maxTasks !== undefined ? `, maxTasks=${opts.maxTasks}` : ""}). Press Ctrl+C anytime to pause and resume later.`,
+    `[expandCatalogGraph] Starting resumable worker (maxDepth=${opts.maxDepth}, minTmdbVotes=${opts.minTmdbVotes}, minIgdbVotes=${opts.minIgdbVotes}, delayMs=${opts.delayMs}${opts.maxTasks !== undefined ? `, maxTasks=${opts.maxTasks}` : ""}). Press Ctrl+C anytime to pause and resume later.`,
   );
 
   const result = await runExpansionWorker(prisma, {
     delayMs: opts.delayMs,
     maxTasks: opts.maxTasks,
+    maxDepth: opts.maxDepth,
+    minTmdbVotes: opts.minTmdbVotes,
+    minIgdbVotes: opts.minIgdbVotes,
     shouldStop: () => stopRequested,
-    onProgress: ({ processed, succeeded, failed, taskKey, label }) => {
+    onProgress: ({ processed, succeeded, failed, taskKey, label, depth }) => {
       if (processed === 1 || processed % 10 === 0) {
         console.log(
-          `[expandCatalogGraph] Processed=${processed} (ok=${succeeded}, failed=${failed}) | last=${taskKey}${label ? ` (${label})` : ""}`,
+          `[expandCatalogGraph] Processed=${processed} (ok=${succeeded}, failed=${failed}) | depth=${depth} | last=${taskKey}${label ? ` (${label})` : ""}`,
         );
       }
     },

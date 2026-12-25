@@ -1457,6 +1457,7 @@ model CatalogExpansionTask {
   externalId  Int?      @map("external_id")
   localId     String?   @map("local_id") @db.VarChar(255)
   label       String?   @db.VarChar(255)
+  depth       Int       @default(0)
   status      String    @default("PENDING") @db.VarChar(32)
   priority    Int       @default(0)
   attempts    Int       @default(0)
@@ -1467,6 +1468,7 @@ model CatalogExpansionTask {
   completedAt DateTime? @map("completed_at")
 
   @@index([status, priority, id])
+  @@index([status, depth, priority, id])
   @@index([entityType, status])
   @@map("catalog_expansion_task")
 }

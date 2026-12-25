@@ -906,17 +906,20 @@ export interface TmdbCreditIdsResult {
 }
 
 /**
- * TMDB'den bir kişinin tüm film ve dizi kredilerini (cast + crew) filtresiz getirir.
+ * TMDB'den bir kişinin film ve dizi kredilerini (cast + crew) getirir.
+ * minVoteCount > 0 ise yalnızca vote_count >= minVoteCount olan içerikler döndürülür.
  */
 export async function fetchTmdbPersonCombinedCredits(
   personId: number,
+  options: { minVoteCount?: number } = {},
 ): Promise<TmdbCreditIdsResult> {
+  const minVoteCount = Math.max(0, options.minVoteCount ?? 0);
   logger.info(
-    `[TmdbFetcher] Fetching combined credits for personId=${personId}`,
+    `[TmdbFetcher] Fetching combined credits for personId=${personId} (minVoteCount=${minVoteCount})`,
   );
   const data = await tmdbFetch<{
-    cast?: Array<{ id?: number; media_type?: string }>;
-    crew?: Array<{ id?: number; media_type?: string }>;
+    cast?: Array<{ id?: number; media_type?: string; vote_count?: number }>;
+    crew?: Array<{ id?: number; media_type?: string; vote_count?: number }>;
   }>(`/person/${personId}/combined_credits?language=en-US`);
 
   const movieIdSet = new Set<number>();
@@ -924,6 +927,7 @@ export async function fetchTmdbPersonCombinedCredits(
 
   for (const entry of [...(data.cast || []), ...(data.crew || [])]) {
     if (typeof entry.id !== "number" || !Number.isFinite(entry.id)) continue;
+    if (minVoteCount > 0 && (entry.vote_count ?? 0) < minVoteCount) continue;
     if (entry.media_type === "movie") {
       movieIdSet.add(entry.id);
     } else if (entry.media_type === "tv") {
@@ -979,14 +983,17 @@ export async function searchTmdbCompany(
 }
 
 /**
- * TMDB'den bir şirkete ait tüm film ve dizi ID'lerini filtresiz getirir.
+ * TMDB'den bir şirkete ait film ve dizi ID'lerini getirir.
+ * minVoteCount > 0 ise TMDB discover API'ye vote_count.gte filtresi eklenir.
  */
 export async function fetchTmdbCompanyContents(
   companyId: number,
-  delayMs = 60,
+  options: { delayMs?: number; minVoteCount?: number } = {},
 ): Promise<TmdbCreditIdsResult> {
+  const delayMs = options.delayMs ?? 60;
+  const minVoteCount = Math.max(0, options.minVoteCount ?? 0);
   logger.info(
-    `[TmdbFetcher] Fetching company contents for companyId=${companyId}`,
+    `[TmdbFetcher] Fetching company contents for companyId=${companyId} (minVoteCount=${minVoteCount})`,
   );
 
   const movieIdSet = new Set<number>();
@@ -1009,13 +1016,15 @@ export async function fetchTmdbCompanyContents(
         endpoint === "movie"
           ? "&include_adult=true&include_video=true"
           : "&include_adult=true";
+      const voteParam =
+        minVoteCount > 0 ? `&vote_count.gte=${minVoteCount}` : "";
 
       const data = await tmdbFetch<{
         page?: number;
         total_pages?: number;
         results?: Array<{ id?: number }>;
       }>(
-        `/discover/${endpoint}?with_companies=${companyId}${extraParams}&sort_by=${sortParam}&page=${page}`,
+        `/discover/${endpoint}?with_companies=${companyId}${extraParams}${voteParam}&sort_by=${sortParam}&page=${page}`,
       );
 
       for (const item of data.results || []) {

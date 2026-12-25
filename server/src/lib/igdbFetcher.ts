@@ -960,21 +960,31 @@ export async function searchIgdbCompany(
 }
 
 /**
- * IGDB'den bir şirkete (developer/publisher) ait tüm oyun ID'lerini filtresiz çeker.
+ * IGDB'den bir şirkete (developer/publisher) ait oyun ID'lerini çeker.
+ * minVoteCount > 0 ise total_rating_count >= minVoteCount filtresi uygulanır.
  */
 export async function fetchIgdbCompanyGameIds(
   companyId: number,
-  delayMs = 280,
+  options: { delayMs?: number; minVoteCount?: number } = {},
 ): Promise<number[]> {
   if (!isIgdbConfigured()) return [];
 
-  logger.info(`[IgdbFetcher] Fetching all game IDs for companyId=${companyId}`);
+  const delayMs = options.delayMs ?? 280;
+  const minVoteCount = Math.max(0, options.minVoteCount ?? 0);
+  logger.info(
+    `[IgdbFetcher] Fetching game IDs for companyId=${companyId} (minVoteCount=${minVoteCount})`,
+  );
   const gameIdSet = new Set<number>();
   const pageSize = 500;
   let offset = 0;
 
+  const whereClause =
+    minVoteCount > 0
+      ? `involved_companies.company = ${companyId} & total_rating_count >= ${minVoteCount}`
+      : `involved_companies.company = ${companyId}`;
+
   while (true) {
-    const body = `fields id; where involved_companies.company = ${companyId}; sort id asc; limit ${pageSize}; offset ${offset};`;
+    const body = `fields id; where ${whereClause}; sort id asc; limit ${pageSize}; offset ${offset};`;
     const results = await igdbRequest<Array<{ id: number }>>("games", body);
 
     for (const item of results) {

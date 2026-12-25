@@ -25,11 +25,41 @@ export interface ExpansionTaskInput {
   localId?: string | null;
   label?: string | null;
   priority?: number;
+  depth?: number;
+}
+
+export interface ExpansionFilterOptions {
+  maxDepth: number;
+  minTmdbVotes: number;
+  minIgdbVotes: number;
+}
+
+function parseNonNegIntEnv(value: string | undefined, fallback: number): number {
+  if (value === undefined || value.trim() === "") return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? Math.trunc(parsed) : fallback;
+}
+
+export function getDefaultExpansionFilters(): ExpansionFilterOptions {
+  return {
+    maxDepth: parseNonNegIntEnv(process.env.CATALOG_EXPANSION_MAX_DEPTH, 2),
+    minTmdbVotes: parseNonNegIntEnv(
+      process.env.CATALOG_EXPANSION_MIN_TMDB_VOTES,
+      50,
+    ),
+    minIgdbVotes: parseNonNegIntEnv(
+      process.env.CATALOG_EXPANSION_MIN_IGDB_VOTES,
+      10,
+    ),
+  };
 }
 
 export interface ExpansionWorkerOptions {
   delayMs?: number;
   maxTasks?: number;
+  maxDepth?: number;
+  minTmdbVotes?: number;
+  minIgdbVotes?: number;
   shouldStop?: () => boolean;
   onProgress?: (info: {
     processed: number;
@@ -38,6 +68,7 @@ export interface ExpansionWorkerOptions {
     taskKey: string;
     label: string | null;
     entityType: string;
+    depth: number;
   }) => void;
 }
 
@@ -91,6 +122,7 @@ export async function enqueueExpansionTasks(
       localId: string | null;
       label: string | null;
       priority: number;
+      depth: number;
     }
   >();
 
@@ -100,7 +132,8 @@ export async function enqueueExpansionTasks(
 
     const existing = deduped.get(taskKey);
     const priority = input.priority ?? 0;
-    if (!existing || priority > existing.priority) {
+    const depth = Math.max(0, Math.trunc(input.depth ?? 0));
+    if (!existing || priority > existing.priority || depth < existing.depth) {
       deduped.set(taskKey, {
         taskKey,
         entityType: input.entityType,
@@ -111,7 +144,8 @@ export async function enqueueExpansionTasks(
             : null,
         localId: input.localId ?? null,
         label: input.label ? input.label.slice(0, 255) : null,
-        priority,
+        priority: existing ? Math.max(existing.priority, priority) : priority,
+        depth: existing ? Math.min(existing.depth, depth) : depth,
       });
     }
   }
@@ -402,12 +436,15 @@ async function processSingleExpansionTask(
     localId: string | null;
     label: string | null;
     priority: number;
+    depth: number;
   },
+  filters: ExpansionFilterOptions,
 ): Promise<void> {
   const childPriority = Math.max(0, task.priority - 1);
+  const canExpandFurther = task.depth < filters.maxDepth;
 
   if (task.entityType === "person" && task.source === "local") {
-    if (!task.localId) return;
+    if (!task.localId || !canExpandFurther) return;
     const person = await prisma.person.findUnique({
       where: { id: task.localId },
       select: { id: true, name: true, tmdbId: true },
@@ -434,6 +471,7 @@ async function processSingleExpansionTask(
           localId: person.id,
           label: person.name,
           priority: task.priority,
+          depth: task.depth,
         },
       ]);
     }
@@ -441,20 +479,25 @@ async function processSingleExpansionTask(
   }
 
   if (task.entityType === "person" && task.source === "tmdb") {
-    if (!task.externalId) return;
-    const credits = await fetchTmdbPersonCombinedCredits(task.externalId);
+    if (!task.externalId || !canExpandFurther) return;
+    const credits = await fetchTmdbPersonCombinedCredits(task.externalId, {
+      minVoteCount: filters.minTmdbVotes,
+    });
+    const nextDepth = task.depth + 1;
     const nextTasks: ExpansionTaskInput[] = [
       ...credits.movieIds.map((movieId) => ({
         entityType: "movie" as const,
         source: "tmdb" as const,
         externalId: movieId,
         priority: childPriority,
+        depth: nextDepth,
       })),
       ...credits.tvIds.map((tvId) => ({
         entityType: "tv" as const,
         source: "tmdb" as const,
         externalId: tvId,
         priority: childPriority,
+        depth: nextDepth,
       })),
     ];
     await enqueueExpansionTasks(prisma, nextTasks);
@@ -462,7 +505,7 @@ async function processSingleExpansionTask(
   }
 
   if (task.entityType === "company" && task.source === "local") {
-    if (!task.localId) return;
+    if (!task.localId || !canExpandFurther) return;
     const company = await prisma.company.findUnique({
       where: { id: task.localId },
       select: { id: true, name: true, tmdbId: true, igdbId: true },
@@ -489,6 +532,7 @@ async function processSingleExpansionTask(
         localId: company.id,
         label: company.name,
         priority: task.priority,
+        depth: task.depth,
       });
     }
 
@@ -507,6 +551,7 @@ async function processSingleExpansionTask(
         localId: company.id,
         label: company.name,
         priority: task.priority,
+        depth: task.depth,
       });
     }
 
@@ -522,20 +567,25 @@ async function processSingleExpansionTask(
   }
 
   if (task.entityType === "company" && task.source === "tmdb") {
-    if (!task.externalId) return;
-    const contents = await fetchTmdbCompanyContents(task.externalId);
+    if (!task.externalId || !canExpandFurther) return;
+    const contents = await fetchTmdbCompanyContents(task.externalId, {
+      minVoteCount: filters.minTmdbVotes,
+    });
+    const nextDepth = task.depth + 1;
     const nextTasks: ExpansionTaskInput[] = [
       ...contents.movieIds.map((movieId) => ({
         entityType: "movie" as const,
         source: "tmdb" as const,
         externalId: movieId,
         priority: childPriority,
+        depth: nextDepth,
       })),
       ...contents.tvIds.map((tvId) => ({
         entityType: "tv" as const,
         source: "tmdb" as const,
         externalId: tvId,
         priority: childPriority,
+        depth: nextDepth,
       })),
     ];
     await enqueueExpansionTasks(prisma, nextTasks);
@@ -543,13 +593,17 @@ async function processSingleExpansionTask(
   }
 
   if (task.entityType === "company" && task.source === "igdb") {
-    if (!task.externalId || !isIgdbConfigured()) return;
-    const gameIds = await fetchIgdbCompanyGameIds(task.externalId);
+    if (!task.externalId || !isIgdbConfigured() || !canExpandFurther) return;
+    const gameIds = await fetchIgdbCompanyGameIds(task.externalId, {
+      minVoteCount: filters.minIgdbVotes,
+    });
+    const nextDepth = task.depth + 1;
     const nextTasks: ExpansionTaskInput[] = gameIds.map((gameId) => ({
       entityType: "game" as const,
       source: "igdb" as const,
       externalId: gameId,
       priority: childPriority,
+      depth: nextDepth,
     }));
     await enqueueExpansionTasks(prisma, nextTasks);
     return;
@@ -563,6 +617,8 @@ async function processSingleExpansionTask(
       { importCollectionMovies: false },
     );
 
+    if (!canExpandFurther) return;
+
     const nextTasks: ExpansionTaskInput[] = [];
     for (const member of details.cast || []) {
       if (member.id) {
@@ -572,6 +628,7 @@ async function processSingleExpansionTask(
           externalId: member.id,
           label: member.name,
           priority: childPriority,
+          depth: task.depth,
         });
       }
     }
@@ -583,6 +640,7 @@ async function processSingleExpansionTask(
           externalId: member.id,
           label: member.name,
           priority: childPriority,
+          depth: task.depth,
         });
       }
     }
@@ -594,6 +652,7 @@ async function processSingleExpansionTask(
           externalId: company.id,
           label: company.name,
           priority: childPriority,
+          depth: task.depth,
         });
       }
     }
@@ -606,6 +665,8 @@ async function processSingleExpansionTask(
     if (!task.externalId) return;
     const { details } = await ensureTvContentFromTmdb(prisma, task.externalId);
 
+    if (!canExpandFurther) return;
+
     const nextTasks: ExpansionTaskInput[] = [];
     for (const member of details.cast || []) {
       if (member.id) {
@@ -615,6 +676,7 @@ async function processSingleExpansionTask(
           externalId: member.id,
           label: member.name,
           priority: childPriority,
+          depth: task.depth,
         });
       }
     }
@@ -626,6 +688,7 @@ async function processSingleExpansionTask(
           externalId: member.id,
           label: member.name,
           priority: childPriority,
+          depth: task.depth,
         });
       }
     }
@@ -637,6 +700,7 @@ async function processSingleExpansionTask(
           externalId: company.id,
           label: company.name,
           priority: childPriority,
+          depth: task.depth,
         });
       }
     }
@@ -649,6 +713,8 @@ async function processSingleExpansionTask(
     if (!task.externalId || !isIgdbConfigured()) return;
     const { details } = await ensureGameContentFromIgdb(prisma, task.externalId);
 
+    if (!canExpandFurther) return;
+
     const nextTasks: ExpansionTaskInput[] = [];
     for (const dev of details.developers || []) {
       if (dev.id) {
@@ -658,6 +724,7 @@ async function processSingleExpansionTask(
           externalId: dev.id,
           label: dev.name,
           priority: childPriority,
+          depth: task.depth,
         });
       }
     }
@@ -669,6 +736,7 @@ async function processSingleExpansionTask(
           externalId: pub.id,
           label: pub.name,
           priority: childPriority,
+          depth: task.depth,
         });
       }
     }
@@ -686,6 +754,12 @@ export async function runExpansionWorker(
   prisma: PrismaClient,
   options: ExpansionWorkerOptions = {},
 ): Promise<{ processed: number; succeeded: number; failed: number }> {
+  const defaults = getDefaultExpansionFilters();
+  const filters: ExpansionFilterOptions = {
+    maxDepth: Math.max(0, options.maxDepth ?? defaults.maxDepth),
+    minTmdbVotes: Math.max(0, options.minTmdbVotes ?? defaults.minTmdbVotes),
+    minIgdbVotes: Math.max(0, options.minIgdbVotes ?? defaults.minIgdbVotes),
+  };
   const delayMs = options.delayMs ?? 120;
   const maxTasks = options.maxTasks ?? Infinity;
   let processed = 0;
@@ -699,7 +773,10 @@ export async function runExpansionWorker(
     }
 
     const nextTask = await prisma.catalogExpansionTask.findFirst({
-      where: { status: "PENDING" },
+      where: {
+        status: "PENDING",
+        depth: { lte: filters.maxDepth },
+      },
       orderBy: [{ priority: "desc" }, { id: "asc" }],
     });
 
@@ -721,7 +798,7 @@ export async function runExpansionWorker(
     }
 
     try {
-      await processSingleExpansionTask(prisma, nextTask);
+      await processSingleExpansionTask(prisma, nextTask, filters);
       await prisma.catalogExpansionTask.update({
         where: { id: nextTask.id },
         data: {
@@ -755,6 +832,7 @@ export async function runExpansionWorker(
       taskKey: nextTask.taskKey,
       label: nextTask.label,
       entityType: nextTask.entityType,
+      depth: nextTask.depth,
     });
 
     if (delayMs > 0 && processed < maxTasks && !options.shouldStop?.()) {
