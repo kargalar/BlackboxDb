@@ -314,7 +314,7 @@ function SeasonsBuilderContent() {
           {/* Right Main Area - Season Settings & Episodes */}
           <div className="flex-1 h-full overflow-y-auto bg-transparent scrollbar-hide perspective-1000 relative">
             {selectedSeason ? (
-              <div className="max-w-4xl mx-auto p-4 md:p-8 lg:p-12 pb-32">
+              <div className="w-full py-4 pb-32">
                 {/* Season Details Container */}
                 <div className="space-y-8 animate-in fade-in slide-in-bg-bottom-4 duration-500">
                   {/* Header Action Row */}

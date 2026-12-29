@@ -500,14 +500,14 @@ function LoadedProfile({ initialProfile, viewer }: { initialProfile: AppUser; vi
           setActiveTab('Home');
         }}
       />
-      <div className="profile-tabs-shell max-w-[1920px] mx-auto px-6 py-4">
+      <div className="profile-tabs-shell bb-container py-4">
         <ProfileTabs tabs={[...VALID_TABS]} activeTab={activeTab} setActiveTab={setActiveTab} />
       </div>
       <div className="profile-content-shell w-full py-8">
         {WIDE_CONTENT_TABS.has(activeTab) ? (
           renderTab()
         ) : (
-          <div className="max-w-[1920px] mx-auto px-6">{renderTab()}</div>
+          <div className="bb-container">{renderTab()}</div>
         )}
       </div>
     </div>

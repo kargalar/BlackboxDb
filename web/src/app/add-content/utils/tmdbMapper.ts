@@ -136,6 +136,21 @@ function mapSeasons(seasons?: TmdbDetailResultData['seasons']): SeasonItem[] {
 
 // ─── Public Mappers ───
 
+function buildTmdbImages(detail: TmdbDetailResultData) {
+  const images: Array<{ type: string; filePath: string }> = [];
+  const seen = new Set<string>();
+  const add = (type: string, url?: string) => {
+    if (!url || seen.has(`${type}:${url}`)) return;
+    seen.add(`${type}:${url}`);
+    images.push({ type, filePath: url });
+  };
+  add('poster', detail.posterPath);
+  for (const p of detail.posters ?? []) add('poster', p);
+  add('backdrop', detail.backdropPath);
+  for (const b of detail.backdrops ?? []) add('backdrop', b);
+  return images;
+}
+
 /**
  * TMDB film verisini AddContentFormData formatına dönüştürür
  */
@@ -147,6 +162,16 @@ export function mapTmdbMovieToFormData(detail: TmdbDetailResultData): Partial<Ad
     originalTitle: detail.originalTitle || '',
     translations: detail.translations,
     tmdbId: detail.tmdbId,
+    imdbId: detail.imdbId || '',
+    wikidataId: detail.wikidataId || '',
+    imdbRating: detail.imdbRating,
+    imdbVotes: detail.imdbVotes,
+    awards: detail.awards || [],
+    productionCountries: detail.productionCountries || [],
+    subtitleLanguages: detail.subtitleLanguages || [],
+    watchProviders: detail.watchProviders ?? null,
+    videos: detail.videos || [],
+    images: buildTmdbImages(detail),
     description: detail.overview || '',
     releaseDate: detail.releaseDate || '',
     ...(detail.releases?.length ? { releases: mergeContentReleases(detail.releases) } : {}),
@@ -197,6 +222,16 @@ export function mapTmdbTvToFormData(detail: TmdbDetailResultData): Partial<AddCo
     originalTitle: detail.originalTitle || '',
     translations: detail.translations,
     tmdbId: detail.tmdbId,
+    imdbId: detail.imdbId || '',
+    wikidataId: detail.wikidataId || '',
+    imdbRating: detail.imdbRating,
+    imdbVotes: detail.imdbVotes,
+    awards: detail.awards || [],
+    productionCountries: detail.productionCountries || [],
+    subtitleLanguages: detail.subtitleLanguages || [],
+    watchProviders: detail.watchProviders ?? null,
+    videos: detail.videos || [],
+    images: buildTmdbImages(detail),
     description: detail.overview || '',
     runtime: detail.runtime ? String(detail.runtime) : '',
     posterUrl: detail.posterPath || '',

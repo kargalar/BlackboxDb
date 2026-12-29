@@ -1356,7 +1356,7 @@ export default function DiscussionDetailPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <div className="w-full py-2">
       <div className="glass-card p-6">
         {/* Discussion Header */}
         <div className="flex gap-4 pb-6 border-b border-white/10">

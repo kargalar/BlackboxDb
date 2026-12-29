@@ -302,7 +302,7 @@ export default function AdminContentRequestsPage() {
 
   return (
     <div className="min-h-screen py-8 px-4">
-      <div className="max-w-5xl mx-auto">
+      <div className="w-full">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-bold text-white">{t('title')}</h1>

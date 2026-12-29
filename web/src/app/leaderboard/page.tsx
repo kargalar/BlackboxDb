@@ -108,7 +108,7 @@ function ContributorsLeaderboardInner() {
         <div className="absolute bottom-[-10%] left-[-5%] w-[50vw] h-[50vw] rounded-full bg-blue-600/10 blur-[120px]" />
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-8 relative z-10">
+      <div className="w-full py-2 relative z-10">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
           <Link

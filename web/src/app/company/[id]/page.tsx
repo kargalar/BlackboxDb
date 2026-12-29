@@ -421,7 +421,7 @@ export default function CompanyPage() {
   if (error || !company) {
     return (
       <div className="min-h-screen bg-black text-white">
-        <div className="container mx-auto px-4 py-16">
+        <div className="bb-container py-16">
           <div className="max-w-2xl mx-auto text-center">
             <div className="mb-8 flex justify-center">
               <div className="w-32 h-32 bg-gray-800 rounded-lg flex items-center justify-center">
@@ -443,8 +443,8 @@ export default function CompanyPage() {
     <div className="min-h-screen bg-black text-white">
       {/* Header/Hero Section */}
       <div className="bg-zinc-900 py-8">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
+        <div className="bb-container">
+          <div className="w-full">
             <div className="flex gap-8">
               {/* Logo */}
               <div className="flex-shrink-0">
@@ -645,7 +645,7 @@ export default function CompanyPage() {
       </div>
 
       {/* Content Tabs */}
-      <div className="max-w-[1920px] mx-auto px-4 sm:px-6 py-8">
+      <div className="bb-container py-8">
         <div className="mb-6 flex flex-col md:flex-row gap-4 w-full md:items-center justify-center">
           <div className="flex-shrink-0">
             <SortingBar

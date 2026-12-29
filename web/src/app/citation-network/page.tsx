@@ -472,7 +472,7 @@ export default function CitationNetworkPage() {
 
       {/* Header */}
       <header className="border-b border-gray-800/80 bg-black/40 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div className="w-full h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-violet-600 to-rose-500 p-2.5 shadow-lg shadow-violet-500/20 flex items-center justify-center">
               <Network className="w-full h-full text-white" />
@@ -516,7 +516,7 @@ export default function CitationNetworkPage() {
       </header>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 flex flex-col lg:flex-row gap-6 relative">
+      <div className="w-full mt-8 flex flex-col lg:flex-row gap-6 relative">
         {/* Left Side: Controls & Filters */}
         <section className="w-full lg:w-80 flex-shrink-0 flex flex-col gap-5">
           {/* Search and Filters */}

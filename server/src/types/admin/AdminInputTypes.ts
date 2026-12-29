@@ -2,7 +2,7 @@ import { ContentTranslationText } from "../ContentTranslation";
 import { ContentRelease } from "../ContentRelease";
 import { ConcertSetlistItem } from "../ConcertSetlist";
 import { MusicAlbum } from "../MusicAlbum";
-import { InputType, Field, Int } from "type-graphql";
+import { InputType, Field, Int, Float } from "type-graphql";
 import { GraphQLJSONObject } from "graphql-scalars";
 
 @InputType()
@@ -318,6 +318,30 @@ export class UpdateContentInput {
 
   @Field(() => Int, { nullable: true })
   tmdbId?: number;
+
+  @Field(() => String, { nullable: true })
+  imdbId?: string;
+
+  @Field(() => String, { nullable: true })
+  wikidataId?: string;
+
+  @Field(() => Float, { nullable: true })
+  imdbRating?: number;
+
+  @Field(() => Int, { nullable: true })
+  imdbVotes?: number;
+
+  @Field(() => [String], { nullable: true })
+  productionCountries?: string[];
+
+  @Field(() => [String], { nullable: true })
+  subtitleLanguages?: string[];
+
+  @Field(() => GraphQLJSONObject, { nullable: true })
+  watchProviders?: Record<string, any> | null;
+
+  @Field(() => [GraphQLJSONObject], { nullable: true })
+  videos?: Array<Record<string, any>> | null;
 
   @Field(() => Int, { nullable: true })
   igdbId?: number;

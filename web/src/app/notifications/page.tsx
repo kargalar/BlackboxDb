@@ -275,7 +275,7 @@ export default function NotificationsPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-8">
+      <div className="w-full py-2">
         <h1 className="text-2xl font-bold text-white">{t('title')}</h1>
         <p className="mt-4 text-sm text-gray-400">{t('loginRequired')}</p>
       </div>
@@ -283,7 +283,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
+    <div className="w-full py-2">
       {/* ─── Header ─── */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">

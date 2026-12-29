@@ -119,7 +119,7 @@ function LeaderboardPageInner() {
 
   return (
     <div className="min-h-screen bg-gray-900 pt-20">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="w-full py-2">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
           <Link

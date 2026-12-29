@@ -130,7 +130,7 @@ export default function DynamicListsPage() {
   }, [contentFilter, listType]);
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-8">
+    <div className="w-full py-2">
       {/* Header */}
       <div className="flex items-center gap-3 mb-8">
         <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center">

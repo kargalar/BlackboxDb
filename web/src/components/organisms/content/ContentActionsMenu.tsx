@@ -1,7 +1,9 @@
-import { useTranslations as useUiTranslations } from 'next-intl';
+import { useTranslations, useTranslations as useUiTranslations } from 'next-intl';
 import React, { useState, useRef, useEffect } from 'react';
-import { MoreHorizontal, Edit, Flag, Image as ImageIcon, History } from 'lucide-react';
+import { MoreHorizontal, Edit, Flag, Image as ImageIcon, History, Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { deleteContent } from '@/services/adminService';
 import ReportModal from '../ReportModal';
 import ManageImagesModal from './ManageImagesModal';
 
@@ -21,14 +23,47 @@ export default function ContentActionsMenu({
   onImagesChanged,
 }: ContentActionsMenuProps) {
   const translateUi = useUiTranslations('Ui');
+  const tAdmin = useTranslations('AdminActions');
   const [isOpen, setIsOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isManageImagesOpen, setIsManageImagesOpen] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
-  const { user } = useAuth();
+  const { user, isPrivileged } = useAuth();
   const router = useRouter();
+
+  const handleDelete = async () => {
+    setIsOpen(false);
+    if (!confirm(tAdmin('confirmDelete'))) return;
+
+    setIsDeleting(true);
+    try {
+      const { error } = await deleteContent(contentId as any);
+
+      if (error) {
+        console.error('❌ [ContentActionsMenu] Silme hatası:', error);
+        toast.error(tAdmin('deleteError'));
+        return;
+      }
+
+      toast.success(tAdmin('deleteSuccess'));
+
+      const typeMap: Record<string, string> = {
+        movies: 'movie',
+        games: 'game',
+        tvshows: 'tv',
+        books: 'book',
+      };
+      const routeType = typeMap[contentType] || contentType;
+      router.push(`/explore/${routeType}`);
+    } catch (error: any) {
+      console.error('❌ [ContentActionsMenu] Beklenmeyen hata:', error);
+      toast.error(tAdmin('deleteError'));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -54,7 +89,7 @@ export default function ContentActionsMenu({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-gray-900 border border-gray-800 rounded-xl shadow-xl overflow-hidden z-40">
+        <div className="absolute right-0 mt-2 w-52 bg-gray-900 border border-gray-800 rounded-xl shadow-xl overflow-hidden z-40">
           <button
             onClick={() => {
               setIsOpen(false);
@@ -98,6 +133,34 @@ export default function ContentActionsMenu({
             <Flag className="w-4 h-4" />
             {translateUi("raporla_36d9ae7")}
           </button>
+
+          {isPrivileged && (
+            <>
+              <div className="px-4 pt-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500 border-t border-gray-800">
+                {tAdmin('title')}
+              </div>
+
+              <button
+                onClick={() => {
+                  setIsOpen(false);
+                  router.push(`/add-content?id=${contentId}` as any);
+                }}
+                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-left"
+              >
+                <Pencil className="w-4 h-4" />
+                {tAdmin('edit')}
+              </button>
+
+              <button
+                onClick={handleDelete}
+                disabled={isDeleting}
+                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors text-left disabled:opacity-50"
+              >
+                <Trash2 className="w-4 h-4" />
+                {isDeleting ? tAdmin('deleting') : tAdmin('delete')}
+              </button>
+            </>
+          )}
         </div>
       )}
 

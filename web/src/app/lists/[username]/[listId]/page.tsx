@@ -1385,7 +1385,7 @@ export default function ListDetailPage() {
 
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
-      <div className="max-w-5xl mx-auto px-6 pt-8 pb-4">
+      <div className="w-full pt-4 pb-4">
         {/* Breadcrumb */}
         <div className="flex items-center gap-1.5 text-sm text-gray-500 mb-6">
           <Link
@@ -1621,7 +1621,7 @@ export default function ListDetailPage() {
         </div>
 
         {error && (
-          <div className="max-w-5xl mx-auto -mt-4 mb-6">
+          <div className="w-full -mt-4 mb-6">
             <div className="bg-red-500/10 border border-red-500/20 text-red-300 rounded-xl px-4 py-3 text-sm">
               {error}
             </div>
@@ -1650,7 +1650,7 @@ export default function ListDetailPage() {
       </div>
 
       {/* Items */}
-      <div className="max-w-[1920px] mx-auto px-6 pb-12">
+      <div className="w-full pb-12">
         <div>
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
             <div className="flex items-center justify-between md:justify-end gap-3 flex-1">

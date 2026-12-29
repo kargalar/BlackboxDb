@@ -19,9 +19,12 @@ import {
   TmdbCollectionPartItem,
   TmdbCollectionDetailData,
   TmdbPersonDetail,
-  TmdbDetailData
+  TmdbDetailData,
+  TmdbWatchProvidersData,
+  TmdbWatchProviderItem,
 } from './types';
 import { logger } from '../logger';
+import { fetchImdbEnrichment } from '../imdbEnrichment';
 import { normalizeContentReleases } from '../contentReleases';
 import { normalizeThemeName } from '../themeNormalizer';
 import { mapTmdbTranslations, type TmdbTranslationsResponse } from './translations';
@@ -207,6 +210,112 @@ export async function fetchTmdbPersonDetailsBatch(
   return results;
 }
 
+function mergeUniqueStrings(...lists: Array<Array<string | undefined | null> | undefined>): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const list of lists) {
+    for (const item of list ?? []) {
+      const cleaned = item?.trim();
+      if (!cleaned) continue;
+      const key = cleaned.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(cleaned);
+    }
+  }
+  return result;
+}
+
+function extractSubtitleLanguages(translations?: TmdbTranslationsResponse): string[] {
+  const list = translations?.translations ?? [];
+  const names = list
+    .map((t: any) => (t.english_name || t.name || "").trim())
+    .filter((name: string) => name.length > 0);
+  return mergeUniqueStrings(names);
+}
+
+function extractWatchProviders(
+  rawProviders: TmdbRawMovieDetail["watch/providers"],
+): TmdbWatchProvidersData | undefined {
+  const results = rawProviders?.results;
+  if (!results || typeof results !== "object") return undefined;
+
+  const preferredRegions = ["TR", "US", "GB", "DE", "FR", "CA"];
+  const allRegions = [...preferredRegions, ...Object.keys(results)];
+
+  const pickProvidersFromRegion = (regionData: NonNullable<typeof results>[string]) => {
+    const items: TmdbWatchProviderItem[] = [];
+    const seen = new Set<number>();
+    const addGroup = (
+      group: Array<{ provider_id: number; provider_name: string; logo_path?: string | null }> | undefined,
+      type: TmdbWatchProviderItem["type"],
+    ) => {
+      for (const p of group ?? []) {
+        if (!p?.provider_id || !p?.provider_name || seen.has(p.provider_id)) continue;
+        seen.add(p.provider_id);
+        items.push({
+          providerId: p.provider_id,
+          providerName: p.provider_name,
+          logoPath: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : undefined,
+          type,
+        });
+      }
+    };
+    addGroup(regionData.flatrate, "flatrate");
+    addGroup(regionData.free, "free");
+    addGroup(regionData.ads, "ads");
+    if (items.length === 0) {
+      addGroup(regionData.rent, "rent");
+      addGroup(regionData.buy, "buy");
+    }
+    return items;
+  };
+
+  for (const region of allRegions) {
+    const regionData = results[region];
+    if (!regionData) continue;
+    const providers = pickProvidersFromRegion(regionData);
+    if (providers.length > 0) {
+      return {
+        link: regionData.link,
+        region,
+        providers: providers.slice(0, 8),
+      };
+    }
+  }
+
+  return undefined;
+}
+
+function sortTmdbVideos(
+  videos?: Array<{ key: string; name?: string; site?: string; type?: string; official?: boolean }>,
+): TmdbVideoItem[] | undefined {
+  if (!videos?.length) return undefined;
+  const typeRank: Record<string, number> = {
+    Trailer: 0,
+    Teaser: 1,
+    Clip: 2,
+    Featurette: 3,
+    "Behind the Scenes": 4,
+  };
+  return videos
+    .filter((v) => v.site === "YouTube" && v.key)
+    .sort((a, b) => {
+      const rankA = typeRank[a.type ?? ""] ?? 10;
+      const rankB = typeRank[b.type ?? ""] ?? 10;
+      if (rankA !== rankB) return rankA - rankB;
+      if (Boolean(a.official) !== Boolean(b.official)) return a.official ? -1 : 1;
+      return 0;
+    })
+    .map((v) => ({
+      key: v.key,
+      name: v.name,
+      site: v.site,
+      type: v.type,
+      official: v.official,
+    }));
+}
+
 /**
  * TMDB'den film detaylarını getirir (credits, videos dahil)
  */
@@ -217,7 +326,7 @@ export async function fetchTmdbMovieDetails(
 
   try {
     const data = await tmdbFetch<TmdbRawMovieDetail & { translations?: TmdbTranslationsResponse }>(
-      `/movie/${tmdbId}?append_to_response=credits,videos,keywords,release_dates,translations&language=en-US`,
+      `/movie/${tmdbId}?append_to_response=credits,videos,keywords,release_dates,translations,external_ids,watch/providers,images&include_image_language=en,tr,null&language=en-US`,
     );
 
     const topCast = (data.credits?.cast || []);
@@ -230,12 +339,44 @@ export async function fetchTmdbMovieDetails(
       ...topCrew.map((c) => c.id),
     ];
 
-    // Batch fetch details
-    const personDetailsMap =
-      await fetchTmdbPersonDetailsBatch(personIdsToFetch);
+    const imdbId = data.external_ids?.imdb_id || data.imdb_id || undefined;
+    const wikidataId = data.external_ids?.wikidata_id || undefined;
+
+    // Batch fetch person details & IMDb/Cinemeta enrichment in parallel
+    const [personDetailsMap, imdbEnrichment] = await Promise.all([
+      fetchTmdbPersonDetailsBatch(personIdsToFetch),
+      fetchImdbEnrichment(imdbId, "movie"),
+    ]);
+
+    const tmdbCountries = (data.production_countries ?? []).map((c) => c.name);
+    const productionCountries = mergeUniqueStrings(tmdbCountries, imdbEnrichment.countries);
+    const subtitleLanguages = extractSubtitleLanguages(data.translations);
+    const watchProviders = extractWatchProviders(data["watch/providers"]);
+    const backdrops = mergeUniqueStrings(
+      data.backdrop_path ? [`https://image.tmdb.org/t/p/w1280${data.backdrop_path}`] : [],
+      (data.images?.backdrops ?? [])
+        .slice(0, 15)
+        .map((img) => `https://image.tmdb.org/t/p/w1280${img.file_path}`),
+    );
+    const posters = mergeUniqueStrings(
+      data.poster_path ? [`https://image.tmdb.org/t/p/w500${data.poster_path}`] : [],
+      (data.images?.posters ?? [])
+        .slice(0, 15)
+        .map((img) => `https://image.tmdb.org/t/p/w500${img.file_path}`),
+    );
 
     const detail: TmdbDetailData = {
       tmdbId: data.id,
+      imdbId,
+      wikidataId,
+      imdbRating: imdbEnrichment.imdbRating,
+      imdbVotes: imdbEnrichment.imdbVotes,
+      awards: imdbEnrichment.awards,
+      productionCountries,
+      subtitleLanguages,
+      watchProviders,
+      backdrops,
+      posters,
       title: data.title,
       originalTitle: data.original_title,
       translations: mapTmdbTranslations(data.translations, {
@@ -300,15 +441,7 @@ export async function fetchTmdbMovieDetails(
           placeOfBirth: fullDetails?.placeOfBirth,
         };
       }),
-      videos: data.videos?.results
-        ?.filter((v) => v.site === "YouTube")
-        .map((v) => ({
-          key: v.key,
-          name: v.name,
-          site: v.site,
-          type: v.type,
-          official: v.official,
-        })),
+      videos: sortTmdbVideos(data.videos?.results),
       keywords: ((data.keywords as any)?.results || (data.keywords as any)?.keywords || []).map(
         (k: any) => ({ id: k.id, name: normalizeThemeName(k.name) }),
       ),
@@ -439,7 +572,7 @@ export async function fetchTmdbTvDetails(
 
   try {
     const data = await tmdbFetch<TmdbRawTvDetail & { translations?: TmdbTranslationsResponse }>(
-      `/tv/${tmdbId}?append_to_response=videos,keywords,content_ratings,translations&language=en-US`,
+      `/tv/${tmdbId}?append_to_response=videos,keywords,content_ratings,translations,external_ids,watch/providers,images&include_image_language=en,tr,null&language=en-US`,
     );
 
     // Aggregate credits endpoint returns complete cast/crew across all episodes
@@ -533,12 +666,44 @@ export async function fetchTmdbTvDetails(
       ...topCrew.map((c) => c.id),
     ];
 
-    // Batch fetch details
-    const personDetailsMap =
-      await fetchTmdbPersonDetailsBatch(personIdsToFetch);
+    const imdbId = data.external_ids?.imdb_id || undefined;
+    const wikidataId = data.external_ids?.wikidata_id || undefined;
+
+    // Batch fetch details & IMDb/Cinemeta enrichment in parallel
+    const [personDetailsMap, imdbEnrichment] = await Promise.all([
+      fetchTmdbPersonDetailsBatch(personIdsToFetch),
+      fetchImdbEnrichment(imdbId, "tv"),
+    ]);
+
+    const tmdbCountries = (data.production_countries ?? []).map((c) => c.name);
+    const productionCountries = mergeUniqueStrings(tmdbCountries, imdbEnrichment.countries);
+    const subtitleLanguages = extractSubtitleLanguages(data.translations);
+    const watchProviders = extractWatchProviders(data["watch/providers"]);
+    const backdrops = mergeUniqueStrings(
+      data.backdrop_path ? [`https://image.tmdb.org/t/p/w1280${data.backdrop_path}`] : [],
+      (data.images?.backdrops ?? [])
+        .slice(0, 15)
+        .map((img) => `https://image.tmdb.org/t/p/w1280${img.file_path}`),
+    );
+    const posters = mergeUniqueStrings(
+      data.poster_path ? [`https://image.tmdb.org/t/p/w500${data.poster_path}`] : [],
+      (data.images?.posters ?? [])
+        .slice(0, 15)
+        .map((img) => `https://image.tmdb.org/t/p/w500${img.file_path}`),
+    );
 
     const detail: TmdbDetailData = {
       tmdbId: data.id,
+      imdbId,
+      wikidataId,
+      imdbRating: imdbEnrichment.imdbRating,
+      imdbVotes: imdbEnrichment.imdbVotes,
+      awards: imdbEnrichment.awards,
+      productionCountries,
+      subtitleLanguages,
+      watchProviders,
+      backdrops,
+      posters,
       title: data.name,
       originalTitle: data.original_name,
       translations: mapTmdbTranslations(data.translations, {
@@ -605,15 +770,7 @@ export async function fetchTmdbTvDetails(
           placeOfBirth: fullDetails?.placeOfBirth,
         };
       }),
-      videos: data.videos?.results
-        ?.filter((v) => v.site === "YouTube")
-        .map((v) => ({
-          key: v.key,
-          name: v.name,
-          site: v.site,
-          type: v.type,
-          official: v.official,
-        })),
+      videos: sortTmdbVideos(data.videos?.results),
       keywords: ((data.keywords as any)?.results || (data.keywords as any)?.keywords || []).map(
         (k: any) => ({ id: k.id, name: normalizeThemeName(k.name) }),
       ),

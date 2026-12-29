@@ -31,6 +31,35 @@ export interface TmdbRawMovieDetail {
   budget?: number;
   revenue?: number;
   genres?: Array<{ id: number; name: string }>;
+  imdb_id?: string | null;
+  production_countries?: Array<{
+    iso_3166_1: string;
+    name: string;
+  }>;
+  external_ids?: {
+    imdb_id?: string | null;
+    wikidata_id?: string | null;
+    facebook_id?: string | null;
+    instagram_id?: string | null;
+    twitter_id?: string | null;
+  };
+  "watch/providers"?: {
+    results?: Record<
+      string,
+      {
+        link?: string;
+        flatrate?: Array<{ provider_id: number; provider_name: string; logo_path?: string | null; display_priority?: number }>;
+        free?: Array<{ provider_id: number; provider_name: string; logo_path?: string | null; display_priority?: number }>;
+        ads?: Array<{ provider_id: number; provider_name: string; logo_path?: string | null; display_priority?: number }>;
+        rent?: Array<{ provider_id: number; provider_name: string; logo_path?: string | null; display_priority?: number }>;
+        buy?: Array<{ provider_id: number; provider_name: string; logo_path?: string | null; display_priority?: number }>;
+      }
+    >;
+  };
+  images?: {
+    backdrops?: Array<{ file_path: string; width?: number; height?: number; vote_average?: number; iso_639_1?: string | null }>;
+    posters?: Array<{ file_path: string; width?: number; height?: number; vote_average?: number; iso_639_1?: string | null }>;
+  };
   spoken_languages?: Array<{
     iso_639_1: string;
     english_name: string;
@@ -304,10 +333,33 @@ export interface TmdbPersonDetail {
   profilePath?: string;
 }
 
+export interface TmdbWatchProviderItem {
+  providerId: number;
+  providerName: string;
+  logoPath?: string;
+  type: "flatrate" | "free" | "ads" | "rent" | "buy";
+}
+
+export interface TmdbWatchProvidersData {
+  link?: string;
+  region?: string;
+  providers: TmdbWatchProviderItem[];
+}
+
 export interface TmdbDetailData {
   translations?: import("../contentTranslations").LocalizedContentText[];
   releases?: import("../../types/ContentRelease").ContentRelease[];
   tmdbId: number;
+  imdbId?: string;
+  wikidataId?: string;
+  imdbRating?: number;
+  imdbVotes?: number;
+  awards?: string[];
+  productionCountries?: string[];
+  subtitleLanguages?: string[];
+  watchProviders?: TmdbWatchProvidersData;
+  backdrops?: string[];
+  posters?: string[];
   title: string;
   originalTitle?: string;
   overview?: string;

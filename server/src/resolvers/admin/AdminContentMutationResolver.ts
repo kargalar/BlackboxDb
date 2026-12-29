@@ -683,6 +683,14 @@ export class AdminContentMutationResolver {
           id,
           title: input.title,
           tmdbId: input.tmdbId || null,
+          imdbId: input.imdbId?.trim() || null,
+          wikidataId: input.wikidataId?.trim() || null,
+          imdbRating: input.imdbRating ?? null,
+          imdbVotes: input.imdbVotes ?? null,
+          productionCountries: Array.from(new Set((input.productionCountries || []).map((item) => item.trim()).filter(Boolean))),
+          subtitleLanguages: Array.from(new Set((input.subtitleLanguages || []).map((item) => item.trim()).filter(Boolean))),
+          watchProviders: input.watchProviders ? (input.watchProviders as unknown as Prisma.InputJsonValue) : undefined,
+          videos: input.videos ? (input.videos as unknown as Prisma.InputJsonValue) : undefined,
           igdbId: input.igdbId || null,
           originalTitle: input.originalTitle || null,
           alternativeTitles: Array.from(new Set((input.alternativeTitles || []).map((item) => item.trim()).filter(Boolean))),
@@ -1022,6 +1030,30 @@ export class AdminContentMutationResolver {
       const contentData: any = {};
       if (hasField(input, "title")) contentData.title = input.title;
       if (hasField(input, "tmdbId")) contentData.tmdbId = input.tmdbId ?? null;
+      if (hasField(input, "imdbId")) contentData.imdbId = input.imdbId?.trim() || null;
+      if (hasField(input, "wikidataId")) contentData.wikidataId = input.wikidataId?.trim() || null;
+      if (hasField(input, "imdbRating")) contentData.imdbRating = input.imdbRating ?? null;
+      if (hasField(input, "imdbVotes")) contentData.imdbVotes = input.imdbVotes ?? null;
+      if (hasField(input, "productionCountries")) {
+        contentData.productionCountries = Array.from(
+          new Set((input.productionCountries || []).map((item) => item.trim()).filter(Boolean)),
+        );
+      }
+      if (hasField(input, "subtitleLanguages")) {
+        contentData.subtitleLanguages = Array.from(
+          new Set((input.subtitleLanguages || []).map((item) => item.trim()).filter(Boolean)),
+        );
+      }
+      if (hasField(input, "watchProviders")) {
+        contentData.watchProviders = input.watchProviders
+          ? (input.watchProviders as unknown as Prisma.InputJsonValue)
+          : Prisma.DbNull;
+      }
+      if (hasField(input, "videos")) {
+        contentData.videos = input.videos
+          ? (input.videos as unknown as Prisma.InputJsonValue)
+          : Prisma.DbNull;
+      }
       if (hasField(input, "igdbId")) contentData.igdbId = input.igdbId ?? null;
       if (hasField(input, "contentTypeId")) contentData.contentTypeId = input.contentTypeId;
       if (hasField(input, "additionalRatingCategories")) {

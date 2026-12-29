@@ -348,6 +348,10 @@ model Content {
   originalTitle               String?                 @map("original_title") @db.VarChar(255)
   tmdbId                      Int?                    @map("tmdb_id")
   tmdbRating                  Float?                  @map("tmdb_rating") @db.Real
+  imdbId                      String?                 @map("imdb_id") @db.VarChar(32)
+  wikidataId                  String?                 @map("wikidata_id") @db.VarChar(32)
+  imdbRating                  Float?                  @map("imdb_rating") @db.Real
+  imdbVotes                   Int?                    @map("imdb_votes")
   igdbId                      Int?                    @map("igdb_id")
   contentTypeId               Int                     @map("content_type_id")
   releaseDate                 DateTime?               @map("release_date") @db.Date
@@ -390,6 +394,10 @@ model Content {
   totalPlaytimeLogs           Int                     @default(0) @map("total_playtime_logs")
   franchiseId                 String?                 @map("franchise_id") @db.Uuid
   languages                   String[]                @default([])
+  productionCountries         String[]                @default([]) @map("production_countries")
+  subtitleLanguages           String[]                @default([]) @map("subtitle_languages")
+  watchProviders              Json?                   @map("watch_providers")
+  videos                      Json?
   ageRatingId                 Int?                    @map("age_rating_id")
   budget                      BigInt?
   revenue                     BigInt?

@@ -33,6 +33,22 @@ export const CONTENT_BASIC_FIELDS = gql`
 export const CONTENT_DETAIL_FIELDS = gql`
   fragment ContentDetailFields on Content {
     ...ContentBasicFields
+    tmdbId
+    imdbId
+    wikidataId
+    imdbRating
+    imdbVotes
+    betterRatedThan
+    productionCountries
+    subtitleLanguages
+    watchProviders
+    videos {
+      key
+      name
+      site
+      type
+      official
+    }
     awards
     status
     howToPlay

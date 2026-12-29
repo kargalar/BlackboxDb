@@ -137,7 +137,7 @@ export default function RecommendedPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-8">
+      <div className="w-full py-2">
         <h1 className="text-2xl font-bold">{translateUi("recommendations_4faa65b")}</h1>
         <p className="mt-4 text-sm text-gray-400">{translateUi("sign_in_to_see_your_recommendations_e45e40c")}</p>
       </div>
@@ -145,7 +145,7 @@ export default function RecommendedPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="w-full py-2">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-white mb-1">{translateUi("recommendations_4faa65b")}</h1>

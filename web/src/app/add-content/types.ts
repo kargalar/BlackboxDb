@@ -106,6 +106,14 @@ export interface AddContentFormData {
   contentTypeId: string;
   contentTypeSlug: string;
   tmdbId?: number;
+  imdbId?: string;
+  wikidataId?: string;
+  imdbRating?: number;
+  imdbVotes?: number;
+  productionCountries?: string[];
+  subtitleLanguages?: string[];
+  watchProviders?: Record<string, any> | null;
+  videos?: Array<{ key: string; name?: string; site?: string; type?: string; official?: boolean }>;
   igdbId?: number;
   description: string;
   releaseDate: string;

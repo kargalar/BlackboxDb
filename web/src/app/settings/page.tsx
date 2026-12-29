@@ -466,7 +466,7 @@ export default function SettingsPage() {
   if (!user) {
     return (
       <div className="min-h-screen">
-        <div className="max-w-4xl mx-auto">
+        <div className="w-full">
           <div className="glass-card p-8">
             <h1 className="text-2xl font-bold mb-4">{translateUi("settings_c7f73bb")}</h1>
             <p className="text-white/60">{translateUi("you_must_log_in_to_access_b3aaf61")}</p>

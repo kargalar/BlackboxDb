@@ -265,7 +265,7 @@ export default function TvTrackerPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 md:px-6">
+    <div className="w-full py-2">
       <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.18),transparent_32%),linear-gradient(180deg,rgba(12,14,18,0.98),rgba(6,8,10,0.98))] p-6 shadow-[0_28px_100px_-40px_rgba(0,0,0,0.95)] md:p-8">
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.05),transparent_30%,transparent)]" />
         <div className="relative">

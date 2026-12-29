@@ -172,7 +172,7 @@ export default function ProfileHeader({
       </div>
 
       {/* Profile Info Container */}
-      <div className="profile-identity-shell max-w-7xl mx-auto px-6 py-8 relative">
+      <div className="profile-identity-shell bb-container py-8 relative">
         <div className="flex flex-col md:flex-row items-start md:items-end gap-6">
           {/* Avatar */}
           <div className="profile-avatar relative">

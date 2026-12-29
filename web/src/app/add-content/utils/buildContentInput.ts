@@ -192,7 +192,15 @@ export function buildContentInput({
         ? []
         : undefined,
     contentTypeId: contentType,
-    tmdbId: undefined,
+    tmdbId: formData.tmdbId || undefined,
+    imdbId: formData.imdbId?.trim() || undefined,
+    wikidataId: formData.wikidataId?.trim() || undefined,
+    imdbRating: formData.imdbRating ?? undefined,
+    imdbVotes: formData.imdbVotes ?? undefined,
+    productionCountries: formData.productionCountries?.length ? formData.productionCountries : undefined,
+    subtitleLanguages: formData.subtitleLanguages?.length ? formData.subtitleLanguages : undefined,
+    watchProviders: formData.watchProviders ?? undefined,
+    videos: formData.videos?.length ? formData.videos : undefined,
     igdbId: undefined,
     description: formData.description.trim() || undefined,
     ...(formData.contentTypeSlug === 'music' && { musicAlbum: {

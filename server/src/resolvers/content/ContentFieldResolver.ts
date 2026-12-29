@@ -1,4 +1,4 @@
-import { Resolver, FieldResolver, Root, Ctx } from "type-graphql";
+import { Resolver, FieldResolver, Root, Ctx, Int } from "type-graphql";
 import { Content } from "../../types/Content";
 import { Person } from "../../types/Person";
 import { CompanyType as Company } from "../../types/Company";
@@ -70,6 +70,35 @@ export class ContentFieldResolver {
   async trailerUrl(@Root() content: ContentText, @Ctx() ctx: GraphQLContext): Promise<string | null> {
     return await localizedText(content, ctx, "trailerUrl") ||
       await localizedText(content, ctx, "trailerUrl", "en") || content.trailerUrl || null;
+  }
+
+  @FieldResolver(() => Int, { nullable: true })
+  async betterRatedThan(
+    @Root() content: { id: string; contentTypeId: number; imdbRating?: number | null; tmdbRating?: number | null },
+    @Ctx() { prisma }: GraphQLContext,
+  ): Promise<number | null> {
+    const score =
+      typeof content.imdbRating === "number" && content.imdbRating > 0
+        ? content.imdbRating
+        : typeof content.tmdbRating === "number" && content.tmdbRating > 0
+          ? content.tmdbRating
+          : null;
+    if (score === null) return null;
+
+    const rows = await prisma.$queryRaw<Array<{ total: bigint; lower_count: bigint }>>`
+      SELECT
+        COUNT(*) AS total,
+        COUNT(*) FILTER (WHERE COALESCE(imdb_rating, tmdb_rating) < ${score}) AS lower_count
+      FROM "content"
+      WHERE "content_type_id" = ${content.contentTypeId}
+        AND "is_deleted" = false
+        AND COALESCE(imdb_rating, tmdb_rating) IS NOT NULL
+        AND COALESCE(imdb_rating, tmdb_rating) > 0
+    `;
+    const total = Number(rows[0]?.total ?? 0);
+    const lowerCount = Number(rows[0]?.lower_count ?? 0);
+    if (total < 2) return null;
+    return Math.max(1, Math.min(99, Math.round((lowerCount / total) * 100)));
   }
 }
 

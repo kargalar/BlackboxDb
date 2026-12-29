@@ -1,6 +1,7 @@
 import { ContentTranslationText } from "../ContentTranslation";
 import { ContentRelease } from "../ContentRelease";
 import { ObjectType, Field, Int, Float } from "type-graphql";
+import { GraphQLJSONObject } from "graphql-scalars";
 
 /**
  * TMDB Search Result — arama sonuçlarında dönen özet bilgi
@@ -275,6 +276,36 @@ export class TmdbDetailResult {
 
   @Field(() => Int)
   tmdbId!: number;
+
+  @Field(() => String, { nullable: true })
+  imdbId?: string;
+
+  @Field(() => String, { nullable: true })
+  wikidataId?: string;
+
+  @Field(() => Float, { nullable: true })
+  imdbRating?: number;
+
+  @Field(() => Int, { nullable: true })
+  imdbVotes?: number;
+
+  @Field(() => [String], { nullable: true })
+  awards?: string[];
+
+  @Field(() => [String], { nullable: true })
+  productionCountries?: string[];
+
+  @Field(() => [String], { nullable: true })
+  subtitleLanguages?: string[];
+
+  @Field(() => GraphQLJSONObject, { nullable: true })
+  watchProviders?: Record<string, any> | null;
+
+  @Field(() => [String], { nullable: true })
+  backdrops?: string[];
+
+  @Field(() => [String], { nullable: true })
+  posters?: string[];
 
   @Field(() => String)
   title!: string;

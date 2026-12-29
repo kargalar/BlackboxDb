@@ -36,7 +36,7 @@ export default function AdminQuizPage() {
 
   return (
     <div className="min-h-screen bg-gray-900 pt-20">
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="w-full py-2">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
           <Link href="/admin" className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 text-white">

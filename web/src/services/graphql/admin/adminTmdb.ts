@@ -25,6 +25,16 @@ const TMDB_SEARCH_RESULT_FRAGMENT = gql`
 const TMDB_DETAIL_RESULT_FRAGMENT = gql`
   fragment TmdbDetailResultFields on TmdbDetailResult {
     tmdbId
+    imdbId
+    wikidataId
+    imdbRating
+    imdbVotes
+    awards
+    productionCountries
+    subtitleLanguages
+    watchProviders
+    backdrops
+    posters
     title
     originalTitle
     translations { language title description }
@@ -288,6 +298,16 @@ export interface TmdbDetailResultData {
   translations?: ContentTranslation[];
   releases?: ContentRelease[] | null;
   tmdbId: number;
+  imdbId?: string;
+  wikidataId?: string;
+  imdbRating?: number;
+  imdbVotes?: number;
+  awards?: string[];
+  productionCountries?: string[];
+  subtitleLanguages?: string[];
+  watchProviders?: Record<string, any> | null;
+  backdrops?: string[];
+  posters?: string[];
   title: string;
   originalTitle?: string;
   overview?: string;

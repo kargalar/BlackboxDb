@@ -144,5 +144,9 @@ export function contentSelection(info?: GraphQLResolveInfo): {
     select.franchise = relationOptions.franchise;
   }
   if (fields.has("title")) select.originalTitle = true;
+  if (fields.has("betterRatedThan")) {
+    select.imdbRating = true;
+    select.tmdbRating = true;
+  }
   return { select };
 }

@@ -11,7 +11,6 @@ import Stars from './Stars';
 import LogHistoryModal from './LogHistoryModal';
 import AddLogDialog from './AddLogDialog';
 import RecommendDialog from './RecommendDialog';
-import AdminActions from './AdminActions';
 import AddToListModal from './AddToListModal';
 import { emitDebugEvent } from '@/lib/debug-events';
 import { useTranslations } from 'next-intl';
@@ -115,7 +114,7 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
   supportedPlatforms = [],
 }) => {
   const translateUi = useUiTranslations('Ui');
-  const { isPrivileged, user } = useAuth();
+  const { user } = useAuth();
   const { showLoginDialog } = useLoginRequired();
   const t = useTranslations('UserContentActions');
   const tMusic = useTranslations('Music');
@@ -259,8 +258,6 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
 
   return (
     <aside className="w-full flex flex-col gap-5">
-      {isPrivileged && <AdminActions id={id} type={type} />}
-
       <div>
         {type === 'game' && playtimeMinutes > 0 && (
           <div className="mb-5 flex justify-end">

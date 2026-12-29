@@ -324,10 +324,10 @@ export default function AdminModerationPage() {
   // MAIN RENDER
   // ==========================================
   if (!allowed && !loading)
-    return <div className="max-w-4xl mx-auto p-6 text-white/60">{t('accessDenied')}</div>;
+    return <div className="w-full text-white/60">{t('accessDenied')}</div>;
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <div className="w-full py-2">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-white">

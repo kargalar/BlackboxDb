@@ -133,6 +133,7 @@ interface ContentHeaderProps {
   formatDate: (dateString: string) => string;
   getLanguageName: (code: string) => string;
   hideInlineVideos?: boolean;
+  onSelectDetailTab?: (tab: 'about' | 'cast-crew' | 'comments-reviews' | 'trailers-photos') => void;
 }
 
 export const ContentHeader: React.FC<ContentHeaderProps> = ({
@@ -208,6 +209,7 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   formatDate,
   getLanguageName,
   hideInlineVideos = false,
+  onSelectDetailTab,
 }) => {
   const translateUi = useUiTranslations('Ui');
   const router = useRouter();
@@ -371,7 +373,7 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
       <div
         className={`content-detail-container content-detail-hero-container ${
           hasBackdrop ? 'has-backdrop' : 'no-backdrop'
-        } w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-8 relative z-10`}
+        } w-full py-8 relative z-10`}
       >
         <div className="content-detail-layout flex flex-col lg:flex-row gap-8 lg:gap-12">
           {/* Poster */}
@@ -475,7 +477,7 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                   {getDirector().length > 3 && (
                     <span
                       className="text-sm font-bold text-white cursor-pointer hover:text-white/80 transition-colors"
-                      onClick={() => setActiveTab('production')}
+                      onClick={() => onSelectDetailTab?.('cast-crew')}
                     >
                       {t('more', { count: getDirector().length - 3 })}
                     </span>
@@ -498,7 +500,7 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
                   {cast.length > 3 && (
                     <span
                       className="text-sm font-bold text-white cursor-pointer hover:text-white/80 transition-colors"
-                      onClick={() => setActiveTab('cast')}
+                      onClick={() => onSelectDetailTab?.('cast-crew')}
                     >
                       {t('more', { count: cast.length - 3 })}
                     </span>
@@ -706,83 +708,8 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
               </section>
             )}
 
-            <div className="content-detail-tabs-card mb-6">
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="content-detail-tabs bb-seg">
-                  {visibleTabs.map(({ id: tab, label }) => {
-                    const Icon = informationTabIcons[tab];
-                    const isActive = activeTab === tab;
-                    return (
-                      <button
-                        key={tab}
-                        type="button"
-                        aria-pressed={isActive}
-                        aria-expanded={isActive}
-                        aria-controls={isActive ? 'content-information-panel' : undefined}
-                        onClick={() => setActiveTab((current) => (current === tab ? undefined : tab))}
-                        className="content-detail-tab inline-flex cursor-pointer items-center gap-2 text-sm font-semibold"
-                      >
-                        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className={`${visibleTabs.length > 0 ? 'ml-auto' : ''} flex items-center`}>
-                  <EmotionReactions contentId={id} />
-                </div>
-              </div>
-
-              {activeTab && (
-                <div id="content-information-panel" className="pt-5">
-                  {activeTab === 'detail' && (album ? (
-                    <ContentAlbumDetails key={id} album={album} contentId={id} title={title}
-                      rank={content?.musicChartRank} hasDescription={Boolean(description)} />
-                  ) : (
-                    <ContentDetailTab
-                      content={content}
-                      type={type}
-                      genres={genres}
-                      crew={crew}
-                      getPublishers={getPublishers || (() => [])}
-                      getDevelopers={getDevelopers || (() => [])}
-                      getNetworks={getNetworks || (() => [])}
-                      getProductionCompanies={getProductionCompanies || (() => [])}
-                      formatDate={formatDate}
-                      formatCurrency={formatCurrency}
-                      getLanguageName={getLanguageName}
-                    />
-                  ))}
-
-                  {activeTab === 'releases' && (album
-                    ? <ContentAlbumReleases album={album} contentId={id} />
-                    : <ContentReleaseTab contentId={id} />)}
-
-
-                  {activeTab === 'how-to-play' && boardGame && (
-                    <ContentBoardGameGuide content={boardGame} />
-                  )}
-
-                  {activeTab === 'setlist' && isConcert && content?.setlist && (
-                    <ContentSetlistTab setlist={content.setlist} />
-                  )}
-
-                  {activeTab === 'cast' && <ContentCastTab cast={cast} hasRole={hasRole} />}
-
-                  {activeTab === 'production' && (album && hasAlbumProduction ? (
-                    <ContentAlbumProduction album={album} />
-                  ) : (
-                    <ContentProductionTab
-                      type={type}
-                      crew={crew}
-                      companies={content?.companies}
-                      getProductionCompanies={getProductionCompanies || (() => [])}
-                      getCreators={getCreators || (() => [])}
-                      getProductionCountries={getProductionCountries || (() => [])}
-                    />
-                  ))}
-                </div>
-              )}
+            <div className="mb-6 flex items-center">
+              <EmotionReactions contentId={id} />
             </div>
 
             {album && (

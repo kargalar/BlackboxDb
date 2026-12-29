@@ -11,7 +11,7 @@ export default function UserListsPage() {
   const isOwnProfile = user?.username === username;
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
+    <div className="w-full py-2">
       <ListsTab username={username} isOwnProfile={isOwnProfile} />
     </div>
   );

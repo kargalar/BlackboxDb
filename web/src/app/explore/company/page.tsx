@@ -142,8 +142,8 @@ function CompanyExplorePageInner() {
   return (
     <div className="min-h-screen bg-[var(--surface-page)] text-white flex flex-col">
       {/* Header */}
-      <div className="px-4 py-4 sm:px-6">
-        <div className="max-w-[1920px] mx-auto">
+      <div className="bb-container pt-6 pb-4">
+        <div className="w-full">
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-3">
               <span className="text-zinc-300">
@@ -169,7 +169,7 @@ function CompanyExplorePageInner() {
         <CompanyFilterSidebar filters={filters} onFilterChange={updateFilters} />
 
         {/* Content Grid Area (Centered independently of filter panel) */}
-        <div className="w-full max-w-[1600px] mx-auto px-3 py-4 sm:px-6 lg:py-2">
+        <div className="bb-container py-4 lg:py-2">
           <div className="mb-5 flex w-full justify-center">
             <div className="max-w-full">
               <CompanySortingBar

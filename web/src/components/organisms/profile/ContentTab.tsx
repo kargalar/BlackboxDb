@@ -365,7 +365,7 @@ const ContentTab: React.FC<ContentTabProps> = ({ content, contentType, onContent
         />
 
         {/* Content Grid Area (Centered independently of filter panel) */}
-        <div className="w-full max-w-[1600px] mx-auto px-3 py-4 sm:px-6 lg:py-2">
+        <div className="bb-container py-4 lg:py-2">
           {/* Results info */}
           <div className="mb-4">
             <p className="text-sm text-zinc-400">

@@ -91,7 +91,7 @@ export default function ListsPage({ params }: ListsPageProps) {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="page-shell">
       <div className="mb-6">
         <Link
           href={`/content/${type}/${id}`}

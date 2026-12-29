@@ -232,6 +232,24 @@ export class ContentDeveloper {
 }
 
 @ObjectType()
+export class ContentVideo {
+  @Field(() => String)
+  key: string;
+
+  @Field(() => String, { nullable: true })
+  name?: string;
+
+  @Field(() => String, { nullable: true })
+  site?: string;
+
+  @Field(() => String, { nullable: true })
+  type?: string;
+
+  @Field(() => Boolean, { nullable: true })
+  official?: boolean;
+}
+
+@ObjectType()
 export class Content {
   @Field(() => ID)
   id: string;
@@ -352,6 +370,36 @@ export class Content {
 
   @Field(() => Float, { nullable: true })
   tmdbRating?: number;
+
+  @Field(() => Int, { nullable: true })
+  tmdbId?: number;
+
+  @Field(() => String, { nullable: true })
+  imdbId?: string;
+
+  @Field(() => String, { nullable: true })
+  wikidataId?: string;
+
+  @Field(() => Float, { nullable: true })
+  imdbRating?: number;
+
+  @Field(() => Int, { nullable: true })
+  imdbVotes?: number;
+
+  @Field(() => Int, { nullable: true })
+  betterRatedThan?: number;
+
+  @Field(() => [String], { nullable: true })
+  productionCountries?: string[];
+
+  @Field(() => [String], { nullable: true })
+  subtitleLanguages?: string[];
+
+  @Field(() => GraphQLJSONObject, { nullable: true })
+  watchProviders?: Record<string, any> | null;
+
+  @Field(() => [ContentVideo], { nullable: true })
+  videos?: ContentVideo[] | null;
 
   // Images - posterUrl and backdropUrl are computed from ContentImage via FieldResolver
   @Field(() => String, { nullable: true })

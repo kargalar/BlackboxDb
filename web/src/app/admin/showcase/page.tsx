@@ -257,7 +257,7 @@ export default function AdminShowcasePage() {
   const searchResults = searchData?.searchContent?.items || [];
 
   return (
-    <div className="min-h-screen pt-20 pb-16 px-4 max-w-6xl mx-auto space-y-8">
+    <div className="min-h-screen pb-16 w-full space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
         <div className="flex items-center gap-4">

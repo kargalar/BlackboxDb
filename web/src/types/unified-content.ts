@@ -246,6 +246,27 @@ export interface BoardGameGeekDetails {
   }[];
 }
 
+export interface ContentWatchProvider {
+  providerId: number;
+  providerName: string;
+  logoPath?: string;
+  type: 'flatrate' | 'free' | 'ads' | 'rent' | 'buy';
+}
+
+export interface ContentWatchProviders {
+  link?: string;
+  region?: string;
+  providers: ContentWatchProvider[];
+}
+
+export interface ContentVideo {
+  key: string;
+  name?: string;
+  site?: string;
+  type?: string;
+  official?: boolean;
+}
+
 export interface UnifiedContent {
   id: string;
   title: string;
@@ -312,6 +333,18 @@ export interface UnifiedContent {
   favoriteCount: number;
   discussionCount: number;
   tmdbRating?: number | null;
+  tmdbId?: number | null;
+  imdbId?: string | null;
+  wikidataId?: string | null;
+  imdbRating?: number | null;
+  imdbVotes?: number | null;
+  betterRatedThan?: number | null;
+  productionCountries?: string[];
+  subtitleLanguages?: string[];
+  watchProviders?: ContentWatchProviders | null;
+  videos?: ContentVideo[] | null;
+  budget?: string | number | null;
+  revenue?: string | number | null;
   ratingDistribution: number[]; // [1star, 2star, 3star, 4star, 5star]
 
   // Images

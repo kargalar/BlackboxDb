@@ -129,7 +129,7 @@ export default function MovieFinderPage() {
       {/* Header */}
       <div className="border-b border-gray-800 px-6 py-12 bg-black relative overflow-hidden">
         <div className="absolute inset-0 bg-violet-900/20 blur-3xl opacity-50"></div>
-        <div className="max-w-4xl mx-auto flex flex-col items-center text-center relative z-10">
+        <div className="w-full flex flex-col items-center text-center relative z-10">
           <div className="w-20 h-20 rounded-3xl bg-violet-500 flex items-center justify-center mb-8 shadow-[0_0_40px_rgba(139,92,246,0.3)]">
             <FilmIcon className="w-10 h-10 text-white" />
           </div>
@@ -140,7 +140,7 @@ export default function MovieFinderPage() {
 
       {/* Main Content */}
       <div className="flex-1 px-6 py-12 relative">
-        <div className="max-w-4xl mx-auto space-y-16">
+        <div className="w-full space-y-16">
           {/* Search Box */}
           <form onSubmit={handleSearch} className="relative group">
             <div className="absolute -inset-1 bg-violet-600 rounded-3xl blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>

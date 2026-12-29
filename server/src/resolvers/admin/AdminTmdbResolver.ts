@@ -152,6 +152,16 @@ export class AdminTmdbResolver {
       // Map fetcher data → GraphQL TmdbDetailResult
       const detail = new TmdbDetailResult();
       detail.tmdbId = data.tmdbId;
+      detail.imdbId = data.imdbId;
+      detail.wikidataId = data.wikidataId;
+      detail.imdbRating = data.imdbRating;
+      detail.imdbVotes = data.imdbVotes;
+      detail.awards = data.awards;
+      detail.productionCountries = data.productionCountries;
+      detail.subtitleLanguages = data.subtitleLanguages;
+      detail.watchProviders = data.watchProviders ?? null;
+      detail.backdrops = data.backdrops;
+      detail.posters = data.posters;
       detail.title = data.title;
       detail.originalTitle = data.originalTitle;
       detail.translations = data.translations;

@@ -237,7 +237,7 @@ export default function ContentRequestsPage() {
 
   return (
     <div className="min-h-screen py-8 px-4">
-      <div className="max-w-2xl mx-auto">
+      <div className="w-full">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-2xl font-semibold text-white">{translateUi("taleplerim_c8dfc1b")}</h1>
           <button

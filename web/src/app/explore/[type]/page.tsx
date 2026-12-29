@@ -133,7 +133,7 @@ function ExplorePageInner({ params }: PageProps) {
   if (!config) {
     return (
       <div className="min-h-screen bg-black text-white">
-        <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="bb-container py-8">
           <div className="text-center py-12">
             <h1 className="text-2xl font-bold text-red-500">{t('invalidType')}</h1>
             <p className="text-gray-400 mt-2">{t('invalidTypeDesc')}</p>
@@ -146,8 +146,8 @@ function ExplorePageInner({ params }: PageProps) {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col">
       {/* Header with Search */}
-      <div className="px-[var(--gutter)] pt-6 pb-4">
-        <div className="max-w-[var(--page)] mx-auto">
+      <div className="bb-container pt-6 pb-4">
+        <div className="w-full">
           <div className="flex items-center justify-between gap-4 flex-wrap min-w-0">
             <div className="flex items-baseline gap-3">
               <h1 className="bb-h1 !text-[clamp(26px,2.8vw,40px)]">
@@ -178,7 +178,7 @@ function ExplorePageInner({ params }: PageProps) {
         )}
 
         {/* Content Grid Area */}
-        <div className="w-full max-w-[var(--page)] mx-auto px-[var(--gutter)] py-2">
+        <div className="bb-container py-2">
           <div className="mb-6 flex w-full justify-center">
             <div className="w-full max-w-full">
               <SortingBar

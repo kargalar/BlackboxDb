@@ -10,17 +10,14 @@ import { useTranslations, useLocale } from 'next-intl';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import type { CatalogContentType, UnifiedContent } from '@/types/unified-content';
 import ContentHeader from '@/app/content/components/ContentHeader';
-import ContentCast from '@/app/content/components/ContentCast';
+import ContentDetailTabs, { type DetailSectionTab } from '@/app/content/components/ContentDetailTabs';
 import ContentTvSeasons from '@/app/content/components/ContentTvSeasons';
 import ContentFriendsActivity from '@/app/content/components/ContentFriendsActivity';
-import ContentMedia from '@/app/content/components/ContentMedia';
 
 import ContentFranchise from '@/app/content/components/ContentFranchise';
 import ContentExpansions from '@/app/content/components/ContentExpansions';
 import ContentBookPublications from '@/app/content/components/ContentBookPublications';
 
-import ContentDiscussions from '@/app/content/components/ContentDiscussions';
-import ContentComments from '@/app/content/components/ContentComments';
 import ContentSimilar from '@/app/content/components/ContentSimilar';
 import ContentLists from '@/app/content/components/ContentLists';
 import { getContentById, getUserTotalPlaytime } from '@/services/graphql/content';
@@ -107,10 +104,8 @@ export default function ContentDetailPage() {
   const [userTaggedUsers, setUserTaggedUsers] = useState<any[]>([]);
   const [actionErrors, setActionErrors] = useState<Record<string, string>>({});
 
-  // Comments/Discussions tab state
-  const [activeCommentsTab, setActiveCommentsTab] = useState<'comments' | 'discussions'>(
-    'comments'
-  );
+  // Detail section tab state
+  const [activeDetailTab, setActiveDetailTab] = useState<DetailSectionTab>('about');
   const [commentsCount, setCommentsCount] = useState<number>(0);
   const [discussionsCount, setDiscussionsCount] = useState<number>(0);
 
@@ -990,6 +985,142 @@ export default function ContentDetailPage() {
     content.musicAlbum?.catalog?.releaseDate
   )?.slice(0, 4);
 
+  const castRoles = [
+    'actor',
+    'Actor',
+    'voice_actor',
+    'Voice_actor',
+    'Voice',
+    'voice',
+    'performer',
+    'Performer',
+    'headliner',
+    'Headliner',
+    'opening_act',
+    'Opening Act',
+    'guest_artist',
+    'Guest Artist',
+    'musician',
+    'Musician',
+    'dj',
+    'DJ',
+  ];
+  const castPeople = content.people?.filter((p) => castRoles.includes(p.role || '')) || [];
+  const crewPeople = content.people?.filter((p) => !castRoles.includes(p.role || '')) || [];
+
+  const getProductionCompaniesFn = () =>
+    content.companies
+      ?.filter((d: any) => d.companyRoleId === 6)
+      .map((d: any) => ({
+        id: d.companyId.toString(),
+        name: d.company.name,
+        logoUrl: d.company.logoUrl,
+      })) || [];
+
+  const getDevelopersFn = () =>
+    content.companies
+      ?.filter((d: any) => d.companyRoleId === 5)
+      .map((d: any) => ({
+        id: d.companyId.toString(),
+        name: d.company.name,
+        logoUrl: d.company.logoUrl,
+      })) || [];
+
+  const getPublishersFn = () => {
+    if (type === 'book') {
+      const pubList: Array<{ id: string; name: string; logoUrl?: string | null }> = [];
+      const seen = new Set<string>();
+
+      if (content.bookPublications && content.bookPublications.length > 0) {
+        for (const pub of content.bookPublications) {
+          if (
+            pub.publisher &&
+            pub.publisher.name &&
+            !seen.has(pub.publisher.name.toLowerCase())
+          ) {
+            seen.add(pub.publisher.name.toLowerCase());
+            pubList.push({
+              id: pub.publisher.id.toString(),
+              name: pub.publisher.name,
+              logoUrl: pub.publisher.logoUrl,
+            });
+          }
+        }
+      }
+
+      if (
+        content.primaryBookPublication?.publisher?.name &&
+        !seen.has(content.primaryBookPublication.publisher.name.toLowerCase())
+      ) {
+        const publisher = content.primaryBookPublication.publisher;
+        seen.add(publisher.name.toLowerCase());
+        pubList.push({
+          id: publisher.id.toString(),
+          name: publisher.name,
+          logoUrl: publisher.logoUrl,
+        });
+      }
+
+      const legacyPublishers =
+        content.companies
+          ?.filter((d: any) => d.companyRoleId === 3)
+          .map((d: any) => ({
+            id: d.companyId.toString(),
+            name: d.company.name,
+            logoUrl: d.company.logoUrl,
+          })) || [];
+
+      for (const lp of legacyPublishers) {
+        if (lp.name && !seen.has(lp.name.toLowerCase())) {
+          seen.add(lp.name.toLowerCase());
+          pubList.push(lp);
+        }
+      }
+
+      return pubList;
+    }
+
+    const roleId = type === 'board-game' ? 2 : 4;
+    return (
+      content.companies
+        ?.flatMap(({ companyRoleId, companyId, company }) =>
+          companyRoleId === roleId && company
+            ? [{ id: companyId.toString(), name: company.name, logoUrl: company.logoUrl }]
+            : []
+        ) || []
+    );
+  };
+
+  const formatRuntimeFn = (minutes: number | null) => {
+    if (!minutes) return '';
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return hours > 0
+      ? t('runtime.hoursMins', { hours, mins })
+      : t('runtime.mins', { mins });
+  };
+
+  const formatCurrencyFn = (amount: number) => {
+    if (!amount) return '';
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
+
+  const formatDateFn = (dateString: string) => {
+    if (!dateString) return '';
+    return new Intl.DateTimeFormat(locale).format(new Date(dateString));
+  };
+
+  const getLanguageNameFn = (code: string) => formatLanguageName(code, locale);
+
+  const handleSelectDetailTab = (tab: DetailSectionTab) => {
+    setActiveDetailTab(tab);
+    document.getElementById('content-detail-tabs-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="content-page content-redesign">
       <div className="content-hero-shell relative w-full">
@@ -1284,13 +1415,39 @@ export default function ContentDetailPage() {
             if (!dateString) return '';
             return new Intl.DateTimeFormat(locale).format(new Date(dateString));
           }}
-          getLanguageName={(code: string) => formatLanguageName(code, locale)}
+          getLanguageName={getLanguageNameFn}
           hideInlineVideos={true}
+          onSelectDetailTab={handleSelectDetailTab}
         />
       </div>
 
-      <div className="mx-auto w-full max-w-[100rem]">
-        <div className="content-detail-sections w-full py-4">
+      <div className="content-detail-sections w-full">
+          {/* Main 4-Tab Panel: About | Cast & Crew | Comments & Reviews | Trailers & Photos */}
+          <div className="content-detail-section">
+            <ContentDetailTabs
+              content={content}
+              type={type}
+              id={id}
+              genres={content.genres || []}
+              cast={castPeople}
+              crew={crewPeople}
+              isConsumed={isConsumed}
+              seasons={seasons}
+              commentsCount={commentsCount}
+              discussionsCount={discussionsCount}
+              activeTab={activeDetailTab}
+              onTabChange={setActiveDetailTab}
+              getPublishers={getPublishersFn}
+              getDevelopers={getDevelopersFn}
+              getProductionCompanies={getProductionCompaniesFn}
+              getNetworks={() => []}
+              formatDate={formatDateFn}
+              formatCurrency={formatCurrencyFn}
+              formatRuntime={formatRuntimeFn}
+              getLanguageName={getLanguageNameFn}
+            />
+          </div>
+
           {/* Friends Activity */}
           <div className="content-detail-section content-social-section">
             <ContentFriendsActivity contentId={id} />
@@ -1311,13 +1468,6 @@ export default function ContentDetailPage() {
                 onToggleEpisodeWatch={toggleEpisodeWatch}
                 onRateEpisode={handleRateEpisode}
               />
-            </div>
-          )}
-
-          {/* Media (Screenshots & Videos) */}
-          {type !== 'book' && content && (
-            <div className="content-detail-section content-media-section">
-              <ContentMedia content={content} isWatched={isConsumed} seasons={seasons} />
             </div>
           )}
 
@@ -1373,25 +1523,6 @@ export default function ContentDetailPage() {
               similarContent={content?.similarContents}
             />
           </div>
-
-          {/* Yorumlar ve Tartışmalar Section */}
-          <div className="content-detail-section content-community-section mb-6">
-            {activeCommentsTab === 'comments' ? (
-              <ContentComments
-                contentId={id}
-                isConsumed={isConsumed}
-                onSwitchTab={() => setActiveCommentsTab('discussions')}
-                discussionsCount={discussionsCount}
-              />
-            ) : (
-              <ContentDiscussions
-                contentId={id}
-                onSwitchTab={() => setActiveCommentsTab('comments')}
-                commentsCount={commentsCount}
-              />
-            )}
-          </div>
-        </div>
       </div>
     </div>
   );
