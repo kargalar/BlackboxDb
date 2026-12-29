@@ -5,7 +5,9 @@ import { mergeContentTranslations } from '@/types/content-translation';
 import { useState, useCallback, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { apolloClient } from '@/lib/apollo-client';
+import { getGraphQLErrorMessage } from '@/lib/graphqlHelpers';
 import {
   SEARCH_TMDB,
   type TmdbSearchResultData,
@@ -551,10 +553,14 @@ export function useAutoFill({
         toast.success(t('updateSuccess'));
         await searchLocal();
       } catch (error) {
-        const message = t('updateFailed');
+        const message = getGraphQLErrorMessage(error, t('updateFailed'));
         setError(message);
         toast.error(message);
-        console.error('[useAutoFill] Update existing failed:', error);
+        if (CombinedGraphQLErrors.is(error)) {
+          console.warn(`[useAutoFill] Update existing failed: ${message}`);
+        } else {
+          console.error('[useAutoFill] Update existing failed:', error);
+        }
       } finally {
         setIsUpdatingExisting(false);
         setUpdatingLocalId(null);

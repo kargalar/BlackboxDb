@@ -148,8 +148,8 @@ export function StatsRatingComparisonSection({
       {/* Histogram */}
       <div className="glass-card p-5 space-y-3">
         <div className="text-sm font-semibold text-white/80">{translateUi("puan_dagilimin_0_5_5_9a90191")}</div>
-        <div className="h-56">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="h-56 min-w-0">
+          <ResponsiveContainer width="100%" height={224} minWidth={0}>
             <BarChart data={histChartData} margin={{ top: 5, right: 10, left: -15, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
               <XAxis dataKey="rating" tick={AXIS_TICK} />

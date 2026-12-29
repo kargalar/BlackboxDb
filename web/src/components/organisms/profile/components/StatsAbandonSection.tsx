@@ -103,8 +103,8 @@ export function StatsAbandonSection({ abandonedCount, abandonedByType, totalCons
 
         {/* Bar chart by type */}
         {barData.length > 1 && (
-          <div className="h-48">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-48 min-w-0">
+            <ResponsiveContainer width="100%" height={192} minWidth={0}>
               <BarChart data={barData} margin={{ top: 5, right: 10, left: 5, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                 <XAxis dataKey="name" tick={AXIS_TICK} />

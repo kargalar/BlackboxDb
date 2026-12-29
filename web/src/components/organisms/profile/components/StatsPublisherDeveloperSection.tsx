@@ -185,8 +185,8 @@ export function StatsPublisherDeveloperSection({
           {platformPieData.length > 0 && (
             <div className="glass-card p-5 space-y-3">
               <div className="text-sm font-semibold text-white/80">{translateUi("platform_dagilimi_033894d")}</div>
-              <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-56 min-w-0">
+                <ResponsiveContainer width="100%" height={224} minWidth={0}>
                   <PieChart>
                     <Tooltip {...TOOLTIP_STYLE} />
                     <Pie
@@ -216,8 +216,8 @@ export function StatsPublisherDeveloperSection({
           {radarData.length > 0 && (
             <div className="glass-card p-5 space-y-3">
               <div className="text-sm font-semibold text-white/80">{translateUi("oyun_modu_dagilimi_4812d14")}</div>
-              <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-56 min-w-0">
+                <ResponsiveContainer width="100%" height={224} minWidth={0}>
                   <RadarChart data={radarData}>
                     <PolarGrid stroke="rgba(255,255,255,0.1)" />
                     <PolarAngleAxis
@@ -235,8 +235,8 @@ export function StatsPublisherDeveloperSection({
           {perspData.length > 0 && (
             <div className="glass-card p-5 space-y-3">
               <div className="text-sm font-semibold text-white/80">{translateUi("kamera_perspektifi_4e4274a")}</div>
-              <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-56 min-w-0">
+                <ResponsiveContainer width="100%" height={224} minWidth={0}>
                   <BarChart
                     data={perspData}
                     layout="vertical"

@@ -83,8 +83,8 @@ export function MonthlyActivityChart({ data }: { data: ComputedStats['monthSerie
         title={translateUi("aktivite_serisi_aef2cc3")}
         subtitle={translateUi("secilen_araliga_gore_tuketim_ve_puanlanan_56c7756")}
       />
-      <div className="h-72">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-72 min-w-0">
+        <ResponsiveContainer width="100%" height={288} minWidth={0}>
           <AreaChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
             <defs>
               <linearGradient id="countFill" x1="0" y1="0" x2="0" y2="1">
@@ -126,8 +126,8 @@ export function RatingHistogramChart({ data }: { data: ComputedStats['ratingHist
   return (
     <div className="glass-card p-5 space-y-4">
       <SectionTitle title={translateUi("puan_dagilimi_173b7b1")} subtitle={translateUi("0_5_5_arasi_yarim_puan_24b5985")} />
-      <div className="h-72">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-72 min-w-0">
+        <ResponsiveContainer width="100%" height={288} minWidth={0}>
           <BarChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
             <XAxis
@@ -159,8 +159,8 @@ export function TypePieChart({
   return (
     <div className="glass-card p-5 space-y-4">
       <SectionTitle title={translateUi("tur_dagilimi_16606ae")} subtitle={translateUi("tuketilen_icerik_turleri_dc038f3")} />
-      <div className="h-64">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-64 min-w-0">
+        <ResponsiveContainer width="100%" height={256} minWidth={0}>
           <PieChart>
             <Tooltip {...TOOLTIP_STYLE} />
             <Pie
@@ -197,8 +197,8 @@ export function FavoritePieChart({
   return (
     <div className="glass-card p-5 space-y-4">
       <SectionTitle title={translateUi("favori_dagilimi_95b2ded")} subtitle={translateUi("favorilerin_tur_kirilimi_2bec6f7")} />
-      <div className="h-64">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-64 min-w-0">
+        <ResponsiveContainer width="100%" height={256} minWidth={0}>
           <PieChart>
             <Tooltip {...TOOLTIP_STYLE} />
             <Pie
@@ -229,8 +229,8 @@ export function TopGenresChart({ data }: { data: ComputedStats['topGenres'] }) {
   return (
     <div className="glass-card p-5 space-y-4">
       <SectionTitle title={translateUi("top_turler_61ced0e")} subtitle={translateUi("icerik_turu_degil_genre_kirilimi_ilk_c5e0cf8")} />
-      <div className="h-80">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-80 min-w-0">
+        <ResponsiveContainer width="100%" height={320} minWidth={0}>
           <BarChart
             data={data}
             layout="vertical"
@@ -256,8 +256,8 @@ export function YearsChart({ data }: { data: ComputedStats['yearsConsumed'] }) {
   return (
     <div className="glass-card p-5 space-y-4">
       <SectionTitle title={translateUi("yillara_gore_c85e0cf")} subtitle={translateUi("yila_gore_tuketim_sayisi_ustte_ortalama_08cafd5")} />
-      <div className="h-80">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-80 min-w-0">
+        <ResponsiveContainer width="100%" height={320} minWidth={0}>
           <BarChart data={data} margin={{ top: 20, right: 10, left: -10, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
             <XAxis dataKey="year" tick={AXIS_TICK} />

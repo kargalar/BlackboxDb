@@ -69,7 +69,7 @@ export function StatsAgeRatingSection({ ageRatingDistribution, contentTypeFilter
 
   console.log('🎨 [StatsAgeRatingSection] Render');
 
-  const data = ageRatingDistribution
+  const data = [...ageRatingDistribution]
     .sort((a, b) => b.count - a.count)
     .map((r) => ({
       name: r.name,
@@ -89,8 +89,8 @@ export function StatsAgeRatingSection({ ageRatingDistribution, contentTypeFilter
       <div className="glass-card p-5 space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Bar chart */}
-          <div className="h-52">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-52 min-w-0">
+            <ResponsiveContainer width="100%" height={208} minWidth={0}>
               <BarChart data={data} margin={{ top: 5, right: 10, left: 5, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                 <XAxis dataKey="name" tick={AXIS_TICK} />

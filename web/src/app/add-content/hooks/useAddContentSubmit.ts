@@ -3,6 +3,8 @@
 import { useRef, type Dispatch, type SetStateAction } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
+import { getGraphQLErrorMessage } from '@/lib/graphqlHelpers';
 import {
   createContent,
   updateContent,
@@ -454,8 +456,14 @@ export function useAddContentSubmit({
 
       if (error || !data) {
         const action = isEditMode ? 'İçerik güncelleme' : 'İçerik oluşturma';
-        console.error(`❌ [AddContent] ${action} başarısız:`, error ?? 'Missing mutation response data');
-        toast.error(t(isEditMode ? 'updateFailed' : 'createFailed'));
+        const fallbackMessage = t(isEditMode ? 'updateFailed' : 'createFailed');
+        const errorMessage = getGraphQLErrorMessage(error, fallbackMessage);
+        if (CombinedGraphQLErrors.is(error)) {
+          console.warn(`⚠️ [AddContent] ${action} başarısız: ${errorMessage}`);
+        } else {
+          console.error(`❌ [AddContent] ${action} başarısız:`, error ?? 'Missing mutation response data');
+        }
+        toast.error(errorMessage);
         return;
       }
 

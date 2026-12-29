@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
 import { createContent } from '@/services/adminService';
+import { getGraphQLErrorMessage } from '@/lib/graphqlHelpers';
 import type { UnifiedSearchResult } from '@/components/molecules/TmdbSearchResults';
 import { useAutoFill } from '../hooks/useAutoFill';
 import type { AddContentFormData } from '../types';
@@ -198,7 +199,7 @@ export function BulkAddInterface({ contentTypeId }: BulkAddInterfaceProps) {
         if (result.error || !result.data?.id) {
           updateProcessItem(item.sourceId, {
             status: 'error',
-            errorMessage: t('createError'),
+            errorMessage: getGraphQLErrorMessage(result.error, t('createError')),
           });
           errorCount++;
           continue;

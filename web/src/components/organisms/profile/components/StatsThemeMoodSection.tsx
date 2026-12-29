@@ -133,8 +133,8 @@ export function StatsThemeMoodSection({ topThemes, topMoods, contentTypeFilter }
         {data.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Bar chart */}
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-64 min-w-0">
+              <ResponsiveContainer width="100%" height={256} minWidth={0}>
                 <BarChart
                   data={data.slice(0, 8)}
                   layout="vertical"

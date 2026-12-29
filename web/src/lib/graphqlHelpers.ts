@@ -4,8 +4,27 @@
  * Eliminates the need to write 4 nearly identical functions per entity type.
  */
 
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { DocumentNode } from 'graphql';
 import { apolloClient } from '@/lib/apollo-client';
+
+/**
+ * Extract a user-facing message from an Apollo / GraphQL error.
+ */
+export function getGraphQLErrorMessage(error: unknown, fallback: string): string {
+  if (CombinedGraphQLErrors.is(error)) {
+    return error.errors[0]?.message || error.message || fallback;
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  if (typeof error === 'object' && error !== null) {
+    const candidate = error as { graphQLErrors?: Array<{ message?: string }>; message?: string };
+    const message = candidate.graphQLErrors?.[0]?.message || candidate.message;
+    if (message) return message;
+  }
+  return fallback;
+}
 
 // ==========================================
 // GENERIC QUERY / MUTATION HELPERS
@@ -30,7 +49,11 @@ export async function graphqlQuery<T>(
     const data = dataKey ? result.data?.[dataKey] : Object.values(result.data ?? {})[0];
     return { data: data as T };
   } catch (error) {
-    console.error('❌ [GraphQL] Query failed:', error);
+    if (CombinedGraphQLErrors.is(error)) {
+      console.warn('⚠️ [GraphQL] Query failed:', getGraphQLErrorMessage(error, 'Unknown GraphQL error'));
+    } else {
+      console.error('❌ [GraphQL] Query failed:', error);
+    }
     return { data: [] as unknown as T, error };
   }
 }
@@ -54,7 +77,11 @@ export async function graphqlMutation<T>(
     const data = dataKey ? result.data?.[dataKey] : undefined;
     return result.error ? { data, error: result.error } : { data };
   } catch (error) {
-    console.error('❌ [GraphQL] Mutation failed:', error);
+    if (CombinedGraphQLErrors.is(error)) {
+      console.warn('⚠️ [GraphQL] Mutation failed:', getGraphQLErrorMessage(error, 'Unknown GraphQL error'));
+    } else {
+      console.error('❌ [GraphQL] Mutation failed:', error);
+    }
     return { error };
   }
 }
