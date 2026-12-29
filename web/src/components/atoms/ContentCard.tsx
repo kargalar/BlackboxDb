@@ -71,24 +71,24 @@ export function ContentCard({
         href={href}
         className={cn('content-card group relative cursor-pointer block', className)}
       >
-        {/* Poster Container */}
-        <div className="relative overflow-hidden rounded-xl">
+        {/* Poster Container (Flicx Superellipse + Under-Glow + 1.1s Zoom) */}
+        <div className="content-card-poster-shell">
           <PosterCard
             src={posterSrc ?? undefined}
             alt={title}
             aspectClassName={aspectClassName}
-            imageClassName={containPoster ? 'object-contain' : undefined}
+            imageClassName={cn(containPoster ? 'object-contain' : 'poster-img')}
             hoverZoom={!containPoster}
-            className={cn(
-              'bg-gray-900/50',
-              !containPoster && 'transition-transform duration-300 group-hover:scale-105'
-            )}
+            className="bg-[var(--surface)]"
             useNextImage={useNextImage}
             onImageError={setFailedPosterSrc}
             fallback={
-              <div className="h-full w-full grid place-items-center px-3">
+              <div className="h-full w-full grid place-items-center px-3 bg-[var(--surface)]">
                 <div
-                  className={cn('text-gray-300 text-center font-semibold line-clamp-3', sz.title)}
+                  className={cn(
+                    'text-[var(--fg-2)] text-center font-semibold line-clamp-3',
+                    sz.title
+                  )}
                 >
                   {title}
                 </div>
@@ -98,11 +98,11 @@ export function ContentCard({
 
           {posterRating && (
             <div
-              className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md bg-black/80 px-2 py-1 text-xs font-semibold text-white opacity-0 shadow transition-opacity duration-300 group-hover:opacity-100"
+              className="tabular pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1 rounded-[var(--r-sm)] bg-[rgba(10,11,13,0.84)] backdrop-blur-md px-2 py-1 text-xs font-semibold text-[var(--fg)] shadow-[var(--hairline)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
               aria-label={`${posterRating.source}: ${formatRating(posterRating.value)}/10`}
             >
-              <span className="text-[10px] text-white/70">{posterRating.source}</span>
-              <span>{formatRating(posterRating.value)}</span>
+              <span className="text-[10px] text-[var(--fg-3)]">{posterRating.source}</span>
+              <span className="text-[var(--accent)]">{formatRating(posterRating.value)}</span>
             </div>
           )}
 
@@ -114,10 +114,14 @@ export function ContentCard({
           {/* Action Buttons Overlay (visible on hover) */}
           {overlay && <div className="content-card-actions">{overlay}</div>}
 
-          {/* Bottom Gradient Overlay with Title */}
+          {/* Bottom Scrim Overlay with Title */}
           <div className="content-card-overlay">
-            <div className={cn('font-semibold line-clamp-2 text-white', sz.title)}>{title}</div>
-            {subtitle && <div className={cn('text-white/60 mt-1', sz.subtitle)}>{subtitle}</div>}
+            <div className={cn('content-card-title font-semibold line-clamp-2', sz.title)}>
+              {title}
+            </div>
+            {subtitle && (
+              <div className={cn('tabular text-[var(--fg-2)] mt-1', sz.subtitle)}>{subtitle}</div>
+            )}
           </div>
         </div>
 

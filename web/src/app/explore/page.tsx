@@ -1,8 +1,9 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import type { Route } from 'next';
-import { Dice5, Disc3, Drama, Mic2 } from 'lucide-react';
+import { ArrowRight, Dice5, Disc3, Drama, Mic2 } from 'lucide-react';
 import {
   FilmIcon,
   TvIcon,
@@ -27,6 +28,7 @@ export default function ExplorePage() {
       description: t('categories.moviesDesc'),
       href: '/explore/movie' as Route,
       icon: FilmIcon,
+      accent: '#f1b248',
     },
     {
       id: 'tv',
@@ -35,6 +37,7 @@ export default function ExplorePage() {
       description: t('categories.tvDesc'),
       href: '/explore/tv' as Route,
       icon: TvIcon,
+      accent: '#02a9ff',
     },
     {
       id: 'games',
@@ -43,6 +46,7 @@ export default function ExplorePage() {
       description: t('categories.gamesDesc'),
       href: '/explore/game' as Route,
       icon: GamepadIcon,
+      accent: '#50c878',
     },
     {
       id: 'books',
@@ -51,6 +55,7 @@ export default function ExplorePage() {
       description: t('categories.booksDesc'),
       href: '/explore/book' as Route,
       icon: BookIcon,
+      accent: '#f08a5d',
     },
     {
       id: 'music',
@@ -58,6 +63,7 @@ export default function ExplorePage() {
       description: tMusic('description'),
       href: '/explore/music' as Route,
       icon: Disc3,
+      accent: '#e86ca8',
     },
     {
       id: 'board-games',
@@ -65,6 +71,7 @@ export default function ExplorePage() {
       description: t('categories.boardGamesDesc'),
       href: '/explore/board-game' as Route,
       icon: Dice5,
+      accent: '#f5c518',
     },
     {
       id: 'concerts',
@@ -72,6 +79,7 @@ export default function ExplorePage() {
       description: t('categories.concertsDesc'),
       href: '/explore/concert' as Route,
       icon: Mic2,
+      accent: '#ff7a61',
     },
     {
       id: 'theaters',
@@ -79,6 +87,7 @@ export default function ExplorePage() {
       description: t('categories.theaterDesc'),
       href: '/explore/theater' as Route,
       icon: Drama,
+      accent: '#b78bfa',
     },
   ];
 
@@ -89,6 +98,7 @@ export default function ExplorePage() {
       description: t('categories.personsDesc'),
       href: '/explore/person' as Route,
       icon: UserIcon,
+      accent: '#5b7fd6',
     },
     {
       id: 'companies',
@@ -96,68 +106,89 @@ export default function ExplorePage() {
       description: t('categories.companiesDesc'),
       href: '/explore/company' as Route,
       icon: BuildingIcon,
+      accent: '#5b7fd6',
     },
   ];
 
-  const contentTypes = allContentTypes.filter((type) =>
-    type.typeId === undefined || preferredContentTypes.includes(type.typeId)
+  const contentTypes = allContentTypes.filter(
+    (type) => type.typeId === undefined || preferredContentTypes.includes(type.typeId)
   );
 
-  // Combine filtered content types with entity types
   const exploreOptions = [...contentTypes, ...entityTypes];
 
   return (
-    <div className="explore-page page-shell min-h-screen">
-      {/* Hero Section */}
-      <div className="mb-6">
-        <h1 className="text-3xl font-semibold tracking-tight mb-2">
-          <span className="gradient-text">{t('mainTitle')}</span>
-        </h1>
-        <p className="text-sm text-white/60 max-w-2xl">{t('description')}</p>
-      </div>
+    <div className="explore-page page-shell flex flex-col gap-[var(--sec)]">
+      {/* Page Header */}
+      <header className="flex flex-col gap-2">
+        <h1 className="bb-h1">{t('mainTitle')}</h1>
+        <p className="text-[16.5px] text-[var(--fg-2)] max-w-2xl">{t('description')}</p>
+      </header>
 
-      {/* Content Type Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-        {exploreOptions.map((type) => (
-          <Link key={type.id} href={type.href} className="group glass-card p-5 transition-colors">
-            <div className="flex items-start gap-4">
-              {/* Icon */}
-              <div className="w-11 h-11 rounded-xl bg-neutral-800 flex items-center justify-center shrink-0">
-                <type.icon className="w-5 h-5 text-neutral-300" />
-              </div>
-
-              {/* Content */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-base font-semibold text-white group-hover:text-white/90 transition-colors">
-                    {type.title}
-                  </h3>
+      {/* Asymmetric Bento Category Grid (Section 5.2) */}
+      <section className="bb-bento bb-stagger">
+        {exploreOptions.map((type, idx) => {
+          const isHero = idx === 0;
+          return (
+            <Link
+              key={type.id}
+              href={type.href}
+              style={{ '--c': type.accent } as CSSProperties}
+              className={`bb-card-glow group flex flex-col justify-between p-6 min-h-[168px] ${
+                isHero ? 'bb-bento__hero p-8 min-h-[260px]' : ''
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-[var(--r-sm)] bg-[var(--surface-2)] shadow-[var(--hairline)] transition-transform duration-300 group-hover:scale-105 shrink-0"
+                  style={{ color: type.accent }}
+                >
+                  <type.icon className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <p className="text-white/50 text-sm line-clamp-2">{type.description}</p>
+                <ArrowRight
+                  className="h-5 w-5 text-[var(--fg-3)] transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[var(--fg)]"
+                  aria-hidden="true"
+                />
               </div>
-            </div>
-          </Link>
-        ))}
-      </div>
 
+              <div className="mt-6">
+                <h2
+                  className={`font-bold text-[var(--fg)] transition-colors group-hover:text-[var(--on-in)] ${
+                    isHero ? 'bb-bento-title-lg mb-2' : 'bb-bento-title mb-1.5'
+                  }`}
+                >
+                  {type.title}
+                </h2>
+                <p className="text-[14.3px] leading-[1.45] text-[var(--fg-3)] line-clamp-2">
+                  {type.description}
+                </p>
+              </div>
+            </Link>
+          );
+        })}
+      </section>
+
+      {/* Emotion Discovery Highlight Card */}
       <Link
         href="/explore/emotions"
-        className="group mt-5 flex items-center gap-4 rounded-2xl border border-violet-400/20 bg-gradient-to-r from-violet-500/10 to-fuchsia-500/5 p-5 transition-colors hover:border-violet-300/40"
+        style={{ '--c': '#e86ca8' } as CSSProperties}
+        className="bb-card-glow group flex items-center gap-5 p-6 sm:p-7"
       >
-        <span className="text-3xl" aria-hidden="true">
+        <span className="text-3xl shrink-0" aria-hidden="true">
           😱 😭 😂
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold text-white">{t('emotionDiscovery.title')}</span>
-          <span className="mt-1 block text-sm text-white/55">
+          <span className="block text-[19.8px] font-bold tracking-[-0.02em] text-[var(--fg)] group-hover:text-[var(--on-in)] transition-colors">
+            {t('emotionDiscovery.title')}
+          </span>
+          <span className="mt-1 block text-[14.3px] text-[var(--fg-2)]">
             {t('emotionDiscovery.description')}
           </span>
         </span>
         <span
-          className="text-xl text-violet-200 transition-transform group-hover:translate-x-1"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface-2)] text-[var(--fg)] transition-transform duration-300 group-hover:translate-x-1 shrink-0"
           aria-hidden="true"
         >
-          →
+          <ArrowRight className="w-5 h-5" />
         </span>
       </Link>
     </div>

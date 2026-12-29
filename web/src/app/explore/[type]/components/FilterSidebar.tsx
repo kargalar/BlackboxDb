@@ -1181,9 +1181,9 @@ export function FilterSidebar({
 
       {/* Mobile Drawer Overlay */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
+        <div className="lg:hidden fixed inset-0 z-[80] flex">
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative z-10 w-[300px] max-w-[85vw] h-full p-3 flex flex-col">
@@ -1196,30 +1196,30 @@ export function FilterSidebar({
 
       {/* Desktop Left Floating Sidebar (does not shift centered content) */}
       <div className="hidden lg:block absolute inset-y-0 left-4 z-30 pointer-events-none">
-        <div className="sticky top-4 pointer-events-auto">
+        <div className="sticky top-[calc(var(--bar)+16px)] pointer-events-auto">
           {isCollapsed ? (
             <button
               type="button"
               onClick={() => setIsCollapsed(false)}
-              className="filter-panel relative flex flex-col items-center justify-center gap-2.5 w-11 py-3.5 text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer shadow-xl shadow-black/50"
+              className="filter-panel relative flex flex-col items-center justify-center gap-2.5 w-11 py-3.5 text-[var(--fg-2)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
               title={t('showFilters')}
               aria-label={t('showFilters')}
             >
-              <PanelLeftOpen className="w-4 h-4 text-rose-500" />
+              <PanelLeftOpen className="w-4 h-4 text-[var(--accent)]" />
               {activeFiltersCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 text-[10px] font-semibold rounded-full bg-white text-zinc-950 tabular-nums">
+                <span className="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 text-[10px] font-bold rounded-full bg-[var(--accent)] text-[var(--on-accent)] tabular-nums">
                   {activeFiltersCount}
                 </span>
               )}
               <span
-                className="text-[11px] font-medium tracking-wider uppercase text-zinc-400"
+                className="text-[11px] font-semibold tracking-wider uppercase text-[var(--fg-3)]"
                 style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
               >
                 {t('title')}
               </span>
             </button>
           ) : (
-            <aside className="w-[276px] xl:w-[292px] shadow-2xl shadow-black/60 rounded-2xl">
+            <aside className="w-[276px] xl:w-[292px] rounded-[var(--r-lg)]">
               {panelContent}
             </aside>
           )}

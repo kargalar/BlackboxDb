@@ -64,7 +64,7 @@ export default function ContentSection({
       ) : displayItems.length > 0 ? (
         <div
           {...dragScrollProps}
-          className="flex gap-4 overflow-x-auto pb-2 pr-1 scrollbar-hide cursor-grab active:cursor-grabbing select-none"
+          className="flex gap-[var(--gap)] overflow-x-auto pb-2 pr-1 scrollbar-hide cursor-grab active:cursor-grabbing select-none bb-stagger"
         >
           {displayItems.map((item) => {
             const state = itemStates[item.id] || DEFAULT_ITEM_STATE;
@@ -104,11 +104,11 @@ export default function ContentSection({
             }}
             className="w-[148px] min-w-[148px] sm:w-[158px] sm:min-w-[158px] lg:w-[168px] lg:min-w-[168px] flex-none"
           >
-            <div className="flex h-full min-h-[260px] w-full flex-col items-center justify-center gap-3 rounded-[22px] border border-white/10 bg-white/[0.03] px-5 py-6 text-center text-white/80 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-lg font-black">
+            <div className="bb-card-glow flex h-full min-h-[260px] w-full flex-col items-center justify-center gap-3 px-5 py-6 text-center text-[var(--fg-2)] hover:text-[var(--fg)]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--surface-2)] shadow-[var(--hairline)] text-lg font-bold text-[var(--accent)]">
                 +
               </span>
-              <span className="text-sm font-semibold leading-6">{translateUi("show_all_b3f8542")}</span>
+              <span className="text-[14.3px] font-semibold leading-6">{translateUi("show_all_b3f8542")}</span>
             </div>
           </Link>
         </div>

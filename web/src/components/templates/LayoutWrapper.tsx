@@ -1,9 +1,9 @@
 'use client';
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import Sidebar from '../organisms/Sidebar';
+import Topbar from '../organisms/Topbar';
 import { useSidebarCollapsed } from '@/hooks/useSidebarCollapsed';
 
 interface LayoutContextType {
@@ -18,6 +18,16 @@ const LayoutContext = createContext<LayoutContextType>({
 
 export const useLayout = () => useContext(LayoutContext);
 
+function resolveAccentContext(pathname: string): string {
+  const match = pathname.match(/^\/(?:explore|content)\/([^/]+)/);
+  if (match?.[1]) {
+    return match[1];
+  }
+  if (pathname.startsWith('/person')) return 'person';
+  if (pathname.startsWith('/company')) return 'company';
+  return 'movie';
+}
+
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const [isSidebarCollapsed, setSidebarCollapsed] = useSidebarCollapsed();
   const pathname = usePathname();
@@ -28,16 +38,22 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   const hasNoPadding = noPaddingPaths.some(isPathOrChildRoute);
   const isAuthPage = isPathOrChildRoute('/auth');
 
+  // Contextual Dynamic Accent per route (Section 1.2 & 2.2)
+  useEffect(() => {
+    const accent = resolveAccentContext(pathname);
+    document.documentElement.dataset.accent = accent;
+  }, [pathname]);
+
   return (
     <LayoutContext.Provider value={{ isSidebarCollapsed, setSidebarCollapsed }}>
       <a className="skip-link" href="#main-content">
         {t('skipToMain')}
       </a>
-      {!isAuthPage && <Sidebar />}
+      {!isAuthPage && <Topbar />}
       <main
         id="main-content"
         tabIndex={-1}
-        className={`main-with-sidebar min-h-screen overflow-x-hidden ${isAuthPage ? 'main-fullscreen' : 'pb-20 lg:pb-0'} ${isSidebarCollapsed ? 'sidebar-collapsed' : ''}`}
+        className={`bb-main overflow-x-hidden ${isAuthPage ? 'bb-main--fullscreen' : ''}`}
       >
         <div className={hasNoPadding || isAuthPage ? '' : 'page-shell'}>{children}</div>
       </main>

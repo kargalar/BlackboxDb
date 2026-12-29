@@ -261,7 +261,7 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
     <aside className="w-full flex flex-col gap-5">
       {isPrivileged && <AdminActions id={id} type={type} />}
 
-      <div className="glass-card p-5">
+      <div>
         {type === 'game' && playtimeMinutes > 0 && (
           <div className="mb-5 flex justify-end">
             <div
@@ -497,7 +497,7 @@ const UserContentActions: React.FC<UserContentActionsProps> = ({
                 />
               )}
             </div>
-            <div className="bg-neutral-900/50 rounded-2xl p-4 border border-neutral-800 flex items-center w-full">
+            <div className="py-2 flex items-center w-full">
               <Stars size="md" value={userRating} onChange={handleRatingChange} />
             </div>
 

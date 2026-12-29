@@ -33,7 +33,7 @@ export default function TopContributorsSection() {
           <li key={entry.user.id} className="min-w-0">
             <Link
               href={`/profile/${entry.user.username}`}
-              className="flex items-center gap-3 rounded-xl bg-neutral-800/60 p-3 transition-colors hover:bg-neutral-800"
+              className="flex items-center gap-3 rounded-[var(--r)] p-2 transition-colors hover:bg-white/[0.05]"
             >
               <span className="text-xs text-white/40">{index + 1}</span>
               <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-700">

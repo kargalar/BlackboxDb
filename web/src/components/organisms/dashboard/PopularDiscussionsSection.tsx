@@ -360,7 +360,7 @@ function DiscussionCard({ discussion }: { discussion: Discussion }) {
   return (
     <Link
       href={`/discussion/${discussion.id}` as any}
-      className="glass-card p-4 hover:bg-white/5 transition-colors block"
+      className="rounded-[var(--r)] p-2 hover:bg-white/[0.04] transition-colors block"
     >
       <div className="flex gap-3">
         {/* Vote score */}

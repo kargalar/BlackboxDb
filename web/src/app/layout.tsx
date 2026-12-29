@@ -1,4 +1,5 @@
 import './globals.css';
+import './design-system.css';
 import './theme.css';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
@@ -51,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={locale} dir={isRightToLeft(locale) ? 'rtl' : 'ltr'} suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen antialiased bg-black text-white`}>
+      <body className={`${inter.className} min-h-screen antialiased bg-[var(--bg)] text-[var(--fg)]`}>
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider>
             <ApolloProvider>
@@ -73,25 +74,32 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {enableVercelTelemetry && <Analytics />}
           {enableVercelTelemetry && <SpeedInsights />}
           <Toaster
-            position="top-right"
+            position="bottom-center"
             toastOptions={{
               duration: 3000,
               style: {
-                background: '#363636',
-                color: '#fff',
+                background: 'var(--menu)',
+                color: 'var(--fg)',
+                borderRadius: 'var(--r)',
+                boxShadow: 'var(--menu-edge)',
+                minHeight: '57.2px',
+                maxWidth: '462px',
+                padding: '12px 18px',
+                fontSize: '14.3px',
+                fontWeight: 500,
               },
               success: {
                 duration: 3000,
                 iconTheme: {
-                  primary: '#10B981',
-                  secondary: '#fff',
+                  primary: '#7fd6a4',
+                  secondary: '#0a0b0d',
                 },
               },
               error: {
                 duration: 4000,
                 iconTheme: {
-                  primary: '#EF4444',
-                  secondary: '#fff',
+                  primary: '#ff7a61',
+                  secondary: '#0a0b0d',
                 },
               },
             }}

@@ -105,15 +105,24 @@ export default function ProfileHeader({
 
   return (
     <div className="profile-header relative">
-      {/* Cover Photo Banner — fills width naturally without breakout hack */}
-      <div className="profile-cover relative w-full aspect-[64/5] bg-violet-900/40 overflow-hidden">
-        {bannerUrl && (
+      {/* Cover Photo Banner — blends directly into canvas */}
+      <div className="profile-cover relative w-full aspect-[64/5] min-h-[150px] bg-transparent overflow-hidden">
+        {bannerUrl ? (
           <>
             <Image src={bannerUrl} alt={t('coverPhoto')} fill className="object-cover" priority />
-            {/* Dark gradient overlay — similar to content backdrop */}
-            <div className="absolute inset-0 bg-black/10" />
-            <div className="absolute inset-0 bg-black/30" />
+            <div
+              className="absolute inset-0"
+              style={{ background: 'var(--scrim-bottom)' }}
+            />
           </>
+        ) : (
+          <div
+            className="absolute inset-0 opacity-30"
+            style={{
+              background:
+                'radial-gradient(60% 100% at 50% 0%, var(--accent), transparent 72%)',
+            }}
+          />
         )}
         {isUploadingCover && (
           <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10">

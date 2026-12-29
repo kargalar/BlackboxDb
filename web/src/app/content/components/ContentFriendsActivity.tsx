@@ -55,7 +55,7 @@ function FriendsPanel({ friends }: { friends: FriendActivity[] }) {
 
   return (
     <section aria-labelledby={headingId}>
-      <div className="content-friends-panel overflow-hidden rounded-2xl border border-white/[0.08] p-4 sm:p-5">
+      <div className="content-friends-panel">
         {/* Header */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -106,7 +106,7 @@ function FriendsPanel({ friends }: { friends: FriendActivity[] }) {
               <li key={friend.userId} className="min-w-0">
                 <Link
                   href={`/profile/${encodeURIComponent(friend.user.username)}`}
-                  className="content-friend-card group flex h-full items-center gap-3 rounded-xl border border-white/[0.07] px-3 py-2.5 transition-all duration-150 hover:border-white/20"
+                  className="content-friend-card group flex h-full items-center gap-3 rounded-[var(--r)] px-2 py-2 transition-colors duration-150"
                 >
                   {/* Avatar + Favorite Badge */}
                   <div className="relative shrink-0">

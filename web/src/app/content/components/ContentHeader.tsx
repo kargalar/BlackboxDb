@@ -706,33 +706,35 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
               </section>
             )}
 
-            <div className="content-detail-tabs-card glass-card mb-6">
-              <div className="content-detail-tabs flex flex-wrap items-center">
-                {visibleTabs.map(({ id: tab, label }) => {
-                  const Icon = informationTabIcons[tab];
-                  const isActive = activeTab === tab;
-                  return (
-                    <button
-                      key={tab}
-                      type="button"
-                      aria-pressed={isActive}
-                      aria-expanded={isActive}
-                      aria-controls={isActive ? 'content-information-panel' : undefined}
-                      onClick={() => setActiveTab((current) => (current === tab ? undefined : tab))}
-                      className="content-detail-tab inline-flex cursor-pointer items-center gap-2 px-2.5 py-3 text-sm font-semibold sm:px-4"
-                    >
-                      <Icon className="h-5 w-5 shrink-0 text-violet-300" aria-hidden="true" />
-                      {label}
-                    </button>
-                  );
-                })}
-                <div className={`${visibleTabs.length > 0 ? 'ml-auto' : ''} flex items-center px-2.5 py-1.5 sm:px-4`}>
+            <div className="content-detail-tabs-card mb-6">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="content-detail-tabs bb-seg">
+                  {visibleTabs.map(({ id: tab, label }) => {
+                    const Icon = informationTabIcons[tab];
+                    const isActive = activeTab === tab;
+                    return (
+                      <button
+                        key={tab}
+                        type="button"
+                        aria-pressed={isActive}
+                        aria-expanded={isActive}
+                        aria-controls={isActive ? 'content-information-panel' : undefined}
+                        onClick={() => setActiveTab((current) => (current === tab ? undefined : tab))}
+                        className="content-detail-tab inline-flex cursor-pointer items-center gap-2 text-sm font-semibold"
+                      >
+                        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className={`${visibleTabs.length > 0 ? 'ml-auto' : ''} flex items-center`}>
                   <EmotionReactions contentId={id} />
                 </div>
               </div>
 
               {activeTab && (
-                <div id="content-information-panel" className="p-4">
+                <div id="content-information-panel" className="pt-5">
                   {activeTab === 'detail' && (album ? (
                     <ContentAlbumDetails key={id} album={album} contentId={id} title={title}
                       rank={content?.musicChartRank} hasDescription={Boolean(description)} />

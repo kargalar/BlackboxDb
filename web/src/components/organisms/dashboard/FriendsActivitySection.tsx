@@ -362,7 +362,7 @@ function ReviewActivityCard(props: {
   const discussionHref = act.reviewDiscussion?.id ? `/discussion/${act.reviewDiscussion.id}` : null;
 
   return (
-    <div className="glass-card p-3 rounded-2xl border border-white/10 hover:border-white/20 transition-all flex items-start gap-3.5 flex-none w-[340px] min-w-[340px] sm:w-[380px] sm:min-w-[380px] lg:w-[410px] lg:min-w-[410px]">
+    <div className="flex items-start gap-3.5 flex-none w-[340px] min-w-[340px] sm:w-[380px] sm:min-w-[380px] lg:w-[410px] lg:min-w-[410px]">
       {/* Sol: Normal afiş ve kullanıcı gösterimi */}
       <ActivityPosterColumn {...props} />
 

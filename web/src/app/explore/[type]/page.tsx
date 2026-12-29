@@ -144,20 +144,20 @@ function ExplorePageInner({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--surface-page)] text-white flex flex-col">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col">
       {/* Header with Search */}
-      <div className="px-4 py-4 sm:px-6">
-        <div className="max-w-[1920px] mx-auto">
-          <div className="flex items-center gap-4 flex-wrap min-w-0">
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight">
+      <div className="px-[var(--gutter)] pt-6 pb-4">
+        <div className="max-w-[var(--page)] mx-auto">
+          <div className="flex items-center justify-between gap-4 flex-wrap min-w-0">
+            <div className="flex items-baseline gap-3">
+              <h1 className="bb-h1 !text-[clamp(26px,2.8vw,40px)]">
                 {contentType === 'music' ? tMusic('albums') : t(`title.${contentType}`)}
               </h1>
-              <span className="text-sm text-zinc-400 ml-1">
-                ({t('results', { count: totalCount })})
+              <span className="tabular inline-flex items-center px-3 py-1 rounded-full bg-[var(--surface)] shadow-[var(--hairline)] text-[13.2px] font-semibold text-[var(--fg-2)]">
+                {t('results', { count: totalCount })}
               </span>
             </div>
-            <div className="basis-full min-w-0 sm:flex-1 sm:basis-0">
+            <div className="basis-full min-w-0 sm:flex-1 sm:max-w-md">
               <SearchBar />
             </div>
           </div>
@@ -165,7 +165,7 @@ function ExplorePageInner({ params }: PageProps) {
       </div>
 
       {/* Main Content Area: Centered Grid + Floating Left Sidebar */}
-      <div className="relative flex-1 w-full pb-8">
+      <div className="relative flex-1 w-full pb-12">
         {/* Left Filter Sidebar */}
         {contentTypeId > 0 && (
           <FilterSidebar
@@ -177,10 +177,10 @@ function ExplorePageInner({ params }: PageProps) {
           />
         )}
 
-        {/* Content Grid Area (Centered independently of filter panel) */}
-        <div className="w-full max-w-[1600px] mx-auto px-3 py-4 sm:px-6 lg:py-2">
-          <div className="mb-5 flex w-full justify-center">
-            <div className="max-w-full">
+        {/* Content Grid Area */}
+        <div className="w-full max-w-[var(--page)] mx-auto px-[var(--gutter)] py-2">
+          <div className="mb-6 flex w-full justify-center">
+            <div className="w-full max-w-full">
               <SortingBar
                 onSortChange={handleSortChange}
                 currentSort={sortBy}

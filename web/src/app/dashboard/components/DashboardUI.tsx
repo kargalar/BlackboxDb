@@ -1,6 +1,7 @@
 import { useTranslations as useUiTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { Route } from 'next';
+import { ArrowRight } from 'lucide-react';
 
 const TIME_RANGE_LABELS: Record<string, string> = {
   daily: 'Daily',
@@ -12,7 +13,7 @@ const TIME_RANGE_LABELS: Record<string, string> = {
 
 const TIME_RANGE_ORDER = ['daily', 'weekly', 'monthly', 'yearly', 'all'];
 
-/** Section header with title, optional time filter, and "See All" link */
+/** Section header with Flicx H2 scale, tactile time filter, and "See All" pill */
 export function SectionHeader({
   title,
   href,
@@ -22,7 +23,7 @@ export function SectionHeader({
 }: {
   title: string;
   href: string;
-  emoji: string;
+  emoji?: string;
   timeRange?: string;
   onTimeRangeChange?: (newRange: string) => void;
 }) {
@@ -35,37 +36,39 @@ export function SectionHeader({
   };
 
   return (
-    <div className="flex justify-between items-center mb-6">
-      <h2 className="text-2xl font-bold flex items-center gap-3">
-        <span className="text-2xl">{emoji}</span>
-        <span className="gradient-text">{title}</span>
+    <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+      <h2 className="bb-h2 flex items-center gap-2.5">
+        {emoji && <span aria-hidden="true">{emoji}</span>}
+        <span>{title}</span>
       </h2>
       <div className="flex items-center gap-2">
         {timeRange && onTimeRangeChange && (
           <button
+            type="button"
             onClick={cycleTimeRange}
-            className="text-xs px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white/70 transition-colors border border-white/10"
+            className="bb-btn bb-btn--sm bb-btn--secondary"
           >
             {TIME_RANGE_LABELS[timeRange] || timeRange}
           </button>
         )}
-        <Link href={href as Route}>
-          <button className="btn-secondary text-sm px-4 py-2">{translateUi("see_all_8196e42")}</button>
+        <Link href={href as Route} className="bb-btn bb-btn--sm bb-btn--ghost">
+          <span>{translateUi('see_all_8196e42')}</span>
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       </div>
     </div>
   );
 }
 
-/** Skeleton loading grid for content posters */
+/** Skeleton loading grid matching the responsive poster column system */
 export function SkeletonGrid() {
   return (
-    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-9 gap-4">
-      {[...Array(9)].map((_, i) => (
-        <div key={i} className="space-y-3">
-          <div className="aspect-[2/3] skeleton rounded-xl" />
-          <div className="h-4 skeleton rounded w-3/4" />
-          <div className="h-3 skeleton rounded w-1/2" />
+    <div className="bb-grid-poster">
+      {[...Array(8)].map((_, i) => (
+        <div key={i} className="space-y-2.5">
+          <div className="aspect-[2/3] skeleton rounded-[var(--r)]" />
+          <div className="h-4 skeleton w-3/4" />
+          <div className="h-3 skeleton w-1/2" />
         </div>
       ))}
     </div>
@@ -75,8 +78,8 @@ export function SkeletonGrid() {
 /** Empty state message for sections with no content */
 export function EmptyState({ message }: { message: string }) {
   return (
-    <div className="glass-card p-8 text-center">
-      <p className="text-white/40">{message}</p>
+    <div className="bb-surface p-8 text-center">
+      <p className="text-[var(--fg-3)] text-[14.3px]">{message}</p>
     </div>
   );
 }

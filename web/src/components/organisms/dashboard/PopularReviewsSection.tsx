@@ -462,7 +462,7 @@ function ReviewCard({ review }: { review: Review }) {
   return (
     <div
       onClick={handleCardClick}
-      className="glass-card p-4 hover:bg-white/5 transition-colors flex flex-col justify-between min-h-[184px] h-full cursor-pointer gap-3"
+      className="rounded-[var(--r)] p-2 hover:bg-white/[0.04] transition-colors flex flex-col justify-between min-h-[168px] h-full cursor-pointer gap-3"
     >
       <div className="flex gap-4">
         {/* Poster */}

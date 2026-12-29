@@ -72,12 +72,25 @@ export default function DashboardPage() {
 
   return (
     <div className="dashboard-page dashboard-redesign">
-      {/* Welcome Header */}
-      <div className="dashboard-welcome">
-        <h1 className="text-4xl font-bold mb-2">
+      {/* Centerpiece Showcase Hero first */}
+      <DashboardHero
+        fallbackContents={{
+          1: trendingMovies[0],
+          2: trendingTv[0],
+          3: trendingGames[0],
+          4: popularBooks[0],
+        }}
+        preferredContentTypes={preferredContentTypes}
+        isLoading={loading}
+        onAddToList={handleAddToList}
+      />
+
+      {/* Welcome Strip */}
+      <div className="dashboard-welcome flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="bb-h2">
           {t('header.welcome', { name: user?.username ? `, ${user.username}` : '' })}
         </h1>
-        <p className="text-white/50 text-lg">{t('header.subtitle')}</p>
+        <p className="text-[14.3px] text-[var(--fg-3)]">{t('header.subtitle')}</p>
       </div>
 
       <div className="dashboard-section dashboard-friends-activity-section">
@@ -92,18 +105,6 @@ export default function DashboardPage() {
           splitByContentType={splitHomePopularSections}
         />
       </div>
-
-      <DashboardHero
-        fallbackContents={{
-          1: trendingMovies[0],
-          2: trendingTv[0],
-          3: trendingGames[0],
-          4: popularBooks[0],
-        }}
-        preferredContentTypes={preferredContentTypes}
-        isLoading={loading}
-        onAddToList={handleAddToList}
-      />
 
       {loading ? (
         <div className="dashboard-loading-state space-y-12">

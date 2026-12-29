@@ -121,33 +121,28 @@ export function SortingBar({
   };
 
   return (
-    <div className="glass-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-5 py-4 border-b border-white/10">
-      {/* Sort Options */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="flex items-center gap-2 flex-wrap">
-          {sortOptions.map((option) => {
-            const Icon = option.icon;
-            const isActive = currentSort === option.value && currentOrder !== 'none';
-            const OrderIcon = getOrderIcon(option.value);
-            return (
-              <button
-                key={option.value}
-                onClick={() => handleSortClick(option.value)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? 'bg-violet-600 text-white shadow-lg shadow-violet-500/25'
-                    : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'
-                }`}
-                aria-pressed={isActive}
-                title={t('tooltip', { label: option.label })}
-              >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-white/40'}`} />
-                {option.label}
-                {OrderIcon && <OrderIcon className="w-3 h-3" />}
-              </button>
-            );
-          })}
-        </div>
+    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 py-1">
+      {/* Connected Segment Sort Options (Section 7.3) */}
+      <div className="bb-seg">
+        {sortOptions.map((option) => {
+          const Icon = option.icon;
+          const isActive = currentSort === option.value && currentOrder !== 'none';
+          const OrderIcon = getOrderIcon(option.value);
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => handleSortClick(option.value)}
+              className="bb-seg__opt"
+              aria-pressed={isActive}
+              title={t('tooltip', { label: option.label })}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              <span>{option.label}</span>
+              {OrderIcon && <OrderIcon className="w-3.5 h-3.5 shrink-0" />}
+            </button>
+          );
+        })}
       </div>
 
       {/* Hide Toggle Icons */}
